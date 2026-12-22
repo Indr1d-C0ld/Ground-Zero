@@ -112,7 +112,7 @@
   "b61": {
     "delivery": "Tactical and strategic aircraft; penetrating versions",
     "summary": "The American nuclear bomb still in service. Variable yield from 0.3 kt up to about 400 kt depending on the mod.",
-    "history": "Mod 12, completed in December 2024, has yields of up to about 50 kt and replaces mods 3 and 4, tactical (up to about 170 and 50 kt), and mod 7, strategic (about 340–360 kt): according to the FAS these are no longer deployed in 2026 and only a few remain. Mod 13, in production since May 2025, goes back to about 360 kt. Mod 11 is the penetrating version, estimated at around 400 kt. About 100 B61-12s are in Europe, some of them earmarked for aircraft of NATO countries: they remain US weapons. The nominal study value, 50 kt, is an intermediate choice, not a single value for the weapon."
+    "history": "Mod 12, completed in December 2024, has yields of up to about 50 kt and replaces mods 3 and 4, tactical (up to about 170 and 50 kt), and mod 7, strategic (about 340–360 kt): according to the FAS these are no longer deployed in 2026 and only a few remain. The first mod 13 left the Pantex plant in May 2025; by September 2026 the secondary nuclear components for the whole series were finished. Its yield is estimated at about 360 kt: the agency that builds it, the NNSA, says only that it is higher than that of mod 12. Mod 11 is the penetrating version, estimated at around 400 kt. About 100 B61-12s are in Europe, some of them earmarked for aircraft of NATO countries: they remain US weapons. The nominal study value, 50 kt, is an intermediate choice, not a single value for the weapon."
   },
   "b83": {
     "delivery": "Strategic bomber",
@@ -358,8 +358,8 @@
   },
   "ss18-mirv": {
     "delivery": "10 warheads, heavy ICBM",
-    "summary": "The 10-warhead version, each warhead estimated at between 500 and 750 kt.",
-    "history": "This, more than the single warhead of tens of megatons, is the operational picture of the SS-18 in the late Cold War. The last version, the R-36M2 of 1988, is still listed as deployed: the Bulletin of the Atomic Scientists estimates 34 launchers in 2025 and 40 in 2026, pending the Sarmat."
+    "summary": "The 10-warhead version, each warhead estimated at between 500 and 800 kt.",
+    "history": "This, more than the single warhead of tens of megatons, is the operational picture of the SS-18 in the late Cold War. The last version, the R-36M2 of 1988, is still listed as deployed: the Bulletin of the Atomic Scientists estimates 40 launchers in 2026, pending the Sarmat. It estimated 34 in 2025: the difference is not new missiles, but a third regiment at Dombarovsky that it now assumes to be active. Each missile can carry 10 warheads; according to the Bulletin it carries about five, to stay within the New START limits."
   },
   "ss19": {
     "delivery": "6 MIRVs; some launchers later used for Avangard",
@@ -455,17 +455,17 @@
   "we177a": {
     "delivery": "Tactical and depth bomb",
     "summary": "Tactical version of the WE.177, about 0.5 and 10 kt.",
-    "history": "Used by the air force and the navy, including in the anti-submarine role. The Navy retired it in 1992. The WE.177 family, withdrawn from service in 1998, is the last British nuclear bomb."
+    "history": "Produced from January 1969 for the Navy, including in the anti-submarine role, and from October 1970 for the RAF. The Navy retired it in 1992, the RAF in 1998. The WE.177 is the last British nuclear bomb. Some online collections swap the letters and give the 10 kt to the C: the archive documents assign them to the A."
   },
   "we177b": {
     "delivery": "V-bomber and later Tornado",
     "summary": "Strategic version, about 450 kt. The last British free-fall weapon, retired in 1998.",
-    "history": "Since 1998 the British deterrent has been carried only on submarines."
+    "history": "In service on the Vulcans from September 1966. The archive documents almost always give it as 450 kt, once as 420. Since 1998 the British deterrent has been carried only on submarines."
   },
   "we177c": {
-    "delivery": "RAF in Germany: Jaguar, later Tornado",
-    "summary": "Tactical version for the RAF, about 190–200 kt.",
-    "history": "Less often cited than the B. It was assigned only to RAF Germany and retired by 1998."
+    "delivery": "RAF, mainly in Germany: Buccaneer and Jaguar, later Tornado",
+    "summary": "Tactical version for the RAF, about 190 kt, often rounded to 200.",
+    "history": "A single yield, chosen in 1972 as a middle way between the A and the B. Delivered from 1973 to 1977 in 111–126 examples, depending on the document, and retired by 1998."
   },
   "holbrook": {
     "aka": "British Trident warhead",
@@ -475,8 +475,8 @@
   },
   "chevaline": {
     "delivery": "British Polaris, two hardened warheads",
-    "summary": "Warhead of the British Polaris in the Chevaline era. Estimated at around 200–225 kt.",
-    "history": "Chevaline was a programme to penetrate the defences of Moscow, made public only in 1980. It should not be confused with the ET.317, the earlier warhead, three of which were carried by each of the first British Polaris missiles. The yield comes from the literature."
+    "summary": "Warhead of the British Polaris in the Chevaline era. Current estimate: 225 kt.",
+    "history": "Chevaline was a programme to penetrate the defences of Moscow, made public only in 1980. It should not be confused with the ET.317, the earlier warhead, three of which were carried by each of the first British Polaris missiles. The yield has never been published, but there is an official clue: in 1998 the Defence Secretary told Parliament that the 48 warheads of a Trident submarine have one third less explosive power than the 32 Chevaline warheads of a Polaris boat. If a Trident warhead is 100 kt, as estimated, a Chevaline is 225."
   },
   "an11": {
     "delivery": "Mirage IVA",
@@ -700,6 +700,14 @@
     {
       "title": "Nuclear Weapon Archive, FAS Nuclear Notebook, SIPRI Yearbook",
       "note": "Yields, service status and gaps. Where they diverge, the entry is marked as disputed or estimated."
+    },
+    {
+      "title": "J. R. Walker, A History of the UK's WE 177 Programme, BASIC, 2018",
+      "note": "Yields, dates and quantities of the WE.177 bombs, reconstructed from documents in the UK National Archives."
+    },
+    {
+      "title": "S. A. Christensen, The Marshal's Baton, DIIS Report 2009:18",
+      "note": "The Danish inquiry into the 1968 Thule accident, based on declassified American documents."
     },
     {
       "title": "UNSCEAR and medical reviews of acute effects",

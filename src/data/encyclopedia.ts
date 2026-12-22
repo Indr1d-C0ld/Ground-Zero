@@ -1154,7 +1154,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       },
       {
         t: "p",
-        text: "Fra le vittime ci furono decine di migliaia di lavoratori coreani, prigionieri di guerra alleati e cittadini statunitensi di origine giapponese: di questi ultimi si stima che a Hiroshima fossero presenti fino a circa 11.000, ma il numero dei morti non è noto. I sopravvissuti, gli hibakusha, riconosciuti dalla legge giapponese, erano oltre 370.000 negli anni Ottanta; nel 2025 meno di 100.000, con età media superiore agli 85 anni. Nel 2024 la loro organizzazione, Nihon Hidankyo, ha ricevuto il Premio Nobel per la Pace.",
+        text: "Fra le vittime ci furono decine di migliaia di lavoratori coreani, prigionieri di guerra alleati e cittadini statunitensi di origine giapponese: quanti fossero a Hiroshima non è accertato, e le stime vanno da circa 4.000 (Sodei) a circa 11.000 (Wake). Anche il numero dei morti è incerto: Sodei ne indica circa 3.000, per Wake non è noto. I sopravvissuti, gli hibakusha, riconosciuti dalla legge giapponese, erano oltre 370.000 negli anni Ottanta; nel 2025 meno di 100.000, con età media superiore agli 85 anni. Nel 2024 la loro organizzazione, Nihon Hidankyo, ha ricevuto il Premio Nobel per la Pace.",
       },
       { t: "h", text: "Il dibattito" },
       {
@@ -1168,6 +1168,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       "U.S. Strategic Bombing Survey, The Effects of Atomic Bombs on Hiroshima and Nagasaki, 1946.",
       "Committee for the Compilation of Materials on Damage Caused by the Atomic Bombs in Hiroshima and Nagasaki, Hiroshima and Nagasaki: The Physical, Medical, and Social Effects of the Atomic Bombings, Basic Books, 1981.",
       "Radiation Effects Research Foundation, «Frequently Asked Questions» sul numero delle vittime.",
+      "Rinjiro Sodei, Were We the Enemy? American Survivors of Hiroshima, Westview Press, 1998; Naoko Wake, «Japanese American Hibakusha», Densho Encyclopedia.",
       "Glasstone e Dolan 1977, cap. 12 (§12.08–12.12).",
       "Hiroshima Peace Memorial Museum; Nagasaki Atomic Bomb Museum.",
     ],
@@ -1340,7 +1341,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
         t: "p",
         text: "Un trattato vale quanto la capacità di verificarlo. I satelliti di ricognizione resero possibili i SALT; le ispezioni sul posto furono la novità dell'INF e degli START. Il CTBT, pur non essendo in vigore, ha costruito un Sistema Internazionale di Monitoraggio, quasi completo, che prevede 321 stazioni sismiche, idroacustiche, infrasoniche e di radionuclidi e che ha rilevato tutti i test nordcoreani.",
       },
-      { t: "fact", label: "Strutture del sistema di monitoraggio CTBTO (previste)", value: "337: 321 stazioni e 16 laboratori, oltre il 90% già in funzione" },
+      { t: "fact", label: "Strutture del sistema di monitoraggio CTBTO (previste)", value: "337: 321 stazioni e 16 laboratori. A febbraio 2026 ne erano certificate 307" },
       {
         t: "quote",
         text: "Ogni uomo, donna e bambino vive sotto una spada di Damocle nucleare, appesa al più sottile dei fili.",
@@ -1355,7 +1356,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
     sources: [
       "United Nations Office for Disarmament Affairs (UNODA), Treaties Database.",
       "Arms Control Association, Fact Sheets sui singoli trattati.",
-      "CTBTO Preparatory Commission, «Overview of the verification regime».",
+      "CTBTO Preparatory Commission, «Overview of the verification regime»; Annual Report 2025 (293 stazioni certificate a fine 2025); dichiarazione del segretario esecutivo, 6 febbraio 2026.",
       "U.S. Department of State, Bureau of Arms Control, testi e protocolli di INF, START, New START.",
       "Arms Control Association, «New START Expires As U.S. Urges 'Modernized' Treaty», Arms Control Today, marzo 2026.",
     ],

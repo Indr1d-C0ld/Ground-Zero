@@ -87,7 +87,7 @@ const D: Record<string, Dossier> = {
     ],
     more: [
       "Non esiste «la» B28: le mod coprono ruoli diversi. Il nominale di studio, 350 kt, è un punto in mezzo alla fascia, scelto per confrontare gli effetti.",
-      "Palomares e Thule sono episodi di sicurezza e di contaminazione dopo una caduta, non di scoppio nucleare. A Palomares tre bombe caddero a terra, dove l'esplosivo convenzionale di due scoppiò, e la quarta fu ripescata dal mare il 7 aprile 1966. A Thule le quattro andarono distrutte: alcune parti di una non furono mai identificate, ma un'inchiesta danese del 2009 ha concluso che non manca nessuna bomba.",
+      "Palomares e Thule sono episodi di sicurezza e di contaminazione dopo una caduta, non di scoppio nucleare. A Palomares tre bombe caddero a terra, dove l'esplosivo convenzionale di due scoppiò, e la quarta fu ripescata dal mare il 7 aprile 1966. A Thule andarono distrutte tutte e quattro. Un'inchiesta danese del 2009, sui documenti americani, conclude che nessuna bomba è rimasta in mare: le ricerche subacquee cercavano un solo componente di uranio, mai trovato. Nel 2010 un ingegnere in pensione ha contestato la descrizione di quel componente.",
     ],
   },
   b39: {
@@ -461,12 +461,12 @@ const D: Record<string, Dossier> = {
   },
   we177a: {
     facts: [
-      ["In servizio", "1969–1992 in Marina"],
+      ["In servizio", "1969–1992 in Marina, 1970–1998 nella RAF"],
       ["Ruolo", "Tattica, anche carica di profondità"],
       ["Resa stimata", "0,5 kt e circa 10 kt"],
     ],
     more: [
-      "La famiglia WE.177 fu l'ultima bomba britannica. La A è la versione tattica; la B, strategica, circa 450 kt, e la C, circa 200 kt, hanno schede proprie. Il Regno Unito non pubblicò le rese.",
+      "La famiglia WE.177 fu l'ultima bomba britannica. La A è la versione tattica; la B, strategica, circa 450 kt, e la C, circa 190 kt, hanno schede proprie. Il Regno Unito non annunciò le rese: si leggono nei documenti oggi in archivio.",
     ],
   },
   holbrook: {
@@ -485,11 +485,11 @@ const D: Record<string, Dossier> = {
     facts: [
       ["Sistema", "Polaris britannico modificato"],
       ["In servizio", "1982–1996"],
-      ["Testate", "Due, indurite, stime intorno a 200–225 kt"],
+      ["Testate", "Due, indurite, stimate in 225 kt l'una"],
       ["Reso pubblico", "Solo nel 1980, anni dopo l'avvio"],
     ],
     more: [
-      "Era un programma per penetrare le difese di Mosca, non un missile nuovo. Il rendimento è di letteratura.",
+      "Era un programma per penetrare le difese di Mosca, non un missile nuovo. La resa è una stima, coerente con un confronto dichiarato in Parlamento nel 1998.",
     ],
   },
   an11: {

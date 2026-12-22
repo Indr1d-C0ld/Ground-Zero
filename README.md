@@ -269,7 +269,8 @@ tools/i18n.mjs               traduzione in fase di compilazione
 - A. Robock et al. 2007; O. B. Toon et al. 2019; L. Xia et al., *Nature Food*, 2022.
 - National Academies, *Potential Environmental Effects of Nuclear War*, 2025.
 - Federation of American Scientists, serie storica degli arsenali, 2026; Bulletin of the Atomic Scientists, Nuclear Notebook.
-- Nuclear Weapon Archive; CTBTO; Arms Control Association; DOE/NV-209.
+- Nuclear Weapon Archive; CTBTO (Annual Report 2025); Arms Control Association; DOE/NV-209.
+- J. R. Walker, *A History of the UK's WE 177 Nuclear Weapons Programme*, BASIC, 2018; S. A. Christensen, *The Marshal's Baton*, DIIS Report 2009:18, su Thule; Hansard, 28 luglio 1998, su Trident e Chevaline.
 
 L'elenco completo, capitolo per capitolo, è nell'enciclopedia dell'applicazione.
 

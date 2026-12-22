@@ -365,7 +365,7 @@ export const CHAPTERS_2: Chapter[] = [
       },
       {
         t: "p",
-        text: "Among the victims were tens of thousands of Korean labourers, Allied prisoners of war and United States citizens of Japanese origin: up to about 11,000 of the latter are estimated to have been in Hiroshima, but the number who died is not known. The survivors, the hibakusha, recognised under Japanese law, numbered over 370,000 in the 1980s; in 2025 there were fewer than 100,000, with an average age of over 85. In 2024 their organisation, Nihon Hidankyo, received the Nobel Peace Prize.",
+        text: "Among the victims were tens of thousands of Korean labourers, Allied prisoners of war and United States citizens of Japanese origin: how many of the latter were in Hiroshima is not established, and estimates range from about 4,000 (Sodei) to about 11,000 (Wake). The number who died is uncertain too: Sodei gives about 3,000, for Wake it is not known. The survivors, the hibakusha, recognised under Japanese law, numbered over 370,000 in the 1980s; in 2025 there were fewer than 100,000, with an average age of over 85. In 2024 their organisation, Nihon Hidankyo, received the Nobel Peace Prize.",
       },
       { t: "h", text: "The debate" },
       {
@@ -379,6 +379,7 @@ export const CHAPTERS_2: Chapter[] = [
       "U.S. Strategic Bombing Survey, The Effects of Atomic Bombs on Hiroshima and Nagasaki, 1946.",
       "Committee for the Compilation of Materials on Damage Caused by the Atomic Bombs in Hiroshima and Nagasaki, Hiroshima and Nagasaki: The Physical, Medical, and Social Effects of the Atomic Bombings, Basic Books, 1981.",
       "Radiation Effects Research Foundation, “Frequently Asked Questions” on the number of victims.",
+      "Rinjiro Sodei, Were We the Enemy? American Survivors of Hiroshima, Westview Press, 1998; Naoko Wake, “Japanese American Hibakusha”, Densho Encyclopedia.",
       "Glasstone and Dolan 1977, ch. 12 (§12.08–12.12).",
       "Hiroshima Peace Memorial Museum; Nagasaki Atomic Bomb Museum.",
     ],
@@ -551,7 +552,7 @@ export const CHAPTERS_2: Chapter[] = [
         t: "p",
         text: "A treaty is worth as much as the ability to verify it. Reconnaissance satellites made the SALT agreements possible; on-site inspections were the innovation of the INF and START treaties. The CTBT, although not in force, has built a nearly complete International Monitoring System, planned to have 321 seismic, hydroacoustic, infrasound and radionuclide stations, which has detected all the North Korean tests.",
       },
-      { t: "fact", label: "Facilities of the CTBTO monitoring system (planned)", value: "337: 321 stations and 16 laboratories, over 90% already in operation" },
+      { t: "fact", label: "Facilities of the CTBTO monitoring system (planned)", value: "337: 321 stations and 16 laboratories. In February 2026, 307 were certified" },
       {
         t: "quote",
         text: "Every man, woman and child lives under a nuclear sword of Damocles, hanging by the slenderest of threads.",
@@ -566,7 +567,7 @@ export const CHAPTERS_2: Chapter[] = [
     sources: [
       "United Nations Office for Disarmament Affairs (UNODA), Treaties Database.",
       "Arms Control Association, Fact Sheets on the individual treaties.",
-      "CTBTO Preparatory Commission, “Overview of the verification regime”.",
+      "CTBTO Preparatory Commission, “Overview of the verification regime”; Annual Report 2025 (293 certified stations at the end of 2025); statement by the Executive Secretary, 6 February 2026.",
       "U.S. Department of State, Bureau of Arms Control, texts and protocols of INF, START, New START.",
       "Arms Control Association, “New START Expires As U.S. Urges 'Modernized' Treaty”, Arms Control Today, March 2026.",
     ],

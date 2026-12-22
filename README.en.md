@@ -70,7 +70,7 @@ It needs a browser with WebGL 2. It is a scale representation of the computed qu
 
 - **Encyclopedia**: 22 chapters with tables, formulas, sources and figures; a glossary of 79 entries; text search.
 - **History and data**: about a hundred events from 1896 to December 2026; arsenals by country 1945–2026 (FAS series); 61 notable detonations.
-- **Archive**: 134 weapon entries from open sources, each with the reliability of its figures.
+- **Archive**: 134 weapon entries from open sources, each with the reliability of its figures. The British entries follow the archive-based history of the WE.177 by J. R. Walker (BASIC, 2018) and Hansard; the Thule accident follows the Danish inquiry (DIIS Report 2009:18).
 - **Images**: 101 photographs and documents in the public domain or under a free licence, with author, licence and source.
 
 The material covers effects, history, politics and medicine. **It contains no information on the design, materials or assembly of weapons**; no image shows injured people or victims.

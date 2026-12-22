@@ -73,7 +73,7 @@
     ],
     "more": [
       "There is no such thing as “the” B28: the mods cover different roles. The nominal study value, 350 kt, is a point in the middle of the range, chosen in order to compare effects.",
-      "Palomares and Thule are episodes of safety and of contamination after a crash, not of nuclear explosion. At Palomares three bombs fell on land, where the conventional explosive of two went off, and the fourth was recovered from the sea on 7 April 1966. At Thule all four were destroyed: some parts of one were never identified, but a Danish inquiry in 2009 concluded that no bomb is missing."
+      "Palomares and Thule are episodes of safety and of contamination after a crash, not of nuclear explosion. At Palomares three bombs fell on land, where the conventional explosive of two went off, and the fourth was recovered from the sea on 7 April 1966. At Thule all four were destroyed. A Danish inquiry of 2009, based on American documents, concludes that no bomb was left in the sea: the underwater search was for a single uranium component, never found. In 2010 a retired engineer disputed the description of that component."
     ]
   },
   "b39": {
@@ -426,12 +426,12 @@
   },
   "we177a": {
     "facts": [
-      ["In service", "1969–1992 with the Navy"],
+      ["In service", "1969–1992 with the Navy, 1970–1998 with the RAF"],
       ["Role", "Tactical, also a depth charge"],
       ["Estimated yield", "0.5 kt and about 10 kt"]
     ],
     "more": [
-      "The WE.177 family was the last British bomb. The A is the tactical version; the B, strategic, about 450 kt, and the C, about 200 kt, have their own entries. The United Kingdom did not publish the yields."
+      "The WE.177 family was the last British bomb. The A is the tactical version; the B, strategic, about 450 kt, and the C, about 190 kt, have their own entries. The United Kingdom did not announce the yields: they can be read in documents now in the archives."
     ]
   },
   "holbrook": {
@@ -449,11 +449,11 @@
     "facts": [
       ["System", "Modified British Polaris"],
       ["In service", "1982–1996"],
-      ["Warheads", "Two, hardened, estimated at around 200–225 kt"],
+      ["Warheads", "Two, hardened, estimated at 225 kt each"],
       ["Made public", "Only in 1980, years after it began"]
     ],
     "more": [
-      "It was a programme to penetrate the defences of Moscow, not a new missile. The yield comes from the literature."
+      "It was a programme to penetrate the defences of Moscow, not a new missile. The yield is an estimate, consistent with a comparison stated in Parliament in 1998."
     ]
   },
   "an11": {
