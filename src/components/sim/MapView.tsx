@@ -514,7 +514,9 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           bounds = bounds ? bounds.extend(b) : b;
           if (s.layers.fallout && e.fallout.length) {
             // follow the plume, but keep the immediate effects legible
-            const reach = Math.min(e.falloutReachKm * 1000, r * (s.split && s.pinned ? 4 : 14));
+            // (when only the wind treatment differs, the plume is what is being compared)
+            const close = s.split && s.pinned && s.pinned.scenario.env.windMode === s.env.windMode;
+            const reach = Math.min(e.falloutReachKm * 1000, r * (close ? 4 : 14));
             // a fan may open far from its longest arm: frame every slice of the cloud
             for (const deg of e.plume.fan ? e.plume.fan.slices.map((x) => x.deg) : [e.falloutBearingDeg]) {
               const [la, lo] = destination(e.det.lat, e.det.lon, deg, e.plume.fan ? Math.min(reach, reach * (0.35 + 0.65 * Math.cos(((deg - e.falloutBearingDeg) * Math.PI) / 180) ** 2)) : reach);

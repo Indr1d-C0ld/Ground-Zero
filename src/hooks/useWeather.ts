@@ -62,9 +62,10 @@ export function useWeather() {
               aloft: aloft(m?.hourly, num(el?.elevation?.[0]) ?? num(m?.elevation) ?? 0, num(c.wind_speed_10m), num(c.wind_direction_10m)),
               at: new Date().toISOString(),
             };
-            useStore.setState((s) => ({ weather: { ...s.weather, [key]: snap } }));
+            // a lesson may have brought its own winds for this place in the meantime
+            useStore.setState((s) => (s.weather[key] ? {} : { weather: { ...s.weather, [key]: snap } }));
           })
-          .catch(() => useStore.setState((s) => ({ weather: { ...s.weather, [key]: "error" } })))
+          .catch(() => useStore.setState((s) => (s.weather[key] ? {} : { weather: { ...s.weather, [key]: "error" } })))
           .finally(() => inflight.delete(key));
       }
     }, 400);

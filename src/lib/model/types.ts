@@ -33,6 +33,8 @@ export type WeatherSnap = {
   elevationM: number | null;
   /** Winds up to the stratosphere, sorted by height. */
   aloft?: WindLevel[];
+  /** Winds measured at a real test and carried by a lesson: never replaced by a reading, dropped when the lesson ends. */
+  fixed?: boolean;
   /** When it was read (ISO), kept with saved and shared scenarios. */
   at?: string;
 };

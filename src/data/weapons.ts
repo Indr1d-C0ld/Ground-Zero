@@ -2585,6 +2585,9 @@ const W: Weapon[] = [
 
 export const weapons: Weapon[] = EN.weapons ? W.map((w) => ({ ...w, ...EN.weapons![w.id] })) : W;
 
+/** Device of a real test with no entry of its own in the archive. */
+export const TEST_DEVICE = "prova";
+
 export function weaponById(id: string) {
   return weapons.find((w) => w.id === id);
 }

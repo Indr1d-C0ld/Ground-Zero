@@ -1,7 +1,7 @@
 import type { Simulation } from "@/hooks/useSimulation";
 import { t } from "@/i18n";
 import type { Scenario } from "@/state/store";
-import { ORIGIN_LABEL, weaponById } from "@/data/weapons";
+import { ORIGIN_LABEL, TEST_DEVICE, weaponById } from "@/data/weapons";
 
 export type Cell = string | number;
 
@@ -13,7 +13,7 @@ export function resultRows(sim: Simulation): Cell[][] {
     const sec = `scoppio ${i + 1}`;
     const w = weaponById(e.det.weaponId);
     rows.push([sec, "luogo", e.det.place, "", ""], [sec, "latitudine", r(e.det.lat, 5), "°", ""], [sec, "longitudine", r(e.det.lon, 5), "°", ""]);
-    rows.push([sec, "ordigno", w?.name ?? "ipotetico", "", w ? ORIGIN_LABEL[w.origin] : ""]);
+    rows.push([sec, "ordigno", w?.name ?? (e.det.weaponId === TEST_DEVICE ? "dispositivo sperimentale" : "ipotetico"), "", w ? ORIGIN_LABEL[w.origin] : ""]);
     rows.push([sec, "potenza", e.yieldKt, "kt", ""], [sec, "frazione di fissione", r(e.det.fission, 2), "", ""], [sec, "tipo di scoppio", e.det.burst, "", ""], [sec, "quota", r(e.hobM), "m", ""], [sec, "ritardo", e.det.delayS, "s", ""]);
     rows.push([sec, "visibilità", r(e.atmo.visKm, 1), "km", ""], [sec, "vento", r(e.atmo.windMs, 1), "m/s", ""], [sec, "vento da", r(e.atmo.windFromDeg), "°", e.atmo.layers ? "efficace; fallout a strati" : ""]);
     rows.push([sec, "palla di fuoco, raggio", r(e.fireballM), "m", ""], [sec, "picco del calore", r(e.tmaxS, 3), "s", ""]);

@@ -126,7 +126,10 @@ Serve un browser con WebGL 2. È una rappresentazione in scala delle grandezze c
 
 ![Una lezione guidata con due scenari affiancati](docs/screenshots/14-lezioni-confronto.jpg)
 
-- **Lezioni guidate**: sei percorsi di pochi minuti (aria o suolo, il vento, i ripari, la regola del 7 e 10, la radice cubica, la quota e l'EMP). Ogni passo prepara il simulatore e dice che cosa guardare, con domande e spiegazioni; all'uscita si ritrova il proprio scenario.
+- **Lezioni guidate**: sette percorsi di pochi minuti (aria o suolo, il vento, i venti in quota, i ripari, la regola del 7 e 10, la radice cubica, la quota e l'EMP). Ogni passo prepara il simulatore e dice che cosa guardare, con domande e spiegazioni; all'uscita si ritrova il proprio scenario. La lezione sui venti in quota usa i venti misurati a Bikini durante i test Koon e Zuni: i numeri sono quindi sempre gli stessi, e si confrontano con la ricaduta rilevata sul posto.
+
+  ![La lezione sui venti in quota: Redwing Zuni con i venti a strati e con il vento medio](docs/screenshots/21-lezione-venti-in-quota.jpg)
+
 - **Confronto**: si mette da parte uno scenario e lo si confronta con il successivo, numero per numero, con due mappe affiancate alla stessa scala.
 - **Rapporto**: una pagina A4 con mappa, parametri, zone, nube, vittime, città, limiti e fonti, da stampare o salvare in PDF; tutti i risultati in CSV; lo scenario in un file JSON da riaprire.
 
@@ -209,12 +212,16 @@ Il modello riceve soltanto potenza, frazione di fissione e venti misurati all'or
 
 | Modello | Lunghezza, scarto tipico | entro un fattore 2 | Area, scarto tipico | entro un fattore 2 | Direzione |
 |---|---|---|---|---|---|
-| **Ground Zero, a strati** | × 1,7 | 17 su 23 | × 2,3 | 12 su 23 | 18° |
-| Ground Zero, vento medio | × 2,0 | 13 su 23 | × 2,3 | 12 su 23 | 21° |
-| DNAF-1 (1981) | × 1,8 | 16 su 23 | × 2,6 | 14 su 23 | 17° |
-| DELFIC | × 1,9 | 16 su 23 | × 2,6 | 12 su 23 | 14° |
+| **Ground Zero, a strati** | × 1,8 | 17 su 23 | × 2,2 | 12 su 23 | 18° |
+| Ground Zero, vento medio | × 2,1 | 12 su 23 | × 2,5 | 11 su 23 | 21° |
+| DNAF-1 (1981) | × 2,0 | 14 su 23 | × 2,9 | 12 su 23 | 17° |
+| DELFIC | × 2,0 | 15 su 23 | × 2,6 | 12 su 23 | 14° |
 
 L'accordo è dello stesso ordine dei modelli militari dell'epoca: con sei test, differenze piccole non dicono quale sia il migliore. Il confronto ha mostrato che il sito eccedeva, perché usava i ratei di un suolo perfettamente liscio: dalla 3.2.0 applica la riduzione a 0,7 indicata dal manuale (§9.95). Nel confronto i valori calcolati sono moltiplicati per 0,5 (terreno e risposta degli strumenti di allora, come nel rapporto), tranne Zuni, misurato in mare.
+
+**Correzione nella 3.3.0.** La mappa delle misure di Castle Koon (DNA 1251-2-EX, fig. 48) porta scritto «statute miles», ma la costa di Bikini che vi è disegnata combacia con quella vera solo leggendo gli assi in chilometri. La tabella del rapporto DNA 6168F aveva convertito le miglia: lunghezze 1,6 volte e aree 2,6 volte troppo grandi. Fino alla 3.2.0 il sito riportava quei valori; ora le tre curve arrivano a 6,3, 10,7 e 25,5 km. Le mappe di Bravo e Zuni, controllate con le posizioni degli atolli, hanno la scala giusta; quelle del Nevada non riportano punti di riferimento con cui verificarle.
+
+![La mappa di Koon con la costa vera di Bikini in rosso: combacia leggendo gli assi in chilometri, a sinistra, e non in miglia, a destra](docs/screenshots/23-koon-scala.jpg)
 
 Cautele: i venti pubblicati per Small Boy e Bravo sono giudicati poco rappresentativi dagli autori del rapporto; la potenza di Small Boy (1,65 kt) non è ufficiale; la curva «osservata» di Bravo è in gran parte una ricostruzione. Fonti: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) e [vol. II](https://archive.org/details/DTIC_ADA079310) per venti e schede; DNA 6168F (DTIC ADA130291) per curve misurate e modelli. I dati sono in `src/data/ricadute.ts`.
 

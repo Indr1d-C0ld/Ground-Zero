@@ -62,7 +62,10 @@ It needs a browser with WebGL 2. It is a scale representation of the computed qu
 
 ![A guided lesson with two scenarios side by side](docs/screenshots/14-lezioni-confronto.jpg)
 
-- **Guided lessons**: six short paths. Each step sets up the simulator and says what to look at, with questions and explanations; on leaving, your own scenario comes back.
+- **Guided lessons**: seven short paths (air or ground, the wind, winds aloft, shelter, the 7–10 rule, the cube root, height and EMP). Each step sets up the simulator and says what to look at, with questions and explanations; on leaving, your own scenario comes back. The lesson on winds aloft uses the winds measured at Bikini during the Koon and Zuni tests: its numbers are therefore always the same, and can be compared with the fallout surveyed on the spot.
+
+  ![The lesson on winds aloft: Redwing Zuni with layered winds and with the mean wind](docs/screenshots/22-lesson-winds-aloft.jpg)
+
 - **Comparison**: set a scenario aside and compare it with the next, number by number, with two maps at the same scale.
 - **Report**: an A4 page with map, parameters, zones, cloud, casualties, cities, limits and sources, to print or save as PDF; all the results in CSV; the scenario in a JSON file that can be reopened.
 
@@ -117,12 +120,16 @@ The model is given only the yield, the fission fraction and the winds measured a
 
 | Model | Length, typical error | within a factor of 2 | Area, typical error | within a factor of 2 | Direction |
 |---|---|---|---|---|---|
-| **Ground Zero, layered** | × 1.7 | 17 of 23 | × 2.3 | 12 of 23 | 18° |
-| Ground Zero, mean wind | × 2.0 | 13 of 23 | × 2.3 | 12 of 23 | 21° |
-| DNAF-1 (1981) | × 1.8 | 16 of 23 | × 2.6 | 14 of 23 | 17° |
-| DELFIC | × 1.9 | 16 of 23 | × 2.6 | 12 of 23 | 14° |
+| **Ground Zero, layered** | × 1.8 | 17 of 23 | × 2.2 | 12 of 23 | 18° |
+| Ground Zero, mean wind | × 2.1 | 12 of 23 | × 2.5 | 11 of 23 | 21° |
+| DNAF-1 (1981) | × 2.0 | 14 of 23 | × 2.9 | 12 of 23 | 17° |
+| DELFIC | × 2.0 | 15 of 23 | × 2.6 | 12 of 23 | 14° |
 
 The agreement is of the same order as that of the military models of the time: with six tests, small differences do not tell which is best. The comparison showed that the site was too high, because it used the rates over a perfectly smooth plane: since 3.2.0 it applies the reduction to 0.7 given by the manual (§9.95). In the comparison computed values are multiplied by 0.5 (ground and response of the instruments of the time, as in the report), except for Zuni, surveyed at sea.
+
+**Correction in 3.3.0.** The map of the Castle Koon measurements (DNA 1251-2-EX, fig. 48) is labelled "statute miles", but the coast of Bikini drawn on it matches the real one only if the axes are read as kilometres. The table in report DNA 6168F had converted the miles: lengths 1.6 times and areas 2.6 times too large. Up to 3.2.0 the site carried those values; the three contours now reach 6.3, 10.7 and 25.5 km. The maps of Bravo and Zuni, checked against the positions of the atolls, have the right scale; those of Nevada show no landmarks to check them against.
+
+![The Koon map with the real coast of Bikini in red: it matches when the axes are read as kilometres, on the left, and not as miles, on the right](docs/screenshots/23-koon-scala.jpg)
 
 Cautions: the authors of the report consider the published winds for Small Boy and Bravo not representative; the yield of Small Boy (1.65 kt) is not official; the "observed" pattern of Bravo is largely a reconstruction. Sources: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) and [vol. II](https://archive.org/details/DTIC_ADA079310) for winds and test sheets; DNA 6168F (DTIC ADA130291) for measured contours and models. The data are in `src/data/ricadute.ts`.
 

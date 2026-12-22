@@ -122,7 +122,7 @@ export function FalloutTrial() {
           </table>
         </div>
       </details>
-      <figcaption className="mt-2 text-[12px] text-faint">Scarto tipico: media geometrica del rapporto fra calcolato e misurato, sulle curve date per tutti i modelli. Venti e schede dei test: DNA 1251-1-EX (1979). Curve misurate, DNAF-1 e DELFIC: DNA 6168F. Le curve Ground Zero sono calcolate ora, nel browser.</figcaption>
+      <figcaption className="mt-2 text-[12px] text-faint">Scarto tipico: media geometrica del rapporto fra calcolato e misurato, sulle curve date per tutti i modelli. Venti e schede dei test: DNA 1251-1-EX (1979). Curve misurate, DNAF-1 e DELFIC: DNA 6168F, con la scala di Koon corretta. Le curve Ground Zero sono calcolate ora, nel browser.</figcaption>
     </figure>
   );
 }

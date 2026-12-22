@@ -701,6 +701,10 @@ export const CHAPTERS_2: Chapter[] = [
         t: "p",
         text: "The measurements have limits of their own. The authors of the comparison consider the published winds for Small Boy and Bravo not representative; the official yield of Small Boy is only \"less than 20 kt\". At Zuni the contours come from imprecise surveys at sea. For Bravo almost everything fell into the ocean and the \"observed\" pattern is a reconstruction: here every model gives far smaller areas. The instruments of the time read about three quarters of the true rate: for this reason, in the comparison, computed values are multiplied by 0.5 (ground and instrument together), except for Zuni.",
       },
+      {
+        t: "p",
+        text: "One error lay in the measurements themselves. The 1979 map of Koon gives distances in miles, but the coast of Bikini drawn on it matches the real one only if they are read as kilometres. The comparison of the time had converted the miles, stretching the measured contours by 1.6 times; here they are corrected. The maps of Bravo and Zuni, checked in the same way, have the right scale.",
+      },
       { t: "h", text: "People" },
       {
         t: "p",

@@ -17,10 +17,13 @@ function measure(p: Plume, rate: number): Misura {
   return { km2, km: tip.km, deg: tip.deg };
 }
 
+/** Winds at the time of the burst, by height above the ground. */
+export const trialWinds = (t: Prova): WindLevel[] => t.venti.map(([ft, from, mph]) => ({ h: (ft - t.sitoFt) * 0.3048, from, ms: mph * 0.44704 }));
+
 /** Contours of one test. `ground` replaces the factor of the test, to see what another one would give. */
 export function runTrial(t: Prova, mode: "strati" | "medio", ground = t.terreno): Misura[] {
   const { baseM, topM } = cloudDims(t.kt);
-  const levels: WindLevel[] = t.venti.map(([ft, from, mph]) => ({ h: (ft - t.sitoFt) * 0.3048, from, ms: mph * 0.44704 }));
+  const levels = trialWinds(t);
   const eff = effectiveWind(levels, baseM, topM);
   const downwindDeg = (eff.from + 180) % 360;
   // two equal halves along the mean wind: one wind, read with the same machinery

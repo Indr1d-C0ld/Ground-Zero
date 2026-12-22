@@ -276,9 +276,20 @@ export function currentScenario(): Scenario {
 
 let beforeLesson: { scenario: Scenario; presetId: string | null } | null = null;
 
+/** Weather without the winds brought by a lesson. */
+const readings = (w: State["weather"]): State["weather"] => Object.fromEntries(Object.entries(w).filter(([, x]) => x === "error" || !x.fixed));
+
 function caseScenario(c: Case): Scenario {
   const s = presetScenario(c.preset);
-  return { ...s, dets: [{ ...s.dets[0], ...c.det }], env: { ...s.env, ...c.env }, pop: { ...s.pop, ...c.pop } };
+  const det = { ...s.dets[0], ...c.det };
+  const blank = { tempC: null, rh: null, cloud: null, precipMm: null, pressureHpa: null, windMs: null, windFromDeg: null, visibilityM: null, elevationM: null };
+  return {
+    ...s,
+    dets: [det],
+    env: { ...s.env, ...(c.aloft && { windMode: "strati" as const }), ...c.env },
+    pop: { ...s.pop, ...c.pop },
+    ...(c.aloft && { weather: { [weatherKey(det.lat, det.lon)]: { ...blank, aloft: c.aloft, fixed: true } } }),
+  };
 }
 
 const init = initialScenario();
@@ -381,6 +392,7 @@ export const useStore = create<State>((set, get) => ({
     const a = caseScenario(st.a);
     set({
       ...a,
+      weather: { ...readings(s.weather), ...a.weather },
       presetId: null,
       lesson: { ...s.lesson, step },
       pinned: st.b ? { label: st.b.label, scenario: caseScenario(st.b) } : null,
@@ -397,7 +409,7 @@ export const useStore = create<State>((set, get) => ({
   closeLesson: () => {
     const back = beforeLesson;
     beforeLesson = null;
-    set({ lesson: null, pinned: null, split: false, timeS: null, playing: false });
+    set((s) => ({ lesson: null, pinned: null, split: false, timeS: null, playing: false, weather: readings(s.weather) }));
     if (back) {
       get().loadScenario(back.scenario);
       set({ presetId: back.presetId });

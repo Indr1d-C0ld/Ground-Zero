@@ -64,6 +64,8 @@ export function Compare() {
       ],
     },
   ];
+  // over open sea or a test site there is nobody to compare
+  const nobody = [a, b].every((s) => s?.harm && groups[0].rows.every((r) => r.get(s) === 0));
   return (
     <div className="space-y-4 p-4">
       <div className="grid grid-cols-2 gap-2">
@@ -84,7 +86,7 @@ export function Compare() {
       {!b ? (
         <p className="text-[12px] text-faint">Calcolo in corso…</p>
       ) : (
-        groups.map((g) => (
+        (nobody ? groups.slice(1) : groups).map((g) => (
           <section key={g.title}>
             <h4 className="kicker mb-1.5">{g.title}</h4>
             <ul className="space-y-2.5">

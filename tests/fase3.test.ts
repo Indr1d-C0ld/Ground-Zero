@@ -8,14 +8,17 @@ import { CHAPTERS_2 } from "@/data/en/chapters-2";
 import { GLOSSARY_EN, TESTS_EN, TIMELINE_EN } from "@/data/en/reference";
 import { LESSONS } from "@/data/lessons";
 import { PRESETS } from "@/data/presets";
+import { PROVE } from "@/data/ricadute";
 import { weapons } from "@/data/weapons";
 import { toCsv } from "@/lib/exportScenario";
+import { trialRows, trialScore, trialWinds } from "@/lib/model/confronto";
 import { computeEffects, resolveAtmo } from "@/lib/model/effects";
 import type { WindLevel } from "@/lib/physics/wind";
-import { effectiveWind, meanWind, shearDeg, windAt } from "@/lib/physics/wind";
-import { cloudTopAt } from "@/lib/physics/core";
+import { weatherKey } from "@/lib/weatherKey";
+import { effectiveWind, falloutLayers, meanWind, shearDeg, windAt } from "@/lib/physics/wind";
+import { cloudDims, cloudTopAt } from "@/lib/physics/core";
 import { canShow3d, sceneState, thermalPower } from "@/lib/scene/state";
-import { decodeScenario, encodeScenario, normaliseScenario, presetScenario, readScenarioFile, useStore } from "@/state/store";
+import { currentScenario, decodeScenario, encodeScenario, normaliseScenario, presetScenario, readScenarioFile, useStore } from "@/state/store";
 import { formatRoute, parseRoute } from "@/state/router";
 // @ts-expect-error the tool is plain JavaScript
 import { dictionary, missing, sentences, wrap } from "../tools/i18n.mjs";
@@ -114,6 +117,44 @@ describe("lezioni", () => {
     assert.equal(g().dets[0].yieldKt, 50_000);
     assert.equal(g().pinned, null);
     assert.deepEqual(parseRoute("#/lezioni/vento")!.lesson, { id: "vento", step: 0 });
+  });
+});
+
+describe("lezione sui venti in quota", () => {
+  const g = useStore.getState;
+  const key = weatherKey(11.497, 165.368);
+  test("porta i venti misurati e non li lascia in giro", () => {
+    g().applyPreset("hiroshima");
+    useStore.setState({ weather: {} });
+    g().startLesson("venti-in-quota");
+    const w = g().weather[key];
+    assert.ok(w && w !== "error" && w.fixed && w.aloft!.length > 20);
+    assert.equal(g().env.windMode, "strati");
+    g().goToStep(1);
+    assert.ok(g().pinned!.scenario.env.windMode === "quota" && g().pinned!.scenario.weather![key].aloft);
+    // the winds of the next test replace those of the previous one, at the same place
+    const before = g().weather[key];
+    g().goToStep(2);
+    assert.notDeepEqual(g().weather[key], before);
+    assert.ok(currentScenario().weather![key].fixed, "un link condiviso si porta dietro i venti");
+    g().closeLesson();
+    assert.equal(g().weather[key], undefined);
+    assert.equal(g().dets[0].yieldKt, 15);
+  });
+  test("i numeri citati nel testo sono quelli del modello", () => {
+    const row = (name: string, rate: number) => trialRows().find((r) => r.test.includes(name) && r.rate === rate)!;
+    const km = (r: ReturnType<typeof row>) => [r.oss.km, r.strati.km, r.medio.km].map(Math.round);
+    assert.deepEqual(km(row("Koon", 250)), [11, 17, 35]);
+    assert.deepEqual(km(row("Koon", 100)), [26, 31, 68]);
+    const z = row("Zuni", 100);
+    const off = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+    assert.ok(off(z.medio.deg, 315) < 15 && off(z.strati.deg, 0) < 5 && off(z.strati.deg, z.oss.deg) < off(z.medio.deg, z.oss.deg));
+    const drift = (kt: number, from: number, to: number) => falloutLayers(trialWinds(PROVE.find((p) => p.kt === kt)!), cloudDims(kt).baseM, cloudDims(kt).topM).filter((l) => l.h > from && l.h < to).map((l) => l.downwindDeg);
+    assert.ok(drift(3500, 15_000, 18_500).every((d) => off(d, 0) < 10), "base a nord");
+    assert.ok(drift(3500, 24_000, 30_000).every((d) => off(d, 315) < 12), "sommità a nord-ovest");
+    assert.ok(drift(3500, 0, 6_000).every((d) => off(d, 270) < 12), "gambo a ovest");
+    const s = (["strati", "medio"] as const).map((m) => trialScore(trialRows(), m).km.toFixed(1));
+    assert.deepEqual(s, ["1.8", "2.1"]);
   });
 });
 

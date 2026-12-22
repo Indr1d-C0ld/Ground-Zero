@@ -1,8 +1,12 @@
 import type { Detonation, Environment, Population } from "@/lib/model/types";
 import type { ResultsTab } from "@/state/store";
+import type { WindLevel } from "@/lib/physics/wind";
+import { PROVE } from "@/data/ricadute";
+import { TEST_DEVICE } from "@/data/weapons";
+import { trialWinds } from "@/lib/model/confronto";
 
 /** A documented case with a few things changed. Every step says it in full, so steps can be taken in any order. */
-export type Case = { preset: string; det?: Partial<Detonation>; env?: Partial<Environment>; pop?: Partial<Population> };
+export type Case = { preset: string; det?: Partial<Detonation>; env?: Partial<Environment>; pop?: Partial<Population>; /** Measured winds, used instead of today's. */ aloft?: WindLevel[] };
 
 export type LessonStep = {
   title: string;
@@ -12,6 +16,8 @@ export type LessonStep = {
   b?: Case & { label: string };
   tab?: ResultsTab;
   stage?: "2d" | "3d" | "split";
+  /** Shows the winds aloft of the case next to the text. */
+  winds?: boolean;
   /** Seconds after the burst; "play" starts the animation. */
   time?: number | "play";
   quiz?: { q: string; options: string[]; right: number; why: string };
@@ -23,6 +29,15 @@ const NIGHT = { mix: { outdoor: 0.02, ordinary: 0.96, substantial: 0.02 } };
 const SHELTER = { mix: { outdoor: 0.01, ordinary: 0.3, substantial: 0.69 } };
 const detroit: Case = { preset: "ota-detroit" };
 const ground: Case = { preset: "ota-detroit", det: { burst: "surface", hobM: 0 } };
+
+/** A real test at Bikini with the winds measured at the time of the burst. */
+const bikini = (id: string, place: string): Case => {
+  const t = PROVE.find((p) => p.id === id)!;
+  return { preset: "bravo", det: { lat: 11.497, lon: 165.368, place, weaponId: TEST_DEVICE, yieldKt: t.kt, fission: t.fissione }, aloft: trialWinds(t) };
+};
+const koon = bikini("koon", "Castle Koon, Bikini");
+const zuni = bikini("zuni", "Redwing Zuni, Bikini");
+const MEAN = { windMode: "quota" } as const;
 
 export const LESSONS: Lesson[] = [
   {
@@ -58,7 +73,7 @@ export const LESSONS: Lesson[] = [
       {
         title: "I due casi alla stessa scala",
         text: [
-          "A sinistra lo scoppio al suolo, a destra quello in aria. I 5 psi scendono da circa 6 a circa 4,6 km, e i morti immediati calano.",
+          "Nella mappa A lo scoppio al suolo, nella B quello in aria. I 5 psi scendono da circa 6 a circa 4,6 km, e i morti immediati calano.",
           "Ma compare una cosa nuova: il pennacchio. La terra vaporizzata si mescola ai prodotti di fissione e ricade per centinaia di chilometri.",
         ],
         a: ground,
@@ -124,6 +139,73 @@ export const LESSONS: Lesson[] = [
           right: 1,
           why: "Il fallout viaggia col vento: distanza divisa per velocità. È il motivo per cui un avviso tempestivo salva molte vite.",
         },
+      },
+    ],
+  },
+  {
+    id: "venti-in-quota",
+    title: "Un vento per ogni quota",
+    subtitle: "Perché il pennacchio si apre a ventaglio",
+    minutes: 6,
+    chapter: "modello",
+    steps: [
+      {
+        title: "Il vento cambia salendo",
+        text: [
+          "Bikini, 7 aprile 1954: è il test Castle Koon, 110 kt. All'ora dello scoppio una nave misurò il vento quota per quota. Vicino al mare soffiava da nord-est, a 2 km da sud, dentro la nube da sud-ovest.",
+          "Le frecce del grafico mostrano la direzione a ogni altezza; la fascia arancione è la nube, che qui sta fra circa 8 e 13 km.",
+        ],
+        a: koon,
+        winds: true,
+        tab: "sintesi",
+        stage: "2d",
+        quiz: {
+          q: "Un granello radioattivo parte da 10 km. Quale vento decide dove cade?",
+          options: ["Quello a 10 km, dove nasce", "Quello vicino al suolo, dove arriva", "La media di tutti quelli che attraversa"],
+          right: 2,
+          why: "Scendendo passa in ogni strato e ogni strato lo sposta un po'. Granelli partiti da quote diverse cadono quindi in direzioni diverse, anche se vengono dallo stesso fungo: è il ventaglio del quadrante.",
+        },
+      },
+      {
+        title: "Un vento solo o uno per strato",
+        text: [
+          "Nella mappa A ogni strato della nube cade lungo il proprio vento; nella B tutto segue un solo vento medio, come nei calcoli a mano. La radioattività è la stessa, ma in A si allarga e arriva meno lontano.",
+          "Le misure sul posto danno ragione alla A, che però esagera ancora. La curva dei 250 R/h a un'ora arrivò a 11 km: gli strati ne calcolano 17, il vento medio 35. Quella dei 100 R/h arrivò a 26 km: gli strati dicono 31, il vento medio 68. I valori calcolati sono ridotti a come li avrebbero letti gli strumenti di allora.",
+        ],
+        a: koon,
+        b: { ...koon, env: MEAN, label: "Koon · vento medio" },
+        tab: "confronto",
+        stage: "split",
+      },
+      {
+        title: "Quando i venti si contraddicono",
+        text: [
+          "Due anni dopo, stesso atollo: Redwing Zuni, 3,5 Mt. Il vento soffiava da est nei primi chilometri, da sud-ovest fra 11 e 16 km e di nuovo da est più in alto.",
+          "Il vento medio manda tutto a nord-ovest. Con gli strati il pennacchio si apre e la parte più lunga punta a nord. Le misure, prese in mare e poco precise, la trovarono ancora più a est, fra nord e nord-est: gli strati si avvicinano al vero, senza raggiungerlo.",
+        ],
+        a: zuni,
+        b: { ...zuni, env: MEAN, label: "Zuni · vento medio" },
+        winds: true,
+        tab: "confronto",
+        stage: "split",
+        quiz: {
+          q: "Guarda il quadrante. Quale parte della nube spiega meglio le misure?",
+          options: ["La base del cappello", "La sommità", "Il gambo"],
+          right: 0,
+          why: "Dalla base del cappello si cade verso nord, dalla sommità verso nord-ovest, dal gambo verso ovest. Il manuale di Glasstone riporta indizi che negli scoppi da megaton la radioattività si concentri nel terzo inferiore del cappello; il modello invece la distribuisce in modo uniforme. È una ragione possibile dello scarto.",
+        },
+      },
+      {
+        title: "Quanto fidarsi",
+        text: [
+          "La linea tratteggiata è il fronte della ricaduta tre ore dopo Koon. Nelle ore successive i venti veri cambiarono; il modello invece tiene fermi quelli dello scoppio.",
+          "Su sei test reali la lunghezza calcolata sbaglia in genere di un fattore 1,8 con gli strati e di 2,1 con il vento medio. Leggi quindi la direzione come un'indicazione e il bordo come una sfumatura, non come un confine. Il grafico con tutti i test è nell'enciclopedia.",
+          "Per provare i venti di oggi esci dalla lezione, scegli un luogo e apri «Ambiente»: «A strati» e «Medio» sono uno accanto all'altro.",
+        ],
+        a: koon,
+        tab: "tempo",
+        stage: "2d",
+        time: 10_800,
       },
     ],
   },

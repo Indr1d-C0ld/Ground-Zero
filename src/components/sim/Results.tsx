@@ -2,7 +2,7 @@ import { memo, useMemo, useState, type ReactNode } from "react";
 import { t } from "@/i18n";
 import { Building2, ChartSpline, Clock, CloudFog, Crosshair, Gauge, Info, Loader2, Pin, Scale } from "lucide-react";
 import { PRESETS } from "@/data/presets";
-import { ORIGIN_LABEL, weaponById } from "@/data/weapons";
+import { ORIGIN_LABEL, TEST_DEVICE, weaponById } from "@/data/weapons";
 import { useSim } from "@/hooks/useSimulation";
 import { useStore, type ResultsTab } from "@/state/store";
 import { Compare } from "@/components/sim/Compare";
@@ -96,7 +96,7 @@ function Header({ e }: { e: Effects }) {
       <p className="kicker">{e.det.place || "Punto sulla mappa"}</p>
       <h2 className="font-serif text-[26px] leading-tight">{formatYield(e.yieldKt)}</h2>
       <p className="text-[12.5px] text-muted">
-        {w ? `${w.name} (${ORIGIN_LABEL[w.origin]})` : "Ordigno ipotetico"} · scoppio {burst[e.det.burst]}
+        {w ? `${w.name} (${ORIGIN_LABEL[w.origin]})` : e.det.weaponId === TEST_DEVICE ? "Dispositivo sperimentale" : "Ordigno ipotetico"} · scoppio {burst[e.det.burst]}
         {e.hobM > 0 ? ` · quota ${formatDist(e.hobM, units)}` : ""}
       </p>
     </div>

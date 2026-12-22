@@ -7,7 +7,7 @@ import { useSim } from "@/hooks/useSimulation";
 import { useTitle } from "@/hooks/useTitle";
 import { currentScenario, encodeScenario, readScenarioFile, useStore } from "@/state/store";
 import { PRESETS } from "@/data/presets";
-import { ORIGIN_LABEL, weaponById } from "@/data/weapons";
+import { ORIGIN_LABEL, TEST_DEVICE, weaponById } from "@/data/weapons";
 import { download, fileStem, resultRows, scenarioFile, toCsv } from "@/lib/exportScenario";
 import { formatArea, formatDeg, formatDist, formatPeople, formatPressure, formatRad, formatTime, formatWind, formatYield } from "@/lib/format";
 import { ringColor } from "@/lib/palette";
@@ -113,7 +113,7 @@ export function Report() {
                   <tr key={x.det.id}>
                     <td>{i + 1}</td>
                     <td>{x.det.place || `${x.det.lat.toFixed(3)}, ${x.det.lon.toFixed(3)}`}</td>
-                    <td>{w ? `${w.name} (${ORIGIN_LABEL[w.origin]})` : "Ipotetico"}</td>
+                    <td>{w ? `${w.name} (${ORIGIN_LABEL[w.origin]})` : x.det.weaponId === TEST_DEVICE ? "Dispositivo sperimentale" : "Ipotetico"}</td>
                     <td className="num">{formatYield(x.yieldKt)}</td>
                     <td className="num">{Math.round(x.det.fission * 100)}%</td>
                     <td>{BURST[x.det.burst]}</td>

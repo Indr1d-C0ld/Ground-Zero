@@ -5,7 +5,7 @@ import { PRESETS } from "@/data/presets";
 import { byTopic } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
 import { HISTORIC } from "@/data/historic";
-import { ORIGIN_LABEL, weaponById, weapons } from "@/data/weapons";
+import { ORIGIN_LABEL, TEST_DEVICE, weaponById, weapons } from "@/data/weapons";
 import { loadPlaces, searchPlaces } from "@/data/places";
 import { cloudDims, optimumHobM } from "@/lib/physics/core";
 import { effectiveWind, falloutLayers, shearDeg, type FalloutLayer, type WindLevel } from "@/lib/physics/wind";
@@ -147,7 +147,7 @@ function DetonationList() {
                   <span className="min-w-0">
                     <span className="block truncate text-[12.5px]">{d.place || "Punto senza nome"}</span>
                     <span className="num block truncate text-[11px] text-faint">
-                      {w?.name ?? "Ipotetico"} · {formatYield(d.yieldKt)} · {BURSTS.find((b) => b.id === d.burst)?.label}
+                      {w?.name ?? (d.weaponId === TEST_DEVICE ? "Dispositivo sperimentale" : "Ipotetico")} · {formatYield(d.yieldKt)} · {BURSTS.find((b) => b.id === d.burst)?.label}
                       {d.delayS > 0 ? ` · +${d.delayS} s` : ""}
                     </span>
                   </span>
@@ -431,10 +431,10 @@ function EnvironmentTab() {
   const w = weather && weather !== "error" ? weather : null;
   return (
     <>
-      <Section title="Meteo nel punto" kicker="Open-Meteo, condizioni attuali" chapter="termico">
+      <Section title="Meteo nel punto" kicker={w?.fixed ? "Venti misurati in un test" : "Open-Meteo, condizioni attuali"} chapter="termico">
         {weather === "error" && <Callout tone="warn">Meteo non raggiungibile: si usano valori di riferimento.</Callout>}
         {!weather && <p className="text-[12px] text-faint">Lettura in corso…</p>}
-        {w && (
+        {w && !w.fixed && (
           <dl className="num grid grid-cols-3 gap-2 text-[12px]">
             <Mini k="Temperatura" v={w.tempC != null ? `${w.tempC.toFixed(0)} °C` : "—"} />
             <Mini k="Umidità" v={w.rh != null ? `${Math.round(w.rh)}%` : "—"} />
@@ -452,7 +452,7 @@ function EnvironmentTab() {
         ) : (
           w && (
             <p className="text-[11.5px] leading-snug text-faint">
-              {w.at ? `Letto il ${new Date(w.at).toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Resta salvato con lo scenario e nei link condivisi.{" "}
+              {w.fixed ? "Questi venti vengono da una lezione e non dal meteo di oggi. " : w.at ? `Letto il ${new Date(w.at).toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Resta salvato con lo scenario e nei link condivisi.{" "}
               <button className="text-ember underline" onClick={() => useStore.setState((s) => ({ weather: Object.fromEntries(Object.entries(s.weather).filter(([k]) => k !== weatherKey(det.lat, det.lon))), dets: [...s.dets] }))}>
                 Rileggi
               </button>
@@ -502,7 +502,7 @@ function EnvironmentTab() {
 }
 
 /** Winds from the ground to the top of the cloud: speed as length, direction as heading (hodograph). */
-function WindProfile({ levels, yieldKt, layered }: { levels: WindLevel[]; yieldKt: number; layered: boolean }) {
+export function WindProfile({ levels, yieldKt, layered }: { levels: WindLevel[]; yieldKt: number; layered: boolean }) {
   const c = cloudDims(yieldKt);
   const eff = effectiveWind(levels, c.baseM, c.topM);
   const shear = shearDeg(levels, c.baseM, c.topM);

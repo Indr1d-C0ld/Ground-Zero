@@ -1491,6 +1491,10 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
         t: "p",
         text: "Le misure hanno i loro limiti. Gli autori del confronto giudicano non rappresentativi i venti pubblicati per Small Boy e Bravo; di Small Boy la potenza ufficiale è soltanto «meno di 20 kt». A Zuni le curve vengono da rilievi in mare poco precisi. Per Bravo quasi tutto cadde nell'oceano e la curva «osservata» è una ricostruzione: qui tutti i modelli danno aree molto più piccole. Gli strumenti dell'epoca leggevano circa tre quarti del rateo vero: per questo, nel confronto, i valori calcolati sono moltiplicati per 0,5 (terreno e strumento insieme), tranne Zuni.",
       },
+      {
+        t: "p",
+        text: "Un errore stava nelle misure stesse. La mappa di Koon del 1979 dà le distanze in miglia, ma la costa di Bikini che vi è disegnata combacia con quella vera solo leggendole in chilometri. Il confronto dell'epoca aveva convertito le miglia, allungando le curve misurate di 1,6 volte; qui sono corrette. Le mappe di Bravo e Zuni, controllate allo stesso modo, hanno la scala giusta.",
+      },
       { t: "h", text: "Persone" },
       {
         t: "p",

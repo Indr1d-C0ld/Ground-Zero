@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, GraduationCap, RotateCcw, X } from
 import { LESSONS, type LessonStep } from "@/data/lessons";
 import { useStore } from "@/state/store";
 import { Button, ChapterLink, cx } from "@/components/ui";
+import { WindProfile } from "@/components/sim/Controls";
 
 /** Guided paths: each step sets up the simulator and says what to look at. */
 export function Lessons({ tool }: { tool?: ReactNode }) {
@@ -66,6 +67,11 @@ export function Lessons({ tool }: { tool?: ReactNode }) {
                 {p}
               </p>
             ))}
+            {step.winds && step.a.aloft && (
+              <div className="mt-4">
+                <WindProfile levels={step.a.aloft} yieldKt={step.a.det?.yieldKt ?? 100} layered />
+              </div>
+            )}
             {step.quiz && <Quiz quiz={step.quiz} />}
             <div className="mt-5 flex items-center justify-between gap-2">
               <Button disabled={lesson.step === 0} onClick={() => go(lesson.step - 1)}>

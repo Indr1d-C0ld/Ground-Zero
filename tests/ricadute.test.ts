@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import { PROVE } from "@/data/ricadute";
 import { runTrial, trialRows, trialScore } from "@/lib/model/confronto";
 import { computeEffects, resolveAtmo } from "@/lib/model/effects";
+import { haversineM } from "@/lib/physics/core";
 import { GROUND } from "@/lib/physics/fallout";
 import { DEFAULT_THR, presetScenario } from "@/state/store";
 
@@ -14,6 +15,12 @@ describe("fallout e test reali", () => {
       t.venti.forEach((v, i) => assert.ok(v[1] >= 0 && v[1] <= 360 && v[2] > 0 && (!i || v[0] > t.venti[i - 1][0]), `${t.nome}, ${v[0]} piedi`));
       t.curve.forEach((c, i) => i && assert.ok(c.rate < t.curve[i - 1].rate && c.km2[0]! > t.curve[i - 1].km2[0]! && c.km[0]! > t.curve[i - 1].km[0]!, `${t.nome}, ${c.rate} R/h`));
     }
+  });
+  test("la mappa di Koon è in chilometri, non in miglia", () => {
+    // Enyu sits at 21 on the axis labelled «statute miles»: its real distance from the shot point tells the unit
+    const enyuKm = haversineM(11.4967, 165.3675, 11.5225, 165.565) / 1000;
+    assert.ok(Math.abs(enyuKm / 21.2 - 1) < 0.05, `${enyuKm} km`);
+    assert.deepEqual(PROVE.find((t) => t.id === "koon")!.curve.map((c) => c.km[0]), [10.2, 17.3, 41].map((v) => Math.round((v / 1.609344) * 10) / 10));
   });
   test("con i venti a strati le lunghezze restano in genere entro un fattore 2", () => {
     const s = trialScore(rows, "strati");
