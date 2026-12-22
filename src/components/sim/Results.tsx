@@ -259,7 +259,7 @@ function Summary() {
           <Stat k="Cratere" v={e.craterRadiusM > 0 ? `⌀ ${formatDist(e.craterRadiusM * 2, units)}` : "—"} sub={e.craterRadiusM > 0 ? `profondità ~${formatDist(e.craterDepthM, units)}` : e.contained ? "scoppio contenuto" : "nessuno"} />
           <Stat k="Nube stabilizzata" v={e.det.burst === "high" && e.hobM > 30_000 ? "—" : formatDist(e.cloud.topM, units)} sub={`dopo ~${Math.round(e.cloud.riseS / 60)} min, ⌀ ${formatDist(e.cloud.radiusM * 2, units)}`} />
           <Stat k="Magnitudo sismica" v={e.mb != null ? `mb ${formatWind(e.mb)}` : "—"} sub={e.mb != null ? "onde di volume" : "solo per scoppi a contatto o sepolti"} />
-          <Stat k="Fallout locale" v={e.plume.active ? `fino a ~${formatDist(e.falloutReachKm * 1000, units)}` : "assente"} tone={e.plume.active ? "fall" : undefined} sub={e.plume.active ? `verso ${formatDeg(e.atmo.downwindDeg)}, vento ${formatWind(e.atmo.windMs)} m/s` : "palla di fuoco staccata dal suolo"} />
+          <Stat k="Fallout locale" v={e.plume.active ? `fino a ~${formatDist(e.falloutReachKm * 1000, units)}` : "assente"} tone={e.plume.active ? "fall" : undefined} sub={e.plume.active ? `verso ${formatDeg(e.falloutBearingDeg)}, vento ${formatWind(e.atmo.windMs)} m/s` : "palla di fuoco staccata dal suolo"} />
           {e.empM > 0 && <Stat k="Orizzonte EMP" v={formatDist(e.empM, units)} sub="vista diretta dal punto di scoppio" />}
           {harm && <Stat k="Area urbana innescabile" v={`${harm.urbanBurnKm2.toFixed(1)} km²`} sub={harm.sootTg > 0 ? `fuliggine ~${harm.sootTg.toFixed(3)} Tg` : "fuliggine trascurabile"} />}
         </dl>
@@ -550,7 +550,7 @@ function FalloutProfile({ e, t1, t2 }: { e: Effects; t1: number; t2: number }) {
       <Chart
         xLog
         yLog
-        xLabel="distanza sottovento sull'asse"
+        xLabel={e.plume.fan ? "distanza nella direzione di massima portata" : "distanza sottovento sull'asse"}
         yLabel="rad · rad/h"
         xFmt={(v) => formatDist(v * 1000, units)}
         yFmt={(v) => (v >= 1 ? formatInt(v) : v.toFixed(1))}
@@ -786,7 +786,7 @@ function Notes() {
         ))}
         <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. Terreno piatto: colline e palazzi schermano o canalizzano.</li>
         <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici o rilievi, nessuna riflessione da nubi o neve.</li>
-        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), con un solo vento, quello efficace, e terreno piatto. Se i venti girano con la quota il pennacchio vero si apre a ventaglio; niente orografia né dimensione delle particelle.</li>
+        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93) e terreno piatto. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.</li>
         <li>Popolazione: città GeoNames con la popolazione di oggi, distribuite come dischi o profili esponenziali; nessuna differenza fra giorno e notte, nessun pendolarismo.</li>
         <li>Mortalità: curve log-normali ispirate alle bande OTA 1979 e alla dosimetria di Hiroshima e Nagasaki. Rischi di più detonazioni combinati come indipendenti.</li>
         <li>Fuori dal modello: collasso sanitario, incendi di massa nei giorni successivi, inquinamento chimico, effetti sul clima e sulla produzione di cibo, conseguenze psicologiche e sociali.</li>

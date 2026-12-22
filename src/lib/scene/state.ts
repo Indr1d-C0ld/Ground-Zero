@@ -34,8 +34,6 @@ export type SceneState = {
   /** Condensation shell behind the shock, only in humid air. */
   shellR: number;
   shellOpacity: number;
-  /** Distance reached by falling fallout, downwind from ground zero. */
-  falloutFrontM: number;
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -65,7 +63,7 @@ export function sceneState(e: Effects, tS: number | null): SceneState {
   const kind: SceneKind = e.det.burst === "underwater" ? "water" : e.det.burst === "subsurface" ? "buried" : e.det.burst === "surface" ? "surface" : "air";
   const zero: SceneState = {
     before: true, kind, fireballR: 0, fireballY: e.hobM, power: 0, heat: 0, shockR: 0, shockPsi: 0, shockOpacity: 0,
-    capY: 0, capR: 0, capH: 0, capOpacity: 0, stemR: 0, stemOpacity: 0, skirtR: 0, skirtH: 0, skirtOpacity: 0, shellR: 0, shellOpacity: 0, falloutFrontM: 0,
+    capY: 0, capR: 0, capH: 0, capOpacity: 0, stemR: 0, stemOpacity: 0, skirtR: 0, skirtH: 0, skirtOpacity: 0, shellR: 0, shellOpacity: 0,
   };
   const t = tS == null ? -1 : tS - e.det.delayS;
   if (t <= 0) return zero;
@@ -124,6 +122,5 @@ export function sceneState(e: Effects, tS: number | null): SceneState {
   return {
     before: false, kind, fireballR, fireballY: Math.max(e.hobM, kind === "surface" ? 0 : e.hobM), power, heat,
     shockR, shockPsi, shockOpacity, capY, capR, capH, capOpacity, stemR, stemOpacity, skirtR, skirtH, skirtOpacity, shellR, shellOpacity,
-    falloutFrontM: e.plume.active && t > 900 ? (e.plume.cloudRadiusKm + (t / 3600) * e.plume.windMs * 3.6) * 1000 : 0,
   };
 }

@@ -88,7 +88,7 @@ let counter = 1;
 export const newId = () => `d${Date.now().toString(36)}${(counter++).toString(36)}`;
 
 export const DEFAULT_ENV: Environment = {
-  windMode: "quota",
+  windMode: "strati",
   windMs: 6,
   windFrom: 270,
   atmoMode: "meteo",

@@ -1,4 +1,4 @@
-import { falloutAt } from "@/lib/physics/fallout";
+import { fieldReader } from "@/lib/physics/fallout";
 import type { Effects } from "@/lib/model/effects";
 import type { Tone } from "@/lib/palette";
 
@@ -35,11 +35,11 @@ export function falloutRaster(e: Effects, tone: Tone, windowH: [number, number],
   const hi = Math.log(Math.max(...e.fallout.map((f) => f.level)) * 3);
   const ramp = RAMP[tone];
   const [t1, t2] = outer.mode === "rate" ? [0, 1] : windowH;
+  const read = fieldReader(e.plume, outer.mode, t1, t2);
   for (let j = 0; j < ny; j++) {
     const lat = invMercY(y0 + ((j + 0.5) / ny) * (y1 - y0));
     for (let i = 0; i < nx; i++) {
-      const f = falloutAt(e.plume, lat, w + ((i + 0.5) / nx) * (ea - w), t1, t2);
-      const v = outer.mode === "rate" ? f.rateH1 : f.dose;
+      const v = read(lat, w + ((i + 0.5) / nx) * (ea - w));
       if (!(v > 0)) continue;
       const t = (Math.log(v) - lo) / Math.max(hi - lo, 0.1);
       if (t < -0.06) continue;

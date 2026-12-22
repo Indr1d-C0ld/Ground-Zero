@@ -15,12 +15,12 @@ export function resultRows(sim: Simulation): Cell[][] {
     rows.push([sec, "luogo", e.det.place, "", ""], [sec, "latitudine", r(e.det.lat, 5), "°", ""], [sec, "longitudine", r(e.det.lon, 5), "°", ""]);
     rows.push([sec, "ordigno", w?.name ?? "ipotetico", "", w ? ORIGIN_LABEL[w.origin] : ""]);
     rows.push([sec, "potenza", e.yieldKt, "kt", ""], [sec, "frazione di fissione", r(e.det.fission, 2), "", ""], [sec, "tipo di scoppio", e.det.burst, "", ""], [sec, "quota", r(e.hobM), "m", ""], [sec, "ritardo", e.det.delayS, "s", ""]);
-    rows.push([sec, "visibilità", r(e.atmo.visKm, 1), "km", ""], [sec, "vento", r(e.atmo.windMs, 1), "m/s", ""], [sec, "vento da", r(e.atmo.windFromDeg), "°", ""]);
+    rows.push([sec, "visibilità", r(e.atmo.visKm, 1), "km", ""], [sec, "vento", r(e.atmo.windMs, 1), "m/s", ""], [sec, "vento da", r(e.atmo.windFromDeg), "°", e.atmo.layers ? "efficace; fallout a strati" : ""]);
     rows.push([sec, "palla di fuoco, raggio", r(e.fireballM), "m", ""], [sec, "picco del calore", r(e.tmaxS, 3), "s", ""]);
     rows.push([sec, "cratere, raggio", r(e.craterRadiusM), "m", ""], [sec, "cratere, profondità", r(e.craterDepthM), "m", ""]);
     rows.push([sec, "nube, sommità", r(e.cloud.topM), "m", ""], [sec, "nube, base", r(e.cloud.baseM), "m", ""], [sec, "nube, raggio", r(e.cloud.radiusM), "m", ""]);
     for (const x of e.rings) if (x.radiusM > 0) rows.push([sec, x.label, r(x.radiusM), "m", x.group === "blast" ? `${x.short}, arrivo ${r(e.arrivalAt(x.radiusM), 1)} s` : x.short]);
-    if (e.plume.active) rows.push([sec, "fallout, portata", r(e.falloutReachKm), "km", `verso ${r(e.atmo.downwindDeg)}°`]);
+    if (e.plume.active) rows.push([sec, "fallout, portata", r(e.falloutReachKm), "km", `verso ${r(e.falloutBearingDeg)}°`]);
   });
   const h = sim.harm;
   if (h) {

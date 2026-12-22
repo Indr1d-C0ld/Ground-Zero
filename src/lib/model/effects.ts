@@ -1,4 +1,4 @@
-import { effectiveWind, shearDeg } from "@/lib/physics/wind";
+import { effectiveWind, falloutLayers, shearDeg, type FalloutLayer } from "@/lib/physics/wind";
 import {
   buildArrivalTable,
   burnThresholds,
@@ -23,7 +23,7 @@ import {
   type ArrivalTable,
   type BurnThresholds,
 } from "@/lib/physics/core";
-import { falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
+import { hotBearing, falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
 import type { Detonation, Environment, ResolvedAtmo, Ring, Thresholds, WeatherSnap } from "@/lib/model/types";
 
 export type FalloutContour = { level: number; mode: "rate" | "dose"; polygon: [number, number][] };
@@ -51,6 +51,8 @@ export type Effects = {
   falloutReachKm: number;
   /** Downwind distance where the outdoor dose in the chosen window falls to 10 rad, whatever is drawn. */
   harmReachKm: number;
+  /** Bearing of the greatest reach: the effective wind, or the longest arm of the fan. */
+  falloutBearingDeg: number;
   /** Outer radius of immediate effects (1 psi, ignition, prompt 1 Gy). */
   outerM: number;
   cloud: ReturnType<typeof cloudDims>;
@@ -105,12 +107,14 @@ export function resolveAtmo(env: Environment, weather: WeatherSnap | null, yield
   let windMs = env.windMode === "manual" ? env.windMs : (weather?.windMs ?? 6);
   let windFromDeg = env.windMode === "manual" ? env.windFrom : (weather?.windFromDeg ?? 270);
   let shear: number | undefined;
-  if (env.windMode === "quota" && weather?.aloft && weather.aloft.length > 2) {
+  let layers: FalloutLayer[] | undefined;
+  if ((env.windMode === "quota" || env.windMode === "strati") && weather?.aloft && weather.aloft.length > 2) {
     const c = cloudDims(Math.min(Math.max(yieldKt, 0.001), 100_000));
     const w = effectiveWind(weather.aloft, c.baseM, c.topM);
     windMs = w.ms;
     windFromDeg = w.from;
     shear = shearDeg(weather.aloft, c.baseM, c.topM);
+    if (env.windMode === "strati") layers = falloutLayers(weather.aloft, c.baseM, c.topM);
   }
   return {
     pressureHpa: pressure,
@@ -123,6 +127,7 @@ export function resolveAtmo(env: Environment, weather: WeatherSnap | null, yield
     windFromDeg,
     downwindDeg: (windFromDeg + 180) % 360,
     shearDeg: shear,
+    layers,
   };
 }
 
@@ -316,6 +321,7 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     totalKt: yieldKt,
     windMs: atmo.windMs,
     rain: atmo.rain,
+    layers: atmo.layers,
   });
   const [t1, t2] = thr.windowH;
   const fallout: FalloutContour[] = [];
@@ -391,6 +397,7 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     fallout,
     falloutReachKm,
     harmReachKm,
+    falloutBearingDeg: hotBearing(plume, 10, t1, t2),
     outerM,
     cloud: cloudDims(yieldKt),
     empM,

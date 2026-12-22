@@ -119,6 +119,7 @@ export class Scene3dEngine {
   private rtBloom: WebGLRenderTarget[] = [];
   private lut = new DataTexture(new Float32Array(LUT_N * 4), LUT_N, 1, RGBAFormat, FloatType);
   private fall: DataTexture | null = null;
+  private fallWhen: DataTexture | null = null;
   private daylight: Daylight = "giorno";
   private quality: Quality = "alta";
   private scaleNow = 1;
@@ -155,7 +156,7 @@ export class Scene3dEngine {
       uBurstColor: { value: new Color(0, 0, 0) }, uBurstRef: { value: 1 }, uHaze: { value: new Color() }, uHazeD: { value: 1e5 }, uCam: { value: v() }, uShade: { value: new Vector4() },
       uTime: { value: -1 }, uShockR: { value: 0 }, uShockO: { value: 0 }, uFireR: { value: 0 }, uFireY: { value: 0 }, uIgnite: { value: 5 }, uSkirtR: { value: 0 },
       uRings: { value: 0 }, uRing: { value: Array.from({ length: 10 }, () => new Vector4()) }, uRingO: { value: 0.85 }, uFall: { value: null }, uFallBox: { value: new Vector4() },
-      uDown: { value: new Vector2(1, 0) }, uFront: { value: 0 }, uFallO: { value: 0 }, uCrater: { value: 0 }, uFade: { value: 1e5 }, uNight: { value: 0 }, uZenith: { value: new Color() }, uFlash: { value: 0 },
+      uFallWhen: { value: null }, uHours: { value: 0 }, uFallO: { value: 0 }, uCrater: { value: 0 }, uFade: { value: 1e5 }, uNight: { value: 0 }, uZenith: { value: new Color() }, uFlash: { value: 0 },
     };
     this.skyMat = new ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.pick(["uSun", "uSunColor", "uZenith", "uHaze", "uNight"]), side: BackSide, depthWrite: false });
     const sky = new Mesh(new SphereGeometry(1, 48, 24), this.skyMat);
@@ -228,7 +229,6 @@ export class Scene3dEngine {
     this.shared.uCrater.value = e.craterRadiusM;
     this.shared.uIgnite.value = e.burn.ignite;
     const down = (e.atmo.downwindDeg * Math.PI) / 180;
-    (this.shared.uDown.value as Vector2).set(Math.sin(down), -Math.cos(down));
     (this.cloudMat.uniforms.uDrift.value as Vector2).set(Math.sin(down), -Math.cos(down));
     this.cloudMat.uniforms.uDust.value = e.det.burst === "underwater" ? new Color(0.86, 0.89, 0.92) : new Color(0.58, 0.49, 0.4);
     this.light();
@@ -307,6 +307,7 @@ export class Scene3dEngine {
     const n = 256;
     const half = this.R * 1.4;
     const data = new Uint8Array(n * n * 4);
+    const when = new Uint8Array(n * n).fill(255);
     if (e.plume.active) {
       const stops: [number, number, number, number][] = [[5, 92, 112, 44], [25, 126, 148, 52], [100, 168, 178, 70], [400, 214, 206, 112], [1000, 244, 236, 176], [10_000, 255, 250, 230]];
       const mLat = 111_320;
@@ -315,8 +316,9 @@ export class Scene3dEngine {
         for (let i = 0; i < n; i++) {
           const x = -half + ((i + 0.5) / n) * 2 * half;
           const z = -half + ((j + 0.5) / n) * 2 * half;
-          const dose = falloutAt(e.plume, e.det.lat - z / mLat, e.det.lon + x / mLon, 0, 168).dose;
+          const { dose, arrivalH } = falloutAt(e.plume, e.det.lat - z / mLat, e.det.lon + x / mLon, 0, 168);
           if (dose < 3) continue;
+          when[j * n + i] = Math.min(255, Math.max(0, (Math.log(arrivalH / 0.2) / Math.log(1000)) * 255)); // 0.2 to 200 hours, read back in the terrain shader
           let k = 0;
           while (k < stops.length - 2 && dose > stops[k + 1][0]) k++;
           const [d0, ...a] = stops[k];
@@ -331,6 +333,11 @@ export class Scene3dEngine {
     this.fall.minFilter = this.fall.magFilter = LinearFilter;
     this.fall.needsUpdate = true;
     this.shared.uFall.value = this.fall;
+    this.fallWhen?.dispose();
+    this.fallWhen = new DataTexture(when, n, n, RedFormat, UnsignedByteType);
+    this.fallWhen.minFilter = this.fallWhen.magFilter = LinearFilter;
+    this.fallWhen.needsUpdate = true;
+    this.shared.uFallWhen.value = this.fallWhen;
     (this.shared.uFallBox.value as Vector4).set(-half, -half, 1 / (2 * half), 1 / (2 * half));
   }
 
@@ -592,7 +599,7 @@ export class Scene3dEngine {
     u.uFireR.value = s.fireballR;
     u.uFireY.value = s.fireballY;
     u.uSkirtR.value = s.skirtR;
-    u.uFront.value = s.falloutFrontM;
+    u.uHours.value = t / 3600;
     // the glowing ball rides inside the rising cap
     const ballY = Math.max(s.fireballY, s.capY - s.capH * 0.05);
     (u.uBurstPos.value as Vector3).set(0, Math.max(ballY, s.fireballR * 0.5, 40), 0);
@@ -775,6 +782,7 @@ export class Scene3dEngine {
     for (const m of [this.skyMat, this.cloudMat, this.finalMat, this.blurMat, this.upMat]) m.dispose();
     this.lut.dispose();
     this.fall?.dispose();
+    this.fallWhen?.dispose();
     this.renderer.dispose();
   }
 }

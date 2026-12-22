@@ -84,7 +84,9 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 **Ambiente**
 - Meteo attuale nel punto (Open-Meteo) o valori manuali: vento con rosa dei venti, visibilità, umidità, nuvolosità, pressione, pioggia; tipo di terreno per i crateri. I casi storici non usano mai il meteo di oggi.
 
-- **Venti in quota**: il vento per il fallout è quello «efficace» di Glasstone (§9.84), ricavato dai venti fra il suolo e 24 km; un grafico mostra il profilo e di quanto divergono base e sommità della nube. In alternativa, vento a 10 metri o manuale.
+- **Fallout con i venti a strati**: la nube è divisa per quota e ogni strato cade lungo il proprio vento medio, dai venti attuali fra il suolo e 24 km. Se i venti girano con la quota il pennacchio si apre a ventaglio, più largo e più corto. Due grafici mostrano il profilo dei venti e, dall'alto, dove deriva ogni quota. In alternativa: un solo vento medio, quello «efficace» di Glasstone (§9.84), il vento a 10 metri o quello scelto a mano.
+
+![Lo stesso scoppio ipotetico con i venti a strati e con il vento medio](docs/screenshots/17-venti-a-strati.jpg)
 
 **Popolazione e ipotesi**
 - Ripartizione fra persone all'aperto, in edifici ordinari, in rifugi sostanziali, con preimpostazioni (notte, giorno senza allarme, allarme di 10 minuti, protezione civile piena).
@@ -161,6 +163,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 | Scoppi bassi | Fallout locale solo sotto 55 m · W^0,4 (180 piedi) | Glasstone eq. 2.128.1 |
 | Nube a fungo | Sommità, base e diametro interpolati in funzione della potenza; salita nel tempo | Glasstone fig. 2.12, 2.16, 9.96 |
 | Vento efficace | Media fra il vento medio sotto la base della nube e quello sotto la sommità | Glasstone §9.84 |
+| Venti a strati | Somma delle stesse curve, una per strato, ognuna lungo il vento medio fra la quota dello strato e il suolo; 90% dell'attività nel cappello e 10% nel gambo; la rotazione di 15° già contenuta nella tabella viene tolta. Senza rotazione si ritrova la tabella | Glasstone §9.61, §9.93, §9.99 |
 | Magnitudo sismica | mb ≈ 4,45 + 0,75 · log₁₀(Y), con accoppiamento secondo la geometria | letteratura sismologica dei test |
 | EMP (alta quota) | Orizzonte in vista diretta R ≈ √(2 · Rₜ · h) | Glasstone cap. 11 |
 
@@ -201,7 +204,7 @@ I test girano anche su GitHub a ogni modifica e prima di ogni pubblicazione.
 ## Limiti
 
 - Terreno piatto: colline, edifici e strade non schermano né canalizzano onda e calore.
-- Fallout con un solo vento, quello efficace: se i venti girano con la quota il pennacchio vero si apre a ventaglio. Niente orografia né granulometria.
+- Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Il metodo a strati è verificato contro la tabella e le descrizioni di Glasstone, non contro le misure di un test reale: manca una tabella pubblica e leggibile dei venti di quei giorni. I casi storici usano un solo vento.
 - Popolazione di oggi, senza differenze fra giorno e notte né pendolarismo; le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
 
@@ -239,7 +242,7 @@ La build è un sito statico: può essere pubblicata su qualunque hosting di file
 src/
 ├── lib/
 │   ├── physics/core.ts      onda d'urto, calore, radiazione, nube, crateri, EMP
-│   ├── physics/wind.ts      venti in quota e vento efficace
+│   ├── physics/wind.ts      venti in quota, vento efficace, strati della nube
 │   ├── scene/state.ts       che cosa si vede a ogni istante, per la scena 3D
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda

@@ -8,7 +8,7 @@ import { HISTORIC } from "@/data/historic";
 import { ORIGIN_LABEL, weaponById, weapons } from "@/data/weapons";
 import { loadPlaces, searchPlaces } from "@/data/places";
 import { cloudDims, optimumHobM } from "@/lib/physics/core";
-import { effectiveWind, shearDeg, type WindLevel } from "@/lib/physics/wind";
+import { effectiveWind, falloutLayers, shearDeg, type FalloutLayer, type WindLevel } from "@/lib/physics/wind";
 import { formatDeg, formatDist, formatYield, formatWind } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
 import { activeDet, useStore } from "@/state/store";
@@ -458,8 +458,18 @@ function EnvironmentTab() {
         )}
       </Section>
       <Section title="Vento per il fallout" kicker="Direzione e velocità del trasporto" chapter="fallout">
-        <Segmented value={env.windMode} onChange={(v) => patch({ windMode: v })} options={[{ id: "quota", label: "In quota", title: "Vento efficace fra il suolo e la nube, dai venti attuali fino a 24 km" }, { id: "meteo", label: "Al suolo", title: "Vento attuale a 10 metri" }, { id: "manual", label: "Manuale" }]} />
-        {env.windMode === "quota" && (w?.aloft ? <WindProfile levels={w.aloft} yieldKt={det.yieldKt} /> : w && <Callout tone="warn">Venti in quota non disponibili in questo punto: si usa quello al suolo.</Callout>)}
+        <Segmented
+          value={env.windMode}
+          onChange={(v) => patch({ windMode: v })}
+          options={[
+            { id: "strati", label: "A strati", title: "Ogni quota della nube con il suo vento, dai venti attuali fino a 24 km" },
+            { id: "quota", label: "Medio", title: "Un solo vento efficace fra il suolo e la nube, dai venti attuali fino a 24 km" },
+            { id: "meteo", label: "Al suolo", title: "Vento attuale a 10 metri" },
+            { id: "manual", label: "Manuale" },
+          ]}
+        />
+        {(env.windMode === "quota" || env.windMode === "strati") &&
+          (w?.aloft ? <WindProfile levels={w.aloft} yieldKt={det.yieldKt} layered={env.windMode === "strati"} /> : w && <Callout tone="warn">Venti in quota non disponibili in questo punto: si usa quello al suolo.</Callout>)}
         {env.windMode === "manual" && (
           <>
             <Slider label="Velocità" min={0.5} max={40} step={0.5} value={env.windMs} onChange={(v) => patch({ windMs: v })} display={`${formatWind(env.windMs)} m/s · ${Math.round(env.windMs * 3.6)} km/h`} />
@@ -467,7 +477,9 @@ function EnvironmentTab() {
           </>
         )}
         <p className="text-[11.5px] leading-snug text-faint">
-          Il fallout cade per ore attraverso venti diversi. Glasstone lo riassume in un solo «vento efficace»: la media fra il vento medio sotto la base della nube e quello sotto la sommità (§9.84). Se i venti cambiano direzione con la quota, il pennacchio reale è più largo e più corto di quello disegnato.
+          {env.windMode === "strati"
+            ? "Il fallout cade per ore attraverso venti diversi. Qui la nube è divisa in strati: ciò che parte da una quota cade lungo la direzione del vento medio fra quella quota e il suolo, e i pennacchi degli strati si sommano. Se i venti girano con la quota, il pennacchio diventa più largo e più corto (Glasstone, §9.99)."
+            : "Il fallout cade per ore attraverso venti diversi. Glasstone lo riassume in un solo «vento efficace»: la media fra il vento medio sotto la base della nube e quello sotto la sommità (§9.84). Se i venti cambiano direzione con la quota, il pennacchio reale è più largo e più corto: scegli «A strati» per vederlo."}
         </p>
       </Section>
       <Section title="Atmosfera" kicker="Trasmissione del calore e onda d'urto" chapter="termico">
@@ -487,7 +499,7 @@ function EnvironmentTab() {
 }
 
 /** Winds from the ground to the top of the cloud: speed as length, direction as heading (hodograph). */
-function WindProfile({ levels, yieldKt }: { levels: WindLevel[]; yieldKt: number }) {
+function WindProfile({ levels, yieldKt, layered }: { levels: WindLevel[]; yieldKt: number; layered: boolean }) {
   const c = cloudDims(yieldKt);
   const eff = effectiveWind(levels, c.baseM, c.topM);
   const shear = shearDeg(levels, c.baseM, c.topM);
@@ -500,7 +512,7 @@ function WindProfile({ levels, yieldKt }: { levels: WindLevel[]; yieldKt: number
     <div className="rounded-xl border border-line bg-surface-2/50 p-3">
       <svg viewBox={`0 0 290 ${H}`} className="w-full" role="img" aria-label="Vento alle diverse quote">
         <rect x="34" y={y(c.topM)} width="246" height={Math.max(2, y(c.baseM) - y(c.topM))} rx="6" fill="var(--ember)" opacity="0.13" />
-        <text x="276" y={y(c.topM) + 11} textAnchor="end" fontSize="9" fill="var(--ember)">nube</text>
+        <text x="276" y={y(c.topM) + 11} textAnchor="end" fontSize="9" fill="var(--ember)">{LANG === "en" ? "cloud" : "nube"}</text>
         {[0, 5, 10, 15, 20, 25, 30, 40].filter((k) => k * 1000 <= top).map((k) => (
           <g key={k}>
             <line x1="34" x2="280" y1={y(k * 1000)} y2={y(k * 1000)} stroke="var(--line)" />
@@ -522,8 +534,58 @@ function WindProfile({ levels, yieldKt }: { levels: WindLevel[]; yieldKt: number
       </svg>
       <p className="mt-1 text-[12px]">
         Vento efficace <span className="num text-ember">{formatWind(eff.ms)} m/s</span> da {formatDeg(eff.from)}
-        {shear > 25 && <span className="block text-[11.5px] text-muted">Base e sommità della nube derivano in direzioni diverse di {Math.round(shear)}°: il pennacchio reale si apre a ventaglio.</span>}
+        {shear > 25 && (
+          <span className="block text-[11.5px] text-muted">
+            Base e sommità della nube derivano in direzioni diverse di {Math.round(shear)}°{layered ? ": il pennacchio si apre a ventaglio." : ": il pennacchio reale si apre a ventaglio."}
+          </span>
+        )}
       </p>
+      {layered && <DriftFan layers={falloutLayers(levels, c.baseM, c.topM)} baseM={c.baseM} />}
+    </div>
+  );
+}
+
+/** Seen from above: where the material of each slice drifts in an hour, coloured by its height. */
+function DriftFan({ layers, baseM }: { layers: FalloutLayer[]; baseM: number }) {
+  const size = 132;
+  const c = size / 2;
+  const max = Math.max(...layers.map((l) => l.ms), 1);
+  const top = Math.max(...layers.map((l) => l.h));
+  const end = (l: FalloutLayer) => {
+    const a = (l.downwindDeg * Math.PI) / 180;
+    const r = (l.ms / max) * (c - 16);
+    return [c + Math.sin(a) * r, c - Math.cos(a) * r] as const;
+  };
+  const tint = (h: number) => `color-mix(in oklab, var(--ember) ${Math.round((h / top) * 100)}%, var(--emp))`;
+  return (
+    <div className="mt-2 flex items-center gap-3 border-t border-line pt-2">
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="shrink-0" role="img" aria-label="Direzione in cui cade il fallout di ogni strato, vista dall'alto">
+        <circle cx={c} cy={c} r={c - 16} fill="var(--surface-2)" stroke="var(--line)" />
+        <circle cx={c} cy={c} r={(c - 16) / 2} fill="none" stroke="var(--line)" strokeDasharray="2 3" />
+        {["N", "E", "S", LANG === "en" ? "W" : "O"].map((l, i) => (
+          <text key={l} x={c + [0, 1, 0, -1][i] * (c - 7)} y={c + [-1, 0, 1, 0][i] * (c - 7) + 3} textAnchor="middle" fontSize="9" fill="var(--faint)">
+            {l}
+          </text>
+        ))}
+        {layers.map((l) => {
+          const [x, y] = end(l);
+          return (
+            <line key={l.h} x1={c} y1={c} x2={x} y2={y} stroke={tint(l.h)} strokeWidth={l.h < baseM ? 1 : 2} strokeLinecap="round" opacity={l.h < baseM ? 0.7 : 0.95}>
+              <title>{`Da ${(l.h / 1000).toFixed(1)} km: verso ${formatDeg(l.downwindDeg)}, ${Math.round(l.ms * 3.6)} km/h`}</title>
+            </line>
+          );
+        })}
+        <circle cx={c} cy={c} r="2.5" fill="var(--fg)" />
+      </svg>
+      <div className="min-w-0 text-[11.5px] leading-snug text-muted">
+        <p>Dove cade ciò che parte da ogni quota, visto dall'alto.</p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-faint">
+          <span className="num">{(layers[0].h / 1000).toFixed(0)}</span>
+          <span className="h-1.5 flex-1 rounded-full" style={{ background: "linear-gradient(90deg, var(--emp), var(--ember))" }} />
+          <span className="num">{(top / 1000).toFixed(0)} km</span>
+        </p>
+        <p className="mt-1.5 text-faint">Bordo del cerchio: {Math.round(max * 3.6)} km in un'ora. Tratti sottili: il gambo, con un decimo della radioattività.</p>
+      </div>
     </div>
   );
 }

@@ -38,10 +38,12 @@ It grew out of an earlier study made with Grok, then called “Atlante”, kept 
 ![The simulator in English, on the Nagasaki case](docs/screenshots/16-english.jpg)
 
 - **Scenarios**: one or more detonations, with a weapon from the archive or any yield from 1 t to 100 Mt, fission fraction and delay; six types of burst; eleven documented cases, from Hiroshima to Starfish Prime; 34,000 cities; undo and redo; scenarios saved in the browser or shared with a link.
-- **Environment**: current weather at the point or manual values. The fallout wind is Glasstone's “effective wind” (§9.84), computed from winds between the ground and 24 km. Historic cases never use today's weather.
+- **Environment**: current weather at the point or manual values. Fallout uses **layered winds**: the cloud is cut by height and each layer falls along its own mean wind, from current winds between the ground and 24 km, so the plume fans out where the winds turn. Glasstone's single “effective wind” (§9.84), the surface wind and a manual one are also available. Historic cases never use today's weather.
 - **People**: split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
 - **Results**: deaths with an uncertainty range, injured, homeless, people to evacuate; a point probe with the sequence of what arrives and the chance of survival; radial profiles; timeline; cities; limits of the model.
 - **Map**: seven base maps, labelled rings, fallout by dose or rate, casualty map, animated timeline, light and dark themes, a layout made for phones too.
+
+![The same hypothetical burst with layered winds and with the mean wind](docs/screenshots/18-layered-winds.jpg)
 
 ## The three-dimensional scene
 
@@ -88,6 +90,7 @@ All formulas are approximations of published curves.
 | Prompt radiation | Gamma plus neutrons with exponential attenuation in air | Glasstone fig. 8.33 |
 | Fallout | Idealised curves for eight H+1 rates; decay t^−1.2; dose over a time window | Glasstone table 9.93, §9.94–9.98 |
 | Effective wind | Mean of the average wind below the cloud base and below its top | Glasstone §9.84 |
+| Layered winds | Sum of the same curves, one per layer, each along the mean wind between that layer and the ground; 90% of the activity in the head, 10% in the stem; the 15° of turning already in the table is taken out. With no turning the table comes back | Glasstone §9.61, §9.93, §9.99 |
 | Craters | Curves for dry and wet soil, coral reef fitted to Ivy Mike and Castle Bravo | Glasstone fig. 6.72 |
 | Mushroom cloud | Top, base, diameter and rise as a function of yield | Glasstone fig. 2.12, 2.16, 9.96 |
 | EMP (high altitude) | Line-of-sight horizon R ≈ √(2 · Rₑ · h) | Glasstone ch. 11 |
@@ -106,7 +109,7 @@ Casualties combine probit curves for each shelter condition, fitted to the OTA 1
 
 The two OTA studies use today's population. The full table is in the [Italian README](README.md#verifiche-sui-casi-storici).
 
-**Limits.** Flat terrain; a single wind, so with strong wind shear the real plume fans out; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and the method is checked against Glasstone's table and descriptions, not against measurements of a real test; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
 
 ## Languages, installation, offline use
 

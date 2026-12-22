@@ -1,4 +1,4 @@
-import type { WindLevel } from "@/lib/physics/wind";
+import type { FalloutLayer, WindLevel } from "@/lib/physics/wind";
 import type { Soil } from "@/lib/physics/core";
 
 export type BurstKind = "air-opt" | "air" | "surface" | "subsurface" | "underwater" | "high";
@@ -38,8 +38,8 @@ export type WeatherSnap = {
 };
 
 export type Environment = {
-  /** quota = effective wind through the cloud; meteo = wind at 10 m. */
-  windMode: "quota" | "meteo" | "manual";
+  /** strati = every slice of the cloud with its own wind; quota = one effective wind through the cloud; meteo = wind at 10 m. */
+  windMode: "strati" | "quota" | "meteo" | "manual";
   windMs: number;
   windFrom: number;
   atmoMode: "meteo" | "manual";
@@ -109,4 +109,6 @@ export type ResolvedAtmo = {
   downwindDeg: number;
   /** Fanning of the plume by wind shear, degrees; only with winds aloft. */
   shearDeg?: number;
+  /** Slices of the cloud with their own mean wind; only in "strati" mode. */
+  layers?: FalloutLayer[];
 };

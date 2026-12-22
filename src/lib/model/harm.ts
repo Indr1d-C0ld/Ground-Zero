@@ -14,7 +14,7 @@
 import type { City } from "@/data/cities";
 import { HISTORIC } from "@/data/historic";
 import { haversineM, probit, wrapLon } from "@/lib/physics/core";
-import { falloutAt, halfWidthFor, plumeToLatLon } from "@/lib/physics/fallout";
+import { falloutAt, fanCells, halfWidthFor, plumeToLatLon } from "@/lib/physics/fallout";
 import type { Effects } from "@/lib/model/effects";
 import type { Population, ShelterClass } from "@/lib/model/types";
 
@@ -412,11 +412,37 @@ export function estimateHarm(
         }
       }
     }
-    // Rural background: integrate in each plume's own frame (x downwind, y crosswind).
+    // Rural background: integrate in each plume's own frame (x downwind, y crosswind), or ray by ray for a fan.
     const rural = pop.rural * pop.scale;
     if (rural > 0) {
+      const countryside = (e: Effects, la: number, lo: number, km2: number) => {
+        const pl = e.plume;
+        if (!isLand(la, lo)) return;
+        const own = falloutAt(pl, la, lo, t1, t2).dose;
+        if (own < 5) return;
+        const dose = active.length > 1 ? totalDose(la, lo) : own;
+        if (dose < 10) return;
+        const weight = own / dose; // avoids double counting where plumes overlap
+        const people = rural * km2 * weight;
+        const imm = immediateRates(effects, la, lo, false, pop);
+        const survivors = people * (1 - imm.death);
+        const fr = falloutRates(dose, pop);
+        falloutDeaths += survivors * fr.death;
+        falloutSick += survivors * fr.injury;
+        if (dose >= 100) evacuate += survivors;
+        for (let b = 0; b < doseEdges.length; b++) {
+          if (dose >= doseEdges[b]) {
+            doseBandPeople[b] += survivors;
+            break;
+          }
+        }
+      };
       for (const e of active) {
         const pl = e.plume;
+        if (pl.fan) {
+          for (const c of fanCells(pl, 10, t1, t2)) countryside(e, c.lat, c.lon, c.km2);
+          continue;
+        }
         const x0 = -pl.gz[pl.gz.length - 1];
         const span = e.harmReachKm - x0;
         const nX = 140;
@@ -433,25 +459,7 @@ export function estimateHarm(
           for (let j = 0; j < nY; j++) {
             const ym = -half + (j + 0.5) * dy;
             const [la, lo] = plumeToLatLon(pl, xm, ym);
-            if (!isLand(la, lo)) continue;
-            const own = falloutAt(pl, la, lo, t1, t2).dose;
-            if (own < 5) continue;
-            const dose = active.length > 1 ? totalDose(la, lo) : own;
-            if (dose < 10) continue;
-            const weight = own / dose; // avoids double counting where plumes overlap
-            const people = rural * dx * dy * weight;
-            const imm = immediateRates(effects, la, lo, false, pop);
-            const survivors = people * (1 - imm.death);
-            const fr = falloutRates(dose, pop);
-            falloutDeaths += survivors * fr.death;
-            falloutSick += survivors * fr.injury;
-            if (dose >= 100) evacuate += survivors;
-            for (let b = 0; b < doseEdges.length; b++) {
-              if (dose >= doseEdges[b]) {
-                doseBandPeople[b] += survivors;
-                break;
-              }
-            }
+            countryside(e, la, lo, dx * dy);
           }
         }
       }

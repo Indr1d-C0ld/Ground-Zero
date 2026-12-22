@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type * as Leaflet from "leaflet";
 import { destination } from "@/lib/physics/core";
 import { fireballAt, wrapLon } from "@/lib/physics/core";
-import { contourHalfWidthKm, frontKm, plumeToLatLon } from "@/lib/physics/fallout";
+import { frontLine } from "@/lib/physics/fallout";
 import { falloutColor, mapTone, ringColor } from "@/lib/palette";
 import type { Effects } from "@/lib/model/effects";
 import type { Harm } from "@/lib/model/harm";
@@ -489,13 +489,10 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           if (e.plume.active) {
             const th = tl / 3600;
             if (th > 0.25) {
-              const xKm = Math.min(frontKm(e.plume, th), e.plume.len[e.plume.len.length - 1]);
-              const half = Math.max(contourHalfWidthKm(e.plume, xKm, 1), 1);
-              const c = plumeToLatLon(e.plume, xKm, 0);
-              const a = plumeToLatLon(e.plume, xKm, half);
-              const b = plumeToLatLon(e.plume, xKm, -half);
-              L.polyline([a, c, b], { renderer: timeRenderer, color: tone === "dark" ? "#e8f07a" : "#475715", weight: 2.5, dashArray: "6 4" })
-                .bindTooltip(`Arrivo del fallout · ${formatDist(xKm * 1000, s.units)}`, { permanent: true, direction: "right", className: "atl-label" })
+              const line = frontLine(e.plume, th);
+              const far = Math.max(...line.map(([la, lo]) => haversineM(e.det.lat, e.det.lon, la, lo)));
+              L.polyline(line, { renderer: timeRenderer, color: tone === "dark" ? "#e8f07a" : "#475715", weight: 2.5, dashArray: "6 4" })
+                .bindTooltip(`Arrivo del fallout · ${formatDist(far, s.units)}`, { permanent: true, direction: "right", className: "atl-label" })
                 .addTo(timeLayer);
             }
           }
@@ -516,7 +513,12 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           bounds = bounds ? bounds.extend(b) : b;
           if (s.layers.fallout && e.fallout.length) {
             // follow the plume, but keep the immediate effects legible
-            bounds = bounds.extend(plumeToLatLon(e.plume, Math.min(e.falloutReachKm, (r * (s.split && s.pinned ? 4 : 14)) / 1000), 0));
+            const reach = Math.min(e.falloutReachKm * 1000, r * (s.split && s.pinned ? 4 : 14));
+            // a fan may open far from its longest arm: frame every slice of the cloud
+            for (const deg of e.plume.fan ? e.plume.fan.slices.map((x) => x.deg) : [e.falloutBearingDeg]) {
+              const [la, lo] = destination(e.det.lat, e.det.lon, deg, e.plume.fan ? Math.min(reach, reach * (0.35 + 0.65 * Math.cos(((deg - e.falloutBearingDeg) * Math.PI) / 180) ** 2)) : reach);
+              bounds = bounds.extend([la, wrapLon(lo, e.det.lon)]);
+            }
           }
         }
         if (bounds) map.fitBounds(bounds, { paddingTopLeft: still ? [12, 12] : [inset.current.left + (inset.current.left && effects.some((e) => e.plume.active) ? 180 : 30), 76], paddingBottomRight: still ? [12, 12] : [inset.current.right + 30, 96], maxZoom: 15 }); // Leaflet animates short moves only: forcing it on far jumps left stale tiles behind

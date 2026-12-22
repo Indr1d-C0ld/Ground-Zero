@@ -66,8 +66,8 @@ uniform vec4 uRing[10];   // colour, radius
 uniform float uRingO;
 uniform sampler2D uFall;
 uniform vec4 uFallBox;    // west, north, 1/side, 1/side
-uniform vec2 uDown;       // downwind direction
-uniform float uFront, uFallO;
+uniform sampler2D uFallWhen; // hour of arrival, logarithmic
+uniform float uHours, uFallO;
 uniform float uCrater;
 uniform float uFade;      // radius where the ground melts into the haze
 ${LUT}${LIGHT}${NOISE2}
@@ -118,7 +118,8 @@ void main() {
     vec2 fuv = (vP.xz - uFallBox.xy) * uFallBox.zw;
     if (fuv.x > 0. && fuv.y > 0. && fuv.x < 1. && fuv.y < 1.) {
       vec4 fo = texture2D(uFall, fuv);
-      float here = smoothstep(uFront + uFront * .04 + 200., uFront - uFront * .04, dot(vP.xz, uDown));
+      float at = .2 * exp(texture2D(uFallWhen, fuv).r * 6.9078);
+      float here = smoothstep(at * .94, at * 1.06, uHours);
       lit = mix(lit, fo.rgb * (.35 + .65 * (uAmbient + uSunColor * .6)), fo.a * here * uFallO);
     }
   }
