@@ -42,4 +42,6 @@ echo "== verifica =="
 code=$(curl -s -o /dev/null -w '%{http_code}' "$URL")
 ver=$(curl -s "${URL}version.json" | node -pe 'JSON.parse(require("fs").readFileSync(0)).commit' 2>/dev/null || echo "?")
 echo "   $URL → HTTP $code, commit pubblicato $ver"
-[[ $code == 200 && $ver == "$COMMIT" ]]
+inglese=$(curl -s "${URL}en/" | grep -c 'og:locale" content="en_GB"' || true)
+echo "   ${URL}en/ → anteprima in inglese: $([[ $inglese == 1 ]] && echo sì || echo NO)"
+[[ $code == 200 && $ver == "$COMMIT" && $inglese == 1 ]]

@@ -10,7 +10,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     (async () => {
       const cache = await caches.open(APP);
-      await cache.add(new Request("./", { cache: "reload" }));
+      for (const p of ["./", "./en/"]) await cache.add(new Request(p, { cache: "reload" }));
       // hashed names never change content: what the previous version already holds is copied, not downloaded again
       await Promise.all(
         FILES.map(async (f) => {
@@ -40,17 +40,19 @@ self.addEventListener("fetch", (e) => {
   if (request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const path = url.pathname.slice(scope.pathname.length);
   if (request.mode === "navigate") {
-    // the network first, so that a new version shows at once
+    // the network first, so that a new version shows at once; only the two pages of the site are kept
+    const page = { "": "./", "en/": "./en/" }[path];
     e.respondWith(
       fetch(request)
         .then(async (r) => {
-          if (r.ok) await (await caches.open(APP)).put("./", r.clone());
+          if (r.ok && page) await (await caches.open(APP)).put(page, r.clone());
           return r;
         })
-        .catch(async () => (await caches.match("./")) ?? Response.error()),
+        .catch(async () => (await caches.match(page ?? "./", { ignoreVary: true })) ?? Response.error()),
     );
   } else if (path.startsWith("assets/")) {
-    e.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
+    // the name holds the fingerprint of the content: a Vary header of the server must not hide the copy
+    e.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
   } else if (path.startsWith("media/")) {
     e.respondWith(
       (async () => {

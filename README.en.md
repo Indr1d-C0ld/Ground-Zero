@@ -13,7 +13,7 @@ Map simulator · 3D scene · Encyclopedia · Historical archive · Data
 ![Languages: Italian, English](https://img.shields.io/badge/languages-italiano%20%7C%20English-009246)
 ![three.js](https://img.shields.io/badge/three.js-3D%20scene-black)
 
-[Italiano](README.md) · **English** · [Open the site](https://timrouter.dns.army/ground-zero/?lang=en)
+[Italiano](README.md) · **English** · [Open the site](https://timrouter.dns.army/ground-zero/en/)
 
 ![Castle Bravo in the three-dimensional scene](docs/screenshots/13-scena-3d-bravo.jpg)
 
@@ -161,7 +161,7 @@ Night remains the default, so documented cases and old links give the same numbe
 
 ## Languages, installation, offline use
 
-- **Italian and English**, long texts included: the site follows the browser's language, the button at the top changes it, `?lang=en` or `?lang=it` in the address fixes it.
+- **Italian and English**, long texts included: the site follows the browser's language, the button at the top changes it. The English version has an address of its own, [`/en/`](https://timrouter.dns.army/ground-zero/en/): whoever receives a link copied from there sees title, description and picture of the preview in English. `?lang=en` and `?lang=it` still work.
 - **Installable** as an application from Chrome, Edge, Safari and Android.
 - **Offline** you still have the simulator, lessons, encyclopedia and archive, with coastlines in place of the map and the photographs already seen. The 3D scene and the weather need the network.
 

@@ -259,7 +259,7 @@ Di partenza resta la notte, quindi casi documentati e vecchi link danno gli stes
 
 ## Lingue, installazione, uso senza rete
 
-- **Italiano e inglese**, testi lunghi compresi: il sito segue la lingua del browser, il pulsante in alto la cambia, `?lang=en` o `?lang=it` nell'indirizzo la fissa.
+- **Italiano e inglese**, testi lunghi compresi: il sito segue la lingua del browser, il pulsante in alto la cambia. La versione inglese ha un indirizzo suo, [`/en/`](https://timrouter.dns.army/ground-zero/en/): chi riceve un link copiato da lì vede titolo, descrizione e immagine dell'anteprima in inglese. `?lang=en` e `?lang=it` continuano a funzionare.
 - **Installabile** come applicazione da Chrome, Edge, Safari e Android.
 - **Senza rete** restano disponibili simulatore, lezioni, enciclopedia e archivio, con le sole coste al posto della mappa; le fotografie sono quelle già viste. Scena 3D e meteo hanno bisogno della rete.
 
@@ -312,6 +312,7 @@ src/
     ├── sim/                 lezioni, confronto, mappa, controlli, risultati, cronologia, nube
     └── views/               enciclopedia, archivio, storia, galleria, rapporto
 tools/i18n.mjs               traduzione in fase di compilazione
+tools/pagina-inglese.mjs     pagina /en/, con l'anteprima dei link in inglese
 ```
 
 ## Fonti
