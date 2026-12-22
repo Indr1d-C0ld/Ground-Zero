@@ -23,7 +23,7 @@ import {
   type ArrivalTable,
   type BurnThresholds,
 } from "@/lib/physics/core";
-import { hotBearing, falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
+import { GROUND, hotBearing, falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
 import type { Detonation, Environment, ResolvedAtmo, Ring, Thresholds, WeatherSnap } from "@/lib/model/types";
 
 export type FalloutContour = { level: number; mode: "rate" | "dose"; polygon: [number, number][] };
@@ -317,7 +317,7 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     lat: det.lat,
     lon: det.lon,
     downwindDeg: atmo.downwindDeg,
-    strength: Math.max(fission * depositFraction, 1e-9),
+    strength: Math.max(fission * depositFraction * GROUND, 1e-9),
     totalKt: yieldKt,
     windMs: atmo.windMs,
     rain: atmo.rain,

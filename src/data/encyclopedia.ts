@@ -13,7 +13,8 @@ export type Block =
   | { t: "list"; items: string[] }
   | { t: "quote"; text: string; who: string }
   | { t: "fact"; label: string; value: string }
-  | { t: "figures"; topic: string };
+  | { t: "figures"; topic: string }
+  | { t: "prova" };
 
 export type Chapter = {
   id: string;
@@ -1466,7 +1467,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
         t: "p",
         text: "Il fallout locale è disegnato per gli scoppi al suolo, per quelli sotterranei non contenuti e per quelli in aria sotto la quota limite di Glasstone, circa 55 m · Y^0,4. Le curve sono quelle idealizzate della tabella 9.93: per otto valori del rateo a un'ora danno lunghezza e larghezza in funzione della potenza totale, con un vento di 24 km/h. Il rateo in un punto è il valore della curva che ci passa.",
       },
-      { t: "formula", tex: "L(100 rad/h) = 14,3 km · W^0,45 · F(vento)", caption: "Esempio dalla tabella 9.93: lunghezza della curva dei 100 rad/h a H+1 per uno scoppio al suolo di W kiloton. I ratei si moltiplicano per la frazione di fissione." },
+      { t: "formula", tex: "L(100 rad/h) = 14,3 km · W^0,45 · F(vento)", caption: "Esempio dalla tabella 9.93: lunghezza della curva dei 100 rad/h a H+1 per uno scoppio al suolo di W kiloton. I ratei si moltiplicano per la frazione di fissione e per 0,7, perché le asperità di un terreno vero, anche pianeggiante, nascondono parte della radiazione (§9.95)." },
       { t: "formula", tex: "D = 5 · R₁ · (t_a^(−0,2) − t_b^(−0,2)) / PF", caption: "Dose accumulata fra arrivo t_a e uscita t_b (ore), divisa per il fattore di protezione del riparo scelto." },
       {
         t: "p",
@@ -1474,7 +1475,21 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       },
       {
         t: "p",
-        text: "Con «A strati» la nube è tagliata per quota. Una particella che cade a velocità costante atterra sempre lungo la direzione del vento medio fra la quota di partenza e il suolo, qualunque sia la sua dimensione: ogni strato disegna perciò le curve di Glasstone lungo la propria direzione, e i ratei si sommano. Nove decimi della radioattività stanno nel cappello del fungo e uno nel gambo (§9.61), distribuiti in modo uniforme con la quota: è una semplificazione, perché per le potenze del megaton la concentrazione è maggiore nel terzo inferiore del cappello. La tabella contiene già una rotazione del vento di 15° (§9.93), che viene tolta per non contarla due volte. Se il vento non gira si ritrova la tabella; se gira, il pennacchio diventa più largo e più corto, come descrive il manuale (§9.99). I venti restano quelli del momento, uguali lungo tutto il percorso, mentre in realtà cambiano nelle ore della caduta. Questo metodo non è stato confrontato con le misure di un test reale: non abbiamo trovato una tabella pubblica e leggibile dei venti di quei giorni.",
+        text: "Con «A strati» la nube è tagliata per quota. Una particella che cade a velocità costante atterra sempre lungo la direzione del vento medio fra la quota di partenza e il suolo, qualunque sia la sua dimensione: ogni strato disegna perciò le curve di Glasstone lungo la propria direzione, e i ratei si sommano. Nove decimi della radioattività stanno nel cappello del fungo e uno nel gambo (§9.61), distribuiti in modo uniforme con la quota: è una semplificazione, perché per le potenze del megaton la concentrazione è maggiore nel terzo inferiore del cappello. La tabella contiene già una rotazione del vento di 15° (§9.93), che viene tolta per non contarla due volte. Se il vento non gira si ritrova la tabella; se gira, il pennacchio diventa più largo e più corto, come descrive il manuale (§9.99). I venti restano quelli del momento, uguali lungo tutto il percorso, mentre in realtà cambiano nelle ore della caduta. Più sotto il metodo è confrontato con le misure di sei test reali.",
+      },
+      { t: "h", text: "Il fallout alla prova dei test veri" },
+      {
+        t: "p",
+        text: "Il governo degli Stati Uniti ha pubblicato, per molti test, i venti misurati all'ora dello scoppio e le curve di ricaduta rilevate sul terreno. Qui il modello riceve soltanto potenza, frazione di fissione e venti di sei test, dal mezzo kiloton di Johnie Boy ai 15 megaton di Castle Bravo, e deve ritrovare le curve. Nessun parametro è stato regolato su questi dati.",
+      },
+      { t: "prova" },
+      {
+        t: "p",
+        text: "Il metodo a strati riproduce le lunghezze meglio del vento medio, che le allunga troppo quando il vento gira. L'accordo è dello stesso ordine di quello dei modelli militari dell'epoca, provati sugli stessi casi: con sei test, differenze piccole fra un modello e l'altro non dicono quale sia il migliore. Uno scarto di un fattore 2 è normale, su un singolo caso anche di più, e la direzione sbaglia in media di una ventina di gradi.",
+      },
+      {
+        t: "p",
+        text: "Le misure hanno i loro limiti. Gli autori del confronto giudicano non rappresentativi i venti pubblicati per Small Boy e Bravo; di Small Boy la potenza ufficiale è soltanto «meno di 20 kt». A Zuni le curve vengono da rilievi in mare poco precisi. Per Bravo quasi tutto cadde nell'oceano e la curva «osservata» è una ricostruzione: qui tutti i modelli danno aree molto più piccole. Gli strumenti dell'epoca leggevano circa tre quarti del rateo vero: per questo, nel confronto, i valori calcolati sono moltiplicati per 0,5 (terreno e strumento insieme), tranne Zuni.",
       },
       { t: "h", text: "Persone" },
       {

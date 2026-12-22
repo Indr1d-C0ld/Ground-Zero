@@ -11,8 +11,8 @@ import { decodeScenario, DEFAULT_ENV, DEFAULT_THR, encodeScenario, presetScenari
 const V = 15 / 2.23694;
 /** Wind that turns evenly from the ground to 24 km. */
 const turning = (deg: number, ms = V): WindLevel[] => Array.from({ length: 25 }, (_, i) => ({ h: i * 1000, ms, from: (270 + (deg * i) / 24 + 720) % 360 }));
-/** Winds aloft over Milan on 22 December 2026, 21:27, from Open-Meteo. */
-const MILANO: WindLevel[] = [[10, 1.8, 9], [869, 2.5, 246], [1555, 7.9, 222], [3105, 10.7, 270], [4311, 26.2, 274], [5684, 32.2, 276], [7297, 36, 278], [9265, 39, 277], [10438, 38.9, 279], [11832, 44.6, 276], [13637, 43.6, 276], [16177, 40.2, 264], [18428, 23.2, 254], [20541, 18.8, 263], [23781, 7.4, 278]].map(([h, ms, from]) => ({ h, ms, from }));
+/** Winds aloft over Hiroshima on 22 December 2026, 20 UTC, from Open-Meteo. */
+const HIROSHIMA: WindLevel[] = [[10, 1.8, 9], [869, 2.5, 246], [1555, 7.9, 222], [3105, 10.7, 270], [4311, 26.2, 274], [5684, 32.2, 276], [7297, 36, 278], [9265, 39, 277], [10438, 38.9, 279], [11832, 44.6, 276], [13637, 43.6, 276], [16177, 40.2, 264], [18428, 23.2, 254], [20541, 18.8, 263], [23781, 7.4, 278]].map(([h, ms, from]) => ({ h, ms, from }));
 const plume = (kt: number, lv: WindLevel[], fan = true): Plume => {
   const c = cloudDims(kt);
   const e = effectiveWind(lv, c.baseM, c.topM);
@@ -120,7 +120,7 @@ describe("venti a strati", () => {
   });
   test("tagliare la nube più fine non cambia il risultato", () => {
     for (const kt of [15, 300, 5000])
-      for (const lv of [turning(120, 10), turning(-300), MILANO]) {
+      for (const lv of [turning(120, 10), turning(-300), HIROSHIMA]) {
         const c = cloudDims(kt);
         const p = plume(kt, lv);
         const q = makePlume({ ...p, strength: 1, layers: falloutLayers(lv, c.baseM, c.topM, 4) });
@@ -130,7 +130,7 @@ describe("venti a strati", () => {
       }
   });
   test("il fronte avanza con le ore e l'immagine segue i valori veri", () => {
-    const p = plume(300, MILANO);
+    const p = plume(300, HIROSHIMA);
     const far = (t: number) => Math.max(...frontLine(p, t).map(([a, b]) => Math.hypot(a, b)));
     assert.ok(far(1) < far(3) && far(3) < far(8));
     const read = fieldReader(p, "dose", 0, 168);

@@ -786,7 +786,7 @@ function Notes() {
         ))}
         <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. Terreno piatto: colline e palazzi schermano o canalizzano.</li>
         <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici o rilievi, nessuna riflessione da nubi o neve.</li>
-        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93) e terreno piatto. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.</li>
+        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), ridotte a 0,7 per le asperità di un terreno pianeggiante (§9.95). Contro sei test reali le lunghezze sbagliano in genere di un fattore 2, le aree di poco di più. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.</li>
         <li>Popolazione: città GeoNames con la popolazione di oggi, distribuite come dischi o profili esponenziali; nessuna differenza fra giorno e notte, nessun pendolarismo.</li>
         <li>Mortalità: curve log-normali ispirate alle bande OTA 1979 e alla dosimetria di Hiroshima e Nagasaki. Rischi di più detonazioni combinati come indipendenti.</li>
         <li>Fuori dal modello: collasso sanitario, incendi di massa nei giorni successivi, inquinamento chimico, effetti sul clima e sulla produzione di cibo, conseguenze psicologiche e sociali.</li>

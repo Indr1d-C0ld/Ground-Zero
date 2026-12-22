@@ -88,7 +88,7 @@ All formulas are approximations of published curves.
 | Fireball | R ≈ 55 m · Y^0.4 (air), ≈ 70 m · Y^0.4 (surface) | Glasstone §2.05 |
 | Heat | Q = f · Y · τ / 4πR², with visibility, humidity and clouds; burn thresholds that grow with pulse length | Glasstone ch. 7 |
 | Prompt radiation | Gamma plus neutrons with exponential attenuation in air | Glasstone fig. 8.33 |
-| Fallout | Idealised curves for eight H+1 rates; decay t^−1.2; dose over a time window | Glasstone table 9.93, §9.94–9.98 |
+| Fallout | Idealised curves for eight H+1 rates, reduced to 0.7 for the roughness of level ground (§9.95); decay t^−1.2; dose over a time window | Glasstone table 9.93, §9.94–9.98 |
 | Effective wind | Mean of the average wind below the cloud base and below its top | Glasstone §9.84 |
 | Layered winds | Sum of the same curves, one per layer, each along the mean wind between that layer and the ground; 90% of the activity in the head, 10% in the stem; the 15° of turning already in the table is taken out. With no turning the table comes back | Glasstone §9.61, §9.93, §9.99 |
 | Craters | Curves for dry and wet soil, coral reef fitted to Ivy Mike and Castle Bravo | Glasstone fig. 6.72 |
@@ -109,7 +109,24 @@ Casualties combine probit curves for each shelter condition, fitted to the OTA 1
 
 The two OTA studies use today's population. The full table is in the [Italian README](README.md#verifiche-sui-casi-storici).
 
-**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and the method is checked against Glasstone's table and descriptions, not against measurements of a real test; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+### Fallout against six real tests
+
+![Length of the fallout contours in six tests: measured, computed with layered winds, computed with the mean wind](docs/screenshots/20-fallout-real-tests.jpg)
+
+The model is given only the yield, the fission fraction and the winds measured at the time of the burst, and has to find the contours surveyed on the spot. No parameter is adjusted on these data. Over the 23 contours given for every model:
+
+| Model | Length, typical error | within a factor of 2 | Area, typical error | within a factor of 2 | Direction |
+|---|---|---|---|---|---|
+| **Ground Zero, layered** | × 1.7 | 17 of 23 | × 2.3 | 12 of 23 | 18° |
+| Ground Zero, mean wind | × 2.0 | 13 of 23 | × 2.3 | 12 of 23 | 21° |
+| DNAF-1 (1981) | × 1.8 | 16 of 23 | × 2.6 | 14 of 23 | 17° |
+| DELFIC | × 1.9 | 16 of 23 | × 2.6 | 12 of 23 | 14° |
+
+The agreement is of the same order as that of the military models of the time: with six tests, small differences do not tell which is best. The comparison showed that the site was too high, because it used the rates over a perfectly smooth plane: since 3.2.0 it applies the reduction to 0.7 given by the manual (§9.95). In the comparison computed values are multiplied by 0.5 (ground and response of the instruments of the time, as in the report), except for Zuni, surveyed at sea.
+
+Cautions: the authors of the report consider the published winds for Small Boy and Bravo not representative; the yield of Small Boy (1.65 kt) is not official; the "observed" pattern of Bravo is largely a reconstruction. Sources: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) and [vol. II](https://archive.org/details/DTIC_ADA079310) for winds and test sheets; DNA 6168F (DTIC ADA130291) for measured contours and models. The data are in `src/data/ricadute.ts`.
+
+**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
 
 ## Languages, installation, offline use
 
@@ -128,7 +145,7 @@ git clone https://github.com/Indr1d-C0ld/Ground-Zero.git
 cd Ground-Zero
 npm install
 npm run dev        # http://127.0.0.1:5187
-npm test           # the model against Glasstone's tables and the historic cases
+npm test           # the model against Glasstone's tables, the historic cases and measured fallout
 npm run build      # static site in dist/
 ```
 

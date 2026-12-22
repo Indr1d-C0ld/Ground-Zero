@@ -10,6 +10,8 @@
  *  - downwind lengths scale with the wind by F = 1 + (v−15)/60 above 15 mph, 1 + (v−15)/30 below (§9.97);
  *  - fallout arrives after (x − cloud radius) / v (worked example at §9.98);
  *  - rates decay as t^-1.2, so the dose between t_a and t_b hours is 5·R₁·(t_a^-0.2 − t_b^-0.2);
+ *  - the manual gives rates over a perfectly smooth plane; real level ground hides part of the radiation (GROUND, §9.95):
+ *    the caller applies it through the strength of the plume;
  *  - rates above 10 000 rad/h at H+1 are not observed except at isolated spots (§9.94): capped there.
  *
  * With winds aloft the cloud is cut into slices (wind.ts, falloutLayers): each one draws the same contours along
@@ -29,6 +31,8 @@ const WIDTH: [number, number][] = [[0.0076, 0.86], [0.036, 0.76], [0.13, 0.66], 
 const GZ_WIDTH: [number, number][] = [[0.026, 0.58], [0.06, 0.57], [0.2, 0.48], [0.39, 0.42], [0.53, 0.41], [0.68, 0.41], [0.89, 0.41], [1.5, 0.41]];
 
 export const MAX_RATE = 10_000;
+/** What is left of the ideal smooth-plane rate over ordinary level ground, §9.95 (0.5–0.6 on rough, hilly ground). */
+export const GROUND = 0.7;
 const LN_MAX = Math.log(MAX_RATE);
 const LN_MIN = Math.log(0.01);
 const N = 96;
@@ -41,7 +45,7 @@ export type Plume = {
   totalKt: number;
   windMs: number;
   rain: boolean;
-  /** Factor applied to the all-fission contact-burst rates: fission fraction × share deposited locally. */
+  /** Factor applied to the all-fission contact-burst rates: fission fraction × share deposited locally × ground roughness. */
   strength: number;
   cloudRadiusKm: number;
   /** Contour geometry (km) sampled from the highest to the lowest rate: length, half width, half width at ground zero. */

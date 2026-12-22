@@ -677,7 +677,7 @@ export const CHAPTERS_2: Chapter[] = [
         t: "p",
         text: "Local fallout is drawn for surface bursts, for uncontained underground bursts and for air bursts below Glasstone's limiting height, about 55 m · Y^0.4. The contours are the idealised ones of Table 9.93: for eight values of the dose rate at one hour they give length and width as a function of total yield, with a wind of 24 km/h. The dose rate at a point is the value of the contour that passes through it.",
       },
-      { t: "formula", tex: "L(100 rad/h) = 14.3 km · W^0.45 · F(wind)", caption: "Example from Table 9.93: length of the 100 rad/h contour at H+1 for a surface burst of W kilotons. The dose rates are multiplied by the fission fraction." },
+      { t: "formula", tex: "L(100 rad/h) = 14.3 km · W^0.45 · F(wind)", caption: "Example from Table 9.93: length of the 100 rad/h contour at H+1 for a surface burst of W kilotons. The dose rates are multiplied by the fission fraction and by 0.7, because the roughness of real ground, even level, hides part of the radiation (§9.95)." },
       { t: "formula", tex: "D = 5 · R₁ · (t_a^(−0.2) − t_b^(−0.2)) / PF", caption: "Dose accumulated between arrival t_a and exit t_b (hours), divided by the protection factor of the chosen shelter." },
       {
         t: "p",
@@ -685,7 +685,21 @@ export const CHAPTERS_2: Chapter[] = [
       },
       {
         t: "p",
-        text: "With \"Layered\" the cloud is cut by height. A particle falling at constant speed always lands along the direction of the mean wind between its starting height and the ground, whatever its size: each layer therefore draws Glasstone's contours along its own direction, and the dose rates add up. Nine tenths of the radioactivity sit in the mushroom head and one in the stem (§9.61), spread evenly with height: a simplification, because at megaton yields the concentration is higher in the lower third of the head. The table already contains a 15° turning of the wind (§9.93), which is taken out so as not to count it twice. If the wind does not turn, the table comes back; if it does, the plume becomes wider and shorter, as the manual describes (§9.99). The winds stay those of the moment, the same along the whole path, while in reality they change during the hours of the fall. This method has not been compared with the measurements of a real test: we found no public, readable table of the winds of those days.",
+        text: "With \"Layered\" the cloud is cut by height. A particle falling at constant speed always lands along the direction of the mean wind between its starting height and the ground, whatever its size: each layer therefore draws Glasstone's contours along its own direction, and the dose rates add up. Nine tenths of the radioactivity sit in the mushroom head and one in the stem (§9.61), spread evenly with height: a simplification, because at megaton yields the concentration is higher in the lower third of the head. The table already contains a 15° turning of the wind (§9.93), which is taken out so as not to count it twice. If the wind does not turn, the table comes back; if it does, the plume becomes wider and shorter, as the manual describes (§9.99). The winds stay those of the moment, the same along the whole path, while in reality they change during the hours of the fall. Further down the method is compared with measurements from six real tests.",
+      },
+      { t: "h", text: "Fallout put to the test" },
+      {
+        t: "p",
+        text: "For many tests the United States government has published the winds measured at the time of the burst and the fallout contours surveyed on the ground. Here the model is given only the yield, the fission fraction and the winds of six tests, from the half kiloton of Johnie Boy to the 15 megatons of Castle Bravo, and has to find the contours. No parameter was adjusted on these data.",
+      },
+      { t: "prova" },
+      {
+        t: "p",
+        text: "The layered method reproduces the lengths better than the mean wind, which stretches them too far when the wind turns. The agreement is of the same order as that of the military models of the time, tried on the same cases: with six tests, small differences between one model and another do not tell which is best. Being off by a factor of 2 is normal, on a single case even more, and the direction is off by some twenty degrees on average.",
+      },
+      {
+        t: "p",
+        text: "The measurements have limits of their own. The authors of the comparison consider the published winds for Small Boy and Bravo not representative; the official yield of Small Boy is only \"less than 20 kt\". At Zuni the contours come from imprecise surveys at sea. For Bravo almost everything fell into the ocean and the \"observed\" pattern is a reconstruction: here every model gives far smaller areas. The instruments of the time read about three quarters of the true rate: for this reason, in the comparison, computed values are multiplied by 0.5 (ground and instrument together), except for Zuni.",
       },
       { t: "h", text: "People" },
       {

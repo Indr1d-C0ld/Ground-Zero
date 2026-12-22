@@ -7,6 +7,7 @@ import { useStore } from "@/state/store";
 import { Figure, Lightbox, useLightbox } from "@/components/Lightbox";
 import { cx } from "@/components/ui";
 import { useTitle } from "@/hooks/useTitle";
+import { FalloutTrial } from "@/components/views/FalloutTrial";
 
 const ALIASES: Record<string, string> = {
   storia: "test",
@@ -265,6 +266,8 @@ function BlockView({ b, figures, onOpen }: { b: Block; figures?: GalleryItem[]; 
           <span className="text-[13.5px] text-muted">{b.label}</span>
         </div>
       );
+    case "prova":
+      return <FalloutTrial />;
     case "figures":
       return figures && figures.length ? <Figure items={figures} onOpen={(i) => onOpen(figures, i)} /> : null;
   }

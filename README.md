@@ -158,7 +158,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 | Palla di fuoco | R ≈ 55 m · Y^0,4 (in aria), ≈ 70 m · Y^0,4 (al suolo); picco termico t ≈ 0,0417 · Y^0,44 s | Glasstone §2.05, eq. 7.85 |
 | Calore | Q = f · Y · τ / 4πR², frazione termica 18–35% secondo la geometria, trasmissione con visibilità, umidità, nubi; soglie di ustione crescenti con la durata dell'impulso | Glasstone cap. 7, fig. 12.64 |
 | Radiazione pronta | Dose gamma più neutroni con attenuazione esponenziale in aria, ≈ 5 Gy a 0,72 km per 1 kt e ≈ 2,9 km per 1 Mt (distanza obliqua) | Glasstone fig. 8.33 |
-| Fallout | Curve idealizzate per otto ratei a H+1: lunghezza a · W^0,45, larghezza b · W^n, larghezza al punto zero; vento con il fattore F; ratei proporzionali alla frazione di fissione; arrivo dopo (x − raggio della nube) / v; decadimento t^-1,2; dose in una finestra D = 5 · R₁ · (t_a^-0,2 − t_b^-0,2) | Glasstone tab. 9.93, §9.94–9.98 |
+| Fallout | Curve idealizzate per otto ratei a H+1: lunghezza a · W^0,45, larghezza b · W^n, larghezza al punto zero; vento con il fattore F; ratei proporzionali alla frazione di fissione e ridotti a 0,7 per le asperità di un terreno pianeggiante; arrivo dopo (x − raggio della nube) / v; decadimento t^-1,2; dose in una finestra D = 5 · R₁ · (t_a^-0,2 − t_b^-0,2) | Glasstone tab. 9.93, §9.94–9.98 (§9.95 per il terreno) |
 | Crateri e scoppi sepolti | Raggio e profondità letti dalle curve per suolo asciutto e umido, scala W^0,3; barriera corallina adattata a Ivy Mike e Castle Bravo; contenimento oltre 120 m · Y^⅓; base surge subacquea | Glasstone fig. 6.72a–b |
 | Scoppi bassi | Fallout locale solo sotto 55 m · W^0,4 (180 piedi) | Glasstone eq. 2.128.1 |
 | Nube a fungo | Sommità, base e diametro interpolati in funzione della potenza; salita nel tempo | Glasstone fig. 2.12, 2.16, 9.96 |
@@ -188,7 +188,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 | Hiroshima, morti civili | ≈ 86 000 | 68 000 nelle prime stime (Glasstone tab. 12.09); 90 000–140 000 entro dicembre 1945, militari e lavoratori compresi |
 | Nagasaki, morti civili | ≈ 39 000 | 38 000 nelle prime stime; 60 000–80 000 entro dicembre 1945 |
 | Sedan, cratere | 390 × 111 m | 390 × 98 m |
-| 10 Mt, metà fissione, vento 30 mph: rateo a 100, 200, 300 miglia | 913, 318, 187 rad/h | 900, 310, 180 rad/h (esempio svolto in Glasstone §9.98) |
+| 10 Mt, metà fissione, vento 30 mph, suolo liscio: rateo a 100, 200, 300 miglia | 913, 318, 187 rad/h | 900, 310, 180 rad/h (esempio svolto in Glasstone §9.98) |
 | Radioattività depositata vicino, da 1 kt a 1 Mt | 64–73% | al massimo 100% (Glasstone §9.14) |
 | OTA Detroit, 1 Mt in aria | ≈ 370 000 | ≈ 470 000 (OTA 1979) |
 | OTA Leningrado, 1 Mt in aria | ≈ 1,4 milioni | ≈ 890 000 (OTA 1979) |
@@ -196,15 +196,32 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 I casi storici hanno popolazione, vento e atmosfera fissi, quindi danno gli stessi numeri ogni giorno. I due studi OTA usano la popolazione di oggi. Per zona, la mortalità calcolata a Hiroshima e Nagasaki resta entro 13 punti da quella osservata, senza parametri tarati su quei dati.
 
 ```bash
-npm test    # confronta il modello con le tabelle di Glasstone e con i casi storici
+npm test    # confronta il modello con le tabelle di Glasstone, i casi storici e le ricadute misurate
 ```
 
 I test girano anche su GitHub a ogni modifica e prima di ogni pubblicazione.
 
+### Il fallout contro sei test reali
+
+![Lunghezza delle curve di fallout in sei test: misurata, calcolata con i venti a strati, calcolata con il vento medio](docs/screenshots/19-fallout-test-reali.jpg)
+
+Il modello riceve soltanto potenza, frazione di fissione e venti misurati all'ora dello scoppio, e deve ritrovare le curve rilevate sul posto. Nessun parametro è regolato su questi dati. Sulle 23 curve date per tutti i modelli:
+
+| Modello | Lunghezza, scarto tipico | entro un fattore 2 | Area, scarto tipico | entro un fattore 2 | Direzione |
+|---|---|---|---|---|---|
+| **Ground Zero, a strati** | × 1,7 | 17 su 23 | × 2,3 | 12 su 23 | 18° |
+| Ground Zero, vento medio | × 2,0 | 13 su 23 | × 2,3 | 12 su 23 | 21° |
+| DNAF-1 (1981) | × 1,8 | 16 su 23 | × 2,6 | 14 su 23 | 17° |
+| DELFIC | × 1,9 | 16 su 23 | × 2,6 | 12 su 23 | 14° |
+
+L'accordo è dello stesso ordine dei modelli militari dell'epoca: con sei test, differenze piccole non dicono quale sia il migliore. Il confronto ha mostrato che il sito eccedeva, perché usava i ratei di un suolo perfettamente liscio: dalla 3.2.0 applica la riduzione a 0,7 indicata dal manuale (§9.95). Nel confronto i valori calcolati sono moltiplicati per 0,5 (terreno e risposta degli strumenti di allora, come nel rapporto), tranne Zuni, misurato in mare.
+
+Cautele: i venti pubblicati per Small Boy e Bravo sono giudicati poco rappresentativi dagli autori del rapporto; la potenza di Small Boy (1,65 kt) non è ufficiale; la curva «osservata» di Bravo è in gran parte una ricostruzione. Fonti: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) e [vol. II](https://archive.org/details/DTIC_ADA079310) per venti e schede; DNA 6168F (DTIC ADA130291) per curve misurate e modelli. I dati sono in `src/data/ricadute.ts`.
+
 ## Limiti
 
 - Terreno piatto: colline, edifici e strade non schermano né canalizzano onda e calore.
-- Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Il metodo a strati è verificato contro la tabella e le descrizioni di Glasstone, non contro le misure di un test reale: manca una tabella pubblica e leggibile dei venti di quei giorni. I casi storici usano un solo vento.
+- Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Contro sei test reali le lunghezze sbagliano in genere di un fattore 2 e le aree di poco di più; con così pochi casi la verifica resta di massima. I casi storici usano un solo vento.
 - Popolazione di oggi, senza differenze fra giorno e notte né pendolarismo; le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
 
@@ -243,6 +260,7 @@ src/
 ├── lib/
 │   ├── physics/core.ts      onda d'urto, calore, radiazione, nube, crateri, EMP
 │   ├── physics/wind.ts      venti in quota, vento efficace, strati della nube
+│   ├── model/confronto.ts   il fallout contro sei test reali
 │   ├── scene/state.ts       che cosa si vede a ogni istante, per la scena 3D
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda
