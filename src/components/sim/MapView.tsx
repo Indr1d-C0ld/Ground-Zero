@@ -109,7 +109,6 @@ export function MapView() {
   const probe = useStore((s) => s.probe);
   const activeId = useStore((s) => s.activeId);
   const timeS = useStore((s) => s.timeS);
-  const fitToken = useStore((s) => s.fitToken);
   const units = useStore((s) => s.units);
   const thr = useStore((s) => s.thr);
 
@@ -138,6 +137,7 @@ export function MapView() {
       let tiles: Leaflet.TileLayer | null = null;
       let labelTiles: Leaflet.TileLayer | null = null;
       let styleSeen = "";
+      let markersSeen = "";
 
       const ensureTiles = () => {
         const s = useStore.getState();
@@ -171,7 +171,6 @@ export function MapView() {
         const s = useStore.getState();
         const { effects } = simRef.current;
         effectsLayer.clearLayers();
-        markersLayer.clearLayers();
         const lay = s.layers;
         const tone = mapTone(s.styleId);
         const ordered = [...effects].sort((a, b) => (a.det.id === s.activeId ? 1 : 0) - (b.det.id === s.activeId ? 1 : 0));
@@ -241,16 +240,24 @@ export function MapView() {
                 if (free) placed.push(box);
               }
               if (!free) continue;
-              const marker = L.circleMarker(p, { radius: 0, opacity: 0, fillOpacity: 0, interactive: false }).addTo(effectsLayer);
-              marker.bindTooltip(text, {
-                permanent: true,
-                direction: bearing > 180 ? "left" : "right",
-                className: "atl-label",
-                offset: [bearing > 180 ? -4 : 4, 0],
-              });
+              // a plain div, not a Leaflet tooltip: tooltips measure themselves and force a layout each
+              L.marker(p, {
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({ className: "ring-label", iconSize: [0, 0], html: `<span class="${bearing > 180 ? "to-left" : ""}">${text}</span>` }),
+              }).addTo(effectsLayer);
             }
           }
         }
+        const cont = map.getContainer();
+        cont.classList.toggle("tone-light", tone === "light");
+        cont.classList.toggle("mode-move", s.mapMode === "move");
+        cont.classList.toggle("mode-add", s.mapMode === "add");
+        cont.classList.toggle("mode-probe", s.mapMode === "probe");
+        const key = JSON.stringify([effects.map((e) => [e.det.id, e.det.lat, e.det.lon]), s.activeId, s.probe]);
+        if (key === markersSeen) return;
+        markersSeen = key;
+        markersLayer.clearLayers();
         effects.forEach((e, i) => {
           const isActive = e.det.id === s.activeId;
           const m = L.marker([e.det.lat, e.det.lon], {
@@ -289,11 +296,6 @@ export function MapView() {
             { color: "#ffffff", weight: 1, opacity: 0.6, dashArray: "3 5", interactive: false },
           ).addTo(markersLayer);
         }
-        const cont = map.getContainer();
-        cont.classList.toggle("tone-light", tone === "light");
-        cont.classList.toggle("mode-move", s.mapMode === "move");
-        cont.classList.toggle("mode-add", s.mapMode === "add");
-        cont.classList.toggle("mode-probe", s.mapMode === "probe");
       };
 
       const heat = () => {
@@ -371,7 +373,7 @@ export function MapView() {
             bounds = bounds.extend(plumeToLatLon(e.plume, Math.min(e.falloutReachKm, (r * 14) / 1000), 0));
           }
         }
-        if (bounds) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: true, duration: 0.6 });
+        if (bounds) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 }); // Leaflet animates short moves only: forcing it on far jumps left stale tiles behind
       };
 
       api.current = {
@@ -404,7 +406,7 @@ export function MapView() {
   }, [timeS, sim.effects, units, styleId]);
   useEffect(() => {
     api.current?.fit();
-  }, [fitToken]);
+  }, [sim.fitToken]);
   useEffect(() => {
     const el = node.current;
     if (!el) return;

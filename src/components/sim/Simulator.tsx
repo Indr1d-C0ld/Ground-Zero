@@ -25,7 +25,7 @@ export function Simulator() {
           <MapView />
           <div className="pointer-events-none absolute inset-x-3 top-3 z-[450] flex items-start justify-between gap-2">
             <MapToolbar />
-            <div className="pointer-events-auto hidden rounded-xl border border-line bg-surface/90 px-3 py-1.5 text-right shadow-lg backdrop-blur sm:block">
+            <div className="pointer-events-auto hidden rounded-xl border border-line bg-surface/90 px-3 py-1.5 text-right shadow-lg sm:block">
               <p className="max-w-52 truncate text-[11px] text-muted">{active.det.place || "Punto sulla mappa"}</p>
               <p className="num text-[13px]">
                 {formatYield(active.yieldKt)}
@@ -38,19 +38,17 @@ export function Simulator() {
               {mapMode === "add" ? "Clicca per aggiungere una detonazione" : mapMode === "move" ? "Clicca dove spostare lo scoppio" : "Clicca per posizionare la sonda"}
             </p>
           )}
-          <div className="pointer-events-none absolute inset-x-3 bottom-7 z-[450] flex flex-col items-center gap-2 lg:items-start">
-            <TimelineBar />
-            <div className="flex w-full items-end justify-between gap-2">
-              <div className="max-lg:hidden">
-                <Legend />
-              </div>
-              {harm && (
-                <button onClick={() => setPane("results")} className="pointer-events-auto rounded-xl border border-line bg-surface/92 px-3 py-2 text-left shadow-lg lg:hidden">
-                  <span className="num block text-[18px] leading-none text-ember">{formatPeople(harm.deaths + harm.falloutDeaths)}</span>
-                  <span className="text-[11px] text-muted">morti stimati, ordine di grandezza</span>
-                </button>
-              )}
+          <div className="pointer-events-none absolute inset-x-3 bottom-7 z-[450] flex flex-col gap-2 lg:flex-row lg:items-end">
+            <div className="shrink-0 max-lg:hidden">
+              <Legend />
             </div>
+            <TimelineBar />
+            {harm && (
+              <button onClick={() => setPane("results")} className="pointer-events-auto self-start rounded-xl border border-line bg-surface/92 px-3 py-2 text-left shadow-lg lg:hidden">
+                <span className="num block text-[18px] leading-none text-ember">{formatPeople(harm.deaths + harm.falloutDeaths)}</span>
+                <span className="text-[11px] text-muted">morti stimati, ordine di grandezza</span>
+              </button>
+            )}
           </div>
         </div>
         <aside className={cx("min-h-0 overflow-hidden border-line bg-bg lg:static lg:block lg:border-l", pane === "results" ? "absolute inset-0 z-[500]" : "max-lg:hidden")}>

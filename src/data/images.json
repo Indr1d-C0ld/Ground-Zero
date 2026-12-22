@@ -1,0 +1,406 @@
+{
+"/media/alcm.jpg": [
+960,
+640
+],
+"/media/archive/abcc-1955.jpg": [
+1280,
+750
+],
+"/media/archive/annie-case-prima.jpg": [
+596,
+465
+],
+"/media/archive/apple2-casa-legno.jpg": [
+960,
+1207
+],
+"/media/archive/bert-the-turtle.jpg": [
+960,
+706
+],
+"/media/archive/bravo-fallout-mappa.jpg": [
+813,
+639
+],
+"/media/archive/bravo-fallout-rand.jpg": [
+855,
+530
+],
+"/media/archive/buster-jangle-truppe.jpg": [
+1400,
+1112
+],
+"/media/archive/cactus-cratere.jpg": [
+500,
+324
+],
+"/media/archive/calutron-y12.jpg": [
+1120,
+1400
+],
+"/media/archive/castle-bravo-nube.jpg": [
+1400,
+1052
+],
+"/media/archive/castle-romeo.jpg": [
+1115,
+1400
+],
+"/media/archive/cd-v-700.jpg": [
+960,
+720
+],
+"/media/archive/conelrad-radio.jpg": [
+662,
+525
+],
+"/media/archive/crossroads-baker.jpg": [
+1400,
+735
+],
+"/media/archive/cue-manichini-termici.jpg": [
+1400,
+1071
+],
+"/media/archive/cue-soggiorno.jpg": [
+1400,
+1131
+],
+"/media/archive/daigo-fukuryu-maru.jpg": [
+1050,
+1400
+],
+"/media/archive/dominic-arkansas.jpg": [
+1097,
+1400
+],
+"/media/archive/dominic-frigate-bird.jpg": [
+1024,
+1200
+],
+"/media/archive/doorstep-casa-1.jpg": [
+655,
+444
+],
+"/media/archive/doorstep-casa-2.jpg": [
+683,
+461
+],
+"/media/archive/doorstep-casa-3.jpg": [
+663,
+453
+],
+"/media/archive/dosimetri-tascabili.jpg": [
+1400,
+921
+],
+"/media/archive/fermi-ritratto.jpg": [
+1133,
+1400
+],
+"/media/archive/film-badge.jpg": [
+1400,
+871
+],
+"/media/archive/genbaku-1952.jpg": [
+1280,
+843
+],
+"/media/archive/genbaku-oggi.jpg": [
+1400,
+933
+],
+"/media/archive/hanford-b-1944.jpg": [
+1320,
+993
+],
+"/media/archive/hardtack-teak.jpg": [
+892,
+586
+],
+"/media/archive/hardtack-umbrella.jpg": [
+1116,
+1400
+],
+"/media/archive/hiroshima-arancia.jpg": [
+911,
+1400
+],
+"/media/archive/hiroshima-mappa-danni.png": [
+960,
+915
+],
+"/media/archive/hiroshima-ombra-gradini.jpg": [
+960,
+709
+],
+"/media/archive/hiroshima-ombra-scala.jpg": [
+920,
+1400
+],
+"/media/archive/hiroshima-ottobre-1945.jpg": [
+1400,
+1006
+],
+"/media/archive/hiroshima-panorama.jpg": [
+1400,
+181
+],
+"/media/archive/inf-firma.jpg": [
+1400,
+962
+],
+"/media/archive/ivy-mike-nube.jpg": [
+800,
+637
+],
+"/media/archive/k25-aerea-1945.jpg": [
+1400,
+1369
+],
+"/media/archive/los-alamos-sed.jpg": [
+1400,
+1122
+],
+"/media/archive/monitoraggio-aria.jpg": [
+1400,
+1081
+],
+"/media/archive/nagasaki-prima-dopo.jpg": [
+960,
+1051
+],
+"/media/archive/nagasaki-tempio.jpg": [
+1400,
+1148
+],
+"/media/archive/npt-bozza-1968.jpg": [
+1074,
+1400
+],
+"/media/archive/nts-crateri-subsidenza.jpg": [
+1400,
+1050
+],
+"/media/archive/nts-ponti-ferroviari.jpg": [
+770,
+578
+],
+"/media/archive/nube-a-fungo-schema.png": [
+1400,
+1288
+],
+"/media/archive/oppenheimer-groves-trinity.jpg": [
+1084,
+1400
+],
+"/media/archive/peacekeeper-rv.jpg": [
+1121,
+1400
+],
+"/media/archive/plumbbob-hood.jpg": [
+1125,
+1400
+],
+"/media/archive/proliferazione-mappa.png": [
+1400,
+1050
+],
+"/media/archive/ptbt-firma-casa-bianca.jpg": [
+1400,
+1309
+],
+"/media/archive/ptbt-kennedy.jpg": [
+760,
+694
+],
+"/media/archive/redwing-apache.jpg": [
+1400,
+1116
+],
+"/media/archive/rerf-hiroshima.jpg": [
+1400,
+669
+],
+"/media/archive/rifugio-cartello.jpg": [
+1108,
+1400
+],
+"/media/archive/runit-dome.jpg": [
+1110,
+1400
+],
+"/media/archive/stagg-field.jpg": [
+1400,
+1097
+],
+"/media/archive/starfish-aurora.jpg": [
+640,
+432
+],
+"/media/archive/start-firma.jpg": [
+1400,
+954
+],
+"/media/archive/survival-atomic-attack.jpg": [
+958,
+1326
+],
+"/media/archive/teller-1958.jpg": [
+977,
+1400
+],
+"/media/archive/test-nel-mondo.png": [
+1280,
+720
+],
+"/media/archive/titan-ii-silo.jpg": [
+1400,
+1036
+],
+"/media/archive/trinity-16ms.jpg": [
+1400,
+944
+],
+"/media/archive/trinity-cratere.jpg": [
+1400,
+1113
+],
+"/media/archive/tsar-involucro-sarov.jpg": [
+1024,
+680
+],
+"/media/archive/tumbler-snapper-rope-tricks.jpg": [
+922,
+852
+],
+"/media/archive/ulam-fermiac.jpg": [
+549,
+627
+],
+"/media/archive/upshot-grable.jpg": [
+1400,
+1110
+],
+"/media/archive/urakami-1946.jpg": [
+1280,
+845
+],
+"/media/archive/wigwam-1955.jpg": [
+635,
+435
+],
+"/media/archive/yucca-flat-aerea.jpg": [
+960,
+640
+],
+"/media/b28.jpg": [
+960,
+720
+],
+"/media/b52.jpg": [
+960,
+626
+],
+"/media/b61.jpg": [
+960,
+655
+],
+"/media/b83.jpg": [
+960,
+764
+],
+"/media/bockscar.jpg": [
+960,
+626
+],
+"/media/danube.jpg": [
+960,
+640
+],
+"/media/davy.jpg": [
+960,
+1298
+],
+"/media/enola.jpg": [
+960,
+720
+],
+"/media/fat-man.jpg": [
+960,
+721
+],
+"/media/hiroshima.jpg": [
+960,
+1132
+],
+"/media/ivy.jpg": [
+364,
+487
+],
+"/media/little-boy.jpg": [
+960,
+1068
+],
+"/media/minuteman.jpg": [
+960,
+1200
+],
+"/media/mirage.jpg": [
+960,
+640
+],
+"/media/mk17.jpg": [
+960,
+762
+],
+"/media/mk39.jpg": [
+378,
+213
+],
+"/media/nagasaki.jpg": [
+960,
+1147
+],
+"/media/ohio.jpg": [
+960,
+677
+],
+"/media/pershing.jpg": [
+960,
+1200
+],
+"/media/pioneer.jpg": [
+960,
+533
+],
+"/media/sedan.jpg": [
+960,
+708
+],
+"/media/shrimp.jpg": [
+960,
+768
+],
+"/media/topol.jpg": [
+960,
+614
+],
+"/media/tower.jpg": [
+800,
+954
+],
+"/media/trident.jpg": [
+960,
+1158
+],
+"/media/tu95.jpg": [
+960,
+712
+],
+"/media/yellow-sun.jpg": [
+960,
+638
+]
+}

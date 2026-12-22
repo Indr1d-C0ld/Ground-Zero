@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, createElement, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { computeEffects, resolveAtmo, type Effects } from "@/lib/model/effects";
 import type { Harm } from "@/lib/model/harm";
 import type { ResolvedAtmo } from "@/lib/model/types";
@@ -11,6 +11,9 @@ export type Simulation = {
   atmos: ResolvedAtmo[];
   harm: Harm | null;
   computing: boolean;
+  error: string | null;
+  /** Request to frame the map. Travels with the results, so the map never frames the previous scenario. */
+  fitToken: number;
 };
 
 export const SimContext = createContext<Simulation | null>(null);
@@ -21,13 +24,20 @@ export function useSim(): Simulation {
   return s;
 }
 
-export function useSimulationEngine(): Simulation {
-  const dets = useStore((s) => s.dets);
-  const activeId = useStore((s) => s.activeId);
-  const env = useStore((s) => s.env);
-  const thr = useStore((s) => s.thr);
-  const pop = useStore((s) => s.pop);
-  const weather = useStore((s) => s.weather);
+/** Runs the model and hands it to the panels. Kept out of App so that a new result does not re-render the whole page. */
+export function SimulationProvider({ children }: { children: ReactNode }) {
+  return createElement(SimContext.Provider, { value: useSimulationEngine() }, children);
+}
+
+function useSimulationEngine(): Simulation {
+  // Deferred: a slider moves at once, map and panels follow as fast as they can and skip the steps in between.
+  const dets = useDeferredValue(useStore((s) => s.dets));
+  const activeId = useDeferredValue(useStore((s) => s.activeId));
+  const env = useDeferredValue(useStore((s) => s.env));
+  const thr = useDeferredValue(useStore((s) => s.thr));
+  const pop = useDeferredValue(useStore((s) => s.pop));
+  const weather = useDeferredValue(useStore((s) => s.weather));
+  const fitToken = useDeferredValue(useStore((s) => s.fitToken));
 
   const atmos = useMemo(
     () =>
@@ -42,15 +52,17 @@ export function useSimulationEngine(): Simulation {
 
   const [harm, setHarm] = useState<Harm | null>(null);
   const [computing, setComputing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const worker = useRef<Worker | null>(null);
   const req = useRef(0);
 
   useEffect(() => {
     const w = new Worker(new URL("../workers/harm.worker.ts", import.meta.url), { type: "module" });
     worker.current = w;
-    w.onmessage = (ev: MessageEvent<{ reqId: number; harm: Harm }>) => {
+    w.onmessage = (ev: MessageEvent<{ reqId: number; harm?: Harm; error?: string }>) => {
       if (ev.data.reqId !== req.current) return;
-      setHarm(ev.data.harm);
+      setError(ev.data.error ?? null);
+      if (ev.data.harm) setHarm(ev.data.harm);
       setComputing(false);
     };
     return () => w.terminate();
@@ -65,5 +77,5 @@ export function useSimulationEngine(): Simulation {
     return () => window.clearTimeout(t);
   }, [dets, atmos, thr, pop]);
 
-  return { effects, active, atmos, harm, computing };
+  return useMemo(() => ({ effects, active, atmos, harm, computing, error, fitToken }), [effects, active, atmos, harm, computing, error, fitToken]);
 }

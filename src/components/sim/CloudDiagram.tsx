@@ -28,8 +28,12 @@ export function CloudDiagram({ e }: { e: Effects }) {
     { km: 50, label: "Stratopausa", dash: true },
   ].filter((r) => r.km < maxKm);
   const ticks = Array.from({ length: Math.floor(maxKm / (maxKm > 40 ? 10 : 5)) + 1 }, (_, i) => i * (maxKm > 40 ? 10 : 5));
+  // names keep at least one line of distance, going up
+  const refY: number[] = [];
+  refs.forEach((r, i) => refY.push(Math.min(sy(r.km) - 3, i ? refY[i - 1] - 10 : Infinity)));
   const fb = e.fireballM / 1000;
   const hob = e.hobM / 1000;
+  const ratio = (halfWidthKm / maxKm) * ((H - m.t - m.b) / ((W - m.l - m.r) / 2));
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
@@ -61,9 +65,6 @@ export function CloudDiagram({ e }: { e: Effects }) {
         {refs.map((r) => (
           <g key={r.label}>
             <line x1={m.l} x2={W - m.r} y1={sy(r.km)} y2={sy(r.km)} stroke="var(--line-strong)" strokeDasharray={r.dash ? "5 4" : "1 3"} />
-            <text x={W - m.r - 3} y={sy(r.km) - 3} textAnchor="end" fontSize="8.5" fill="var(--muted)">
-              {r.label}
-            </text>
           </g>
         ))}
         {/* stem */}
@@ -84,16 +85,31 @@ export function CloudDiagram({ e }: { e: Effects }) {
         {/* fireball at burst height, to scale */}
         {fb > 0 && <circle cx={cx} cy={sy(hob)} r={Math.max(1.5, sx(fb) - cx)} fill="#fff1c9" opacity="0.85" />}
         <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="var(--fg)" strokeOpacity="0.5" />
+        {refs.map((r, i) => (
+          <text
+            key={r.label}
+            x={W - m.r - 3}
+            y={refY[i]}
+            textAnchor="end"
+            fontSize="8.5"
+            fill="var(--fg)"
+            stroke="var(--surface)"
+            strokeWidth="2.5"
+            paintOrder="stroke"
+          >
+            {r.label}
+          </text>
+        ))}
         {/* dimension lines */}
         <line x1={cx - rx} x2={cx + rx} y1={top - 6} y2={top - 6} stroke="var(--ember)" strokeWidth="0.8" />
         <text x={cx} y={top - 9} textAnchor="middle" fontSize="9" fill="var(--ember)" className="num">
           ⌀ {formatDist(e.cloud.radiusM * 2, units)}
         </text>
-        <text x={cx + rx + 4} y={top + 4} fontSize="9" fill="var(--fg)" className="num">
+        <text x={cx} y={top + 14} textAnchor="middle" fontSize="9" fill="#2a1c10" className="num">
           {formatDist(e.cloud.topM, units)}
         </text>
         <text x={cx} y={H - 8} textAnchor="middle" fontSize="9" fill="var(--muted)">
-          scala orizzontale compressa ×{(halfWidthKm / maxKm * ((H - m.t - m.b) / ((W - m.l - m.r) / 2))).toFixed(1)}
+          {ratio > 1.05 ? `in orizzontale la scala è ridotta ${ratio.toFixed(1).replace(".", ",")} volte` : ratio < 0.95 ? `in orizzontale la scala è ingrandita ${(1 / ratio).toFixed(1).replace(".", ",")} volte` : "stessa scala in orizzontale e in verticale"}
         </text>
       </svg>
       <figcaption className="text-[11.5px] text-faint">

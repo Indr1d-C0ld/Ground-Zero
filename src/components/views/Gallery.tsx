@@ -1,10 +1,15 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useTitle } from "@/hooks/useTitle";
+import { useStore } from "@/state/store";
 import { GALLERY, TOPIC_LABEL } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
 import { Chip } from "@/components/ui";
 
 export function Gallery() {
-  const [topic, setTopic] = useState<string>("");
+  const topic = useStore((s) => s.galleryTopic);
+  const set = useStore((s) => s.set);
+  const setTopic = (galleryTopic: string) => set({ galleryTopic });
+  useTitle(TOPIC_LABEL[topic] ?? "Immagini");
   const lb = useLightbox();
   const topics = useMemo(() => {
     const count = new Map<string, number>();
@@ -34,7 +39,7 @@ export function Gallery() {
           {items.map((g, i) => (
             <figure key={g.id} className="mb-4 break-inside-avoid">
               <button onClick={() => lb.open(items, i)} className="block w-full overflow-hidden rounded-lg bg-surface-2">
-                <img src={g.src} alt={g.title} loading="lazy" className="w-full transition-transform duration-500 hover:scale-[1.03]" />
+                <img src={g.mini} width={g.w} height={g.h} alt={g.title} loading="lazy" decoding="async" className="h-auto w-full transition-transform duration-500 hover:scale-[1.03]" />
               </button>
               <figcaption className="mt-1.5 text-[12.5px] leading-snug">
                 <span className="font-medium">{g.title}</span>

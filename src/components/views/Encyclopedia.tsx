@@ -5,6 +5,7 @@ import { byTopic, type GalleryItem } from "@/data/gallery";
 import { useStore } from "@/state/store";
 import { Figure, Lightbox, useLightbox } from "@/components/Lightbox";
 import { cx } from "@/components/ui";
+import { useTitle } from "@/hooks/useTitle";
 
 const ALIASES: Record<string, string> = {
   storia: "test",
@@ -21,14 +22,12 @@ function resolve(id: string | null): string {
 export function Encyclopedia() {
   const requested = useStore((s) => s.encyclopediaChapter);
   const set = useStore((s) => s.set);
-  const [current, setCurrent] = useState<string>(() => resolve(requested));
+  const current = requested === "glossario" ? requested : resolve(requested);
+  const setCurrent = (id: string) => set({ encyclopediaChapter: id });
   const [q, setQ] = useState("");
   const [tocOpen, setTocOpen] = useState(false);
   const scroller = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (requested) setCurrent(resolve(requested));
-  }, [requested]);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [current]);
@@ -49,6 +48,7 @@ export function Encyclopedia() {
 
   const idx = CHAPTERS.findIndex((c) => c.id === current);
   const chapter = current === "glossario" ? null : CHAPTERS[idx];
+  useTitle(chapter?.title ?? "Glossario");
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -104,7 +104,7 @@ export function Encyclopedia() {
         </nav>
       </aside>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-        <button onClick={() => setTocOpen(!tocOpen)} className="sticky top-0 z-30 flex w-full items-center gap-2 border-b border-line bg-bg/95 px-4 py-2 text-[12.5px] backdrop-blur lg:hidden">
+        <button onClick={() => setTocOpen(!tocOpen)} className="sticky top-0 z-30 flex w-full items-center gap-2 border-b border-line bg-bg/95 px-4 py-2 text-[12.5px] lg:hidden">
           <BookOpen className="size-4 text-ember" /> Indice
         </button>
         {chapter ? (

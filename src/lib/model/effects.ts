@@ -354,10 +354,13 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     );
   if (atmo.rain && plume.active) notes.push("Pioggia: il fallout precipita prima e più concentrato vicino al punto zero (rainout).");
 
-  const lut = buildLut(outerM * 1.1, psiAt, fluenceAt, promptAt);
+  let lut: Effects["lut"] | null = null;
 
   return {
-    lut,
+    // only the casualty grid and the probe need it: built on first use
+    get lut() {
+      return (lut ??= buildLut(outerM * 1.1, psiAt, fluenceAt, promptAt));
+    },
     det,
     yieldKt,
     hobM: hob,

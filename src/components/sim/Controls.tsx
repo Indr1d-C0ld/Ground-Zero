@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Copy, Crosshair, Plus, Search, Trash2, X } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { byTopic } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
 import { HISTORIC } from "@/data/historic";
 import { ORIGIN_LABEL, weaponById, weapons } from "@/data/weapons";
-import { searchPlaces } from "@/data/places";
+import { loadPlaces, searchPlaces } from "@/data/places";
 import { optimumHobM } from "@/lib/physics/core";
 import { formatDeg, formatDist, formatYield } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
@@ -84,7 +84,7 @@ function ScenarioTab() {
           <div className="grid grid-cols-4 gap-1">
             {pics.map((g, i) => (
               <button key={g.id} title={g.title} onClick={() => lb.open(pics, i)} className={i === 0 ? "col-span-4 overflow-hidden rounded-md" : "overflow-hidden rounded-md"}>
-                <img src={g.src} alt={g.title} loading="lazy" className={i === 0 ? "h-36 w-full object-cover" : "h-14 w-full object-cover"} />
+                <img src={g.mini} alt={g.title} loading="lazy" decoding="async" className={i === 0 ? "h-36 w-full object-cover" : "h-14 w-full object-cover"} />
               </button>
             ))}
           </div>
@@ -147,11 +147,11 @@ function DetonationList() {
                     </span>
                   </span>
                 </button>
-                <button title="Duplica" onClick={() => dup(d.id)} className="p-1 text-faint hover:text-fg">
+                <button title="Duplica" onClick={() => dup(d.id)} className="p-1 text-faint pointer-coarse:p-3 hover:text-fg">
                   <Copy className="size-3.5" />
                 </button>
                 {dets.length > 1 && (
-                  <button title="Rimuovi" onClick={() => remove(d.id)} className="p-1 text-faint hover:text-blast">
+                  <button title="Rimuovi" onClick={() => remove(d.id)} className="p-1 text-faint pointer-coarse:p-3 hover:text-blast">
                     <Trash2 className="size-3.5" />
                   </button>
                 )}
@@ -179,7 +179,8 @@ function DetonationEditor() {
   const up = (p: Partial<Detonation>) => patch(det.id, p);
   const [q, setQ] = useState("");
   const [placeQ, setPlaceQ] = useState("");
-  const hits = useMemo(() => searchPlaces(placeQ, 6), [placeQ]);
+  const [catalogue, setCatalogue] = useState(false);
+  const hits = useMemo(() => searchPlaces(placeQ, 6), [placeQ, catalogue]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [];
@@ -195,9 +196,10 @@ function DetonationEditor() {
           <Crosshair className="size-3.5 text-faint" />
           <input
             value={placeQ}
+            onFocus={() => void loadPlaces().then(() => setCatalogue(true))}
             onChange={(e) => setPlaceQ(e.target.value)}
             placeholder={det.place || "Cerca una città (34 000 nel catalogo)"}
-            className="min-h-8 w-full bg-transparent text-[12.5px] outline-none placeholder:text-faint"
+            className="min-h-8 w-full bg-transparent pointer-coarse:min-h-11 text-[12.5px] outline-none placeholder:text-faint"
           />
           {placeQ && (
             <button onClick={() => setPlaceQ("")}>
@@ -235,7 +237,7 @@ function DetonationEditor() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Ordigno dall'archivio: B61, Tsar, W88, Francia…"
-            className="min-h-8 w-full bg-transparent text-[12.5px] outline-none placeholder:text-faint"
+            className="min-h-8 w-full bg-transparent pointer-coarse:min-h-11 text-[12.5px] outline-none placeholder:text-faint"
           />
         </label>
         {list.length > 0 && (
@@ -299,7 +301,7 @@ function DetonationEditor() {
             title={b.hint}
             onClick={() => up({ burst: b.id, hobM: b.id === "high" && det.hobM < 5000 ? 30_000 : b.id === "air" && det.hobM > 20_000 ? 600 : det.hobM })}
             className={cx(
-              "min-h-8 rounded-md border px-2 text-left text-[12px]",
+              "min-h-8 rounded-md border px-2 text-left text-[12px] pointer-coarse:min-h-11",
               det.burst === b.id ? "border-ember bg-ember-soft text-ember" : "border-line text-muted hover:text-fg",
             )}
           >
@@ -372,7 +374,7 @@ function roundYield(v: number) {
   return Math.round(v / p) * p;
 }
 
-function ScenarioIO() {
+const ScenarioIO = memo(function ScenarioIO() {
   const saved = useStore((s) => s.saved);
   const save = useStore((s) => s.saveScenario);
   const load = useStore((s) => s.loadScenario);
@@ -401,7 +403,7 @@ function ScenarioIO() {
                 {s.scenario.dets.length} detonazioni · {new Date(s.savedAt).toLocaleString("it-IT")}
               </span>
             </button>
-            <button className="p-1 text-faint hover:text-blast" onClick={() => del(s.name)}>
+            <button className="p-1 text-faint pointer-coarse:p-3 hover:text-blast" onClick={() => del(s.name)}>
               <Trash2 className="size-3.5" />
             </button>
           </li>
@@ -409,7 +411,7 @@ function ScenarioIO() {
       </ul>
     </Section>
   );
-}
+});
 
 /* -------------------------------------------------------------- */
 
@@ -675,7 +677,7 @@ function ThresholdTab() {
             <button
               key={k}
               onClick={() => toggle(k)}
-              className={cx("flex min-h-8 items-center gap-2 rounded-md border px-2 text-left text-[12px]", layers[k] ? "border-line-strong text-fg" : "border-line text-faint")}
+              className={cx("flex min-h-8 items-center gap-2 rounded-md border pointer-coarse:min-h-11 px-2 text-left text-[12px]", layers[k] ? "border-line-strong text-fg" : "border-line text-faint")}
             >
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: layers[k] ? c : "transparent", border: `1.5px solid ${c}` }} />
               {l}

@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { BIBLIOGRAPHY, ORIGIN_LABEL, weapons, type Confidence, type Kind, type Origin, type Status, type Weapon } from "@/data/weapons";
 import { dossierBlob, dossierFor } from "@/data/dossiers";
 import { photosById } from "@/data/photos";
-import type { GalleryItem } from "@/data/gallery";
+import { imageInfo, type GalleryItem } from "@/data/gallery";
 import { radiusForPsi, optimumHobM } from "@/lib/physics/core";
 import { formatDist, formatYield } from "@/lib/format";
 import { useStore } from "@/state/store";
 import { Silhouette } from "@/components/views/Silhouette";
 import { Figure, Lightbox, useLightbox } from "@/components/Lightbox";
 import { cx, Segmented } from "@/components/ui";
+import { useTitle } from "@/hooks/useTitle";
 
 const ORIGINS = Object.entries(ORIGIN_LABEL) as [Origin, string][];
 const KINDS: Kind[] = ["gravità", "missile", "slbm", "crociera", "artiglieria", "siluro", "demolizione", "antimissile", "antiaerea", "dispositivo", "profondità"];
@@ -28,15 +29,10 @@ export function Archive() {
   const [kind, setKind] = useState<Kind | "">("");
   const [status, setStatus] = useState<Status | "">("");
   const [sort, setSort] = useState<"year" | "yield" | "name">("year");
-  const [open, setOpen] = useState<string>(requested ?? "little-boy");
-  const [reading, setReading] = useState(Boolean(requested));
   const [page, setPage] = useState<"schede" | "fonti">("schede");
-  useEffect(() => {
-    if (requested) {
-      setOpen(requested);
-      setReading(true);
-    }
-  }, [requested]);
+  const open = requested ?? "little-boy";
+  const reading = requested !== null; // on a phone: list or sheet
+  const set = useStore((s) => s.set);
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -51,6 +47,7 @@ export function Archive() {
     return rows;
   }, [q, origin, kind, status, sort]);
   const weapon = weapons.find((w) => w.id === open) ?? list[0];
+  useTitle(requested ? weapon?.name : "Archivio degli ordigni");
 
   return (
     <div className="flex min-h-0 flex-1 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -74,7 +71,7 @@ export function Archive() {
             <ul className="divide-y divide-line border-y border-line">
               {list.map((w) => (
                 <li key={w.id}>
-                  <button onClick={() => { setOpen(w.id); setReading(true); }} className={cx("flex w-full items-baseline justify-between gap-3 py-2 text-left text-[13px]", weapon?.id === w.id && "text-ember")}>
+                  <button onClick={() => set({ archiveWeapon: w.id })} className={cx("flex w-full items-baseline justify-between gap-3 py-2 text-left text-[13px]", weapon?.id === w.id && "text-ember")}>
                     <span>
                       {w.name}
                       <span className="block text-[11.5px] text-muted">
@@ -99,7 +96,7 @@ export function Archive() {
         )}
       </div>
       <div className={cx("min-h-0 w-full overflow-y-auto bg-paper p-5 text-ink lg:p-10", !reading && "max-lg:hidden")}>
-        <button onClick={() => setReading(false)} className="mb-3 flex items-center gap-1 text-[13px] underline lg:hidden">
+        <button onClick={() => set({ archiveWeapon: null })} className="mb-3 flex items-center gap-1 text-[13px] underline lg:hidden">
           <ArrowLeft className="size-4" /> Elenco
         </button>
         {weapon ? <Sheet weapon={weapon} /> : <p>Nessuna scheda con questi filtri.</p>}
@@ -122,6 +119,7 @@ function Sheet({ weapon }: { weapon: Weapon }) {
     kind: "foto",
     credit: p.credit,
     license: "",
+    ...imageInfo(p.src),
   }));
   const r5 = radiusForPsi(weapon.yNom, 5, optimumHobM(weapon.yNom));
   const hiro = radiusForPsi(15, 5, optimumHobM(15));

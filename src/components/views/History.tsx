@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ARSENALS, TESTS, TIMELINE } from "@/data/encyclopedia";
-import { useStore } from "@/state/store";
+import { useStore, type HistoryTab } from "@/state/store";
+import { useTitle } from "@/hooks/useTitle";
 import { formatInt, formatYield } from "@/lib/format";
 import { Chip, Segmented, cx } from "@/components/ui";
 
@@ -24,10 +25,13 @@ const TAGS = {
   arsenale: { label: "Arsenali", color: "var(--emp)" },
 } as const;
 
-type Tab = "cronologia" | "arsenali" | "test";
+type Tab = HistoryTab;
 
 export function History() {
-  const [tab, setTab] = useState<Tab>("cronologia");
+  const tab = useStore((s) => s.historyTab);
+  const set = useStore((s) => s.set);
+  const setTab = (historyTab: Tab) => set({ historyTab });
+  useTitle({ cronologia: "Cronologia", arsenali: "Arsenali", test: "Detonazioni" }[tab]);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-5xl px-5 py-8">

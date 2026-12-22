@@ -41,6 +41,16 @@ Ground Zero mette su una mappa gli ordini di grandezza pubblicati in mezzo secol
 
 È pensato per lo studio: capire **perché** uno scoppio in aria e uno al suolo producono conseguenze così diverse, perché il raggio cresce solo con la radice cubica della potenza, perché il fallout dipende dal vento più che dalla bomba, perché un rifugio cambia la sopravvivenza di ordini di grandezza. Ogni pannello del simulatore rimanda al capitolo dell'enciclopedia che spiega la fisica che c'è dietro.
 
+Ogni sezione ha il suo indirizzo, quindi si possono citare direttamente un caso, un capitolo, una scheda o una raccolta di immagini:
+
+| Sezione | Esempio |
+|---|---|
+| Caso di studio | `#/simulatore/bravo` |
+| Capitolo dell'enciclopedia | `#/enciclopedia/fallout` |
+| Scheda di un ordigno | `#/archivio/tsar` |
+| Grafico degli arsenali | `#/storia/arsenali` |
+| Immagini per tema | `#/immagini/nube` |
+
 L'applicazione gira interamente nel browser. Le uniche chiamate in rete sono le tessere della mappa (Esri) e il meteo del punto (Open-Meteo); catalogo delle città, ordigni, testi e immagini viaggiano con la pagina.
 
 Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, allora chiamato «Atlante», conservato intatto in [`pre_asssets/grok-workspace/`](pre_asssets/grok-workspace/).
@@ -77,7 +87,7 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 
 **Mappa**
 - Sette basi cartografiche, anelli etichettati, curve di fallout (rateo a H+1 o dose accumulata), orizzonte EMP, mappa di calore delle vittime, cronologia animata del fronte d'urto e della ricaduta.
-- Unità metriche o anglosassoni, psi o kPa, Gy o rad; tema scuro e chiaro, mappa compresa; interfaccia utilizzabile da telefono.
+- Unità metriche o anglosassoni, psi o kPa, Gy o rad; tema scuro e chiaro, mappa compresa; interfaccia pensata anche per il telefono, con comandi a misura di dito.
 
 ![Tema chiaro, con la mappa e gli anelli adattati](docs/screenshots/11-tema-chiaro.jpg)
 
@@ -87,11 +97,11 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 
 | | |
 |---|---|
-| ![Enciclopedia: l'onda d'urto](docs/screenshots/06-enciclopedia.jpg) | ![Storia e dati: arsenali 1945–2025](docs/screenshots/07-storia-arsenali.jpg) |
+| ![Enciclopedia: l'onda d'urto](docs/screenshots/06-enciclopedia.jpg) | ![Storia e dati: arsenali 1945–2026](docs/screenshots/07-storia-arsenali.jpg) |
 | ![Archivio degli ordigni](docs/screenshots/08-archivio.jpg) | ![Archivio iconografico](docs/screenshots/09-galleria.jpg) |
 
 - **Enciclopedia**: 22 capitoli in cinque parti (Fondamenti, Effetti, Conseguenze, Storia, Il modello), con tabelle, formule, citazioni, fonti per capitolo e figure; glossario di 79 voci; ricerca nel testo. I numeri incerti sono stati ricontrollati su fonti primarie e dove le fonti divergono il testo dà una forbice.
-- **Storia e dati**: cronologia di quasi cento eventi dal 1896 (Becquerel) al 2026 (scadenza di New START); andamento degli arsenali 1945–2025 per paese (serie FAS 2026); 61 detonazioni notevoli su grafico e tabella, con la possibilità di riportarne la potenza nel simulatore.
+- **Storia e dati**: cronologia di circa cento eventi dal 1896 (Becquerel) a dicembre 2026; andamento degli arsenali 1945–2026 per paese (serie FAS 2026); 61 detonazioni notevoli su grafico e tabella, con la possibilità di riportarne la potenza nel simulatore.
 - **Archivio**: 134 schede di ordigni da fonti aperte, con rese, grado di affidabilità del dato, vettori, dossier storici, sagome esterne di categoria e confronto con Hiroshima.
 - **Immagini**: 101 fotografie e documenti di pubblico dominio o con licenza libera, filtrabili per tema, con didascalia, autore, licenza e link alla fonte.
 
@@ -173,6 +183,8 @@ npm run build      # typecheck e build statica in dist/
 npm run preview    # serve la build
 ```
 
+Due strumenti rigenerano i dati derivati: `tools/miniature.py` (miniature WebP e dimensioni delle immagini, da rilanciare quando se ne aggiunge una) e `tools/terre-emerse.py` (maschera delle terre emerse da Natural Earth). L'indirizzo pubblico usato nelle anteprime dei link sta in `.env`.
+
 La build è un sito statico: può essere pubblicata su qualunque hosting di file statici.
 
 ## Struttura del codice
@@ -186,6 +198,7 @@ src/
 │   ├── model/harm.ts        griglia di popolazione e mortalità
 │   ├── model/land.ts        terre emerse
 │   └── format.ts            unità e formattazione
+├── state/router.ts          indirizzi delle sezioni
 ├── workers/harm.worker.ts   calcolo delle vittime fuori dal thread principale
 ├── hooks/                   simulazione, meteo
 ├── state/store.ts           stato (zustand), scenari, link condivisibili

@@ -1,11 +1,10 @@
-import raw from "@/data/cities.json";
-
 /**
  * [name, country code, lat, lon, population, catalogue population].
  * GeoNames cities15000, CC-BY. Index 4 is the population actually placed on the map,
  * index 5 the population as catalogued (used for disc size and for search ranking).
  */
 export type City = [string, string, number, number, number, number];
+type Raw = [string, string, number, number, number];
 
 /**
  * GeoNames lists many metropolises at several levels at once: "New York City", its boroughs
@@ -13,7 +12,7 @@ export type City = [string, string, number, number, number, number];
  * place keeps only the people not already accounted for by the smaller places inside its disc
  * (with a floor of 15%), so the total population of a metro area is not counted two or three times.
  */
-function nest(list: [string, string, number, number, number][]): City[] {
+export function nest(list: Raw[]): City[] {
   const out: City[] = list.map((c) => [c[0], c[1], c[2], c[3], c[4], c[4]]);
   const order = out.map((_, i) => i).sort((a, b) => out[a][5] - out[b][5]);
   // latitude buckets of 0.5°
@@ -46,5 +45,3 @@ function nest(list: [string, string, number, number, number][]): City[] {
   }
   return out;
 }
-
-export const cities: City[] = nest(raw as [string, string, number, number, number][]);

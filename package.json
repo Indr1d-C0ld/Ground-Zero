@@ -1,7 +1,7 @@
 {
   "name": "ground-zero",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Osservatorio educativo sugli effetti delle armi nucleari: simulatore su mappa, enciclopedia, archivio storico.",
   "license": "GPL-3.0-or-later",
   "type": "module",

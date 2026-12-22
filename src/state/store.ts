@@ -6,6 +6,7 @@ import type { Detonation, Environment, LayerKey, Population, Thresholds, Units, 
 
 export type MapMode = "pan" | "move" | "add" | "probe";
 export type View = "sim" | "enciclopedia" | "archivio" | "storia" | "galleria";
+export type HistoryTab = "cronologia" | "arsenali" | "test";
 export type MapStyleId = "buio" | "chiaro" | "atlas" | "strade" | "terreno" | "satellite" | "rilievo";
 
 export type Scenario = {
@@ -38,6 +39,8 @@ type State = Omit<Scenario, "weather"> & {
   canRedo: boolean;
   encyclopediaChapter: string | null;
   archiveWeapon: string | null;
+  historyTab: HistoryTab;
+  galleryTopic: string;
 
   set: (p: Partial<State>) => void;
   patchDet: (id: string, p: Partial<Detonation>) => void;
@@ -234,6 +237,8 @@ export const useStore = create<State>((set, get) => ({
   saved: loadSaved(),
   encyclopediaChapter: null,
   archiveWeapon: null,
+  historyTab: "cronologia",
+  galleryTopic: "",
 
   set: (p) => set(p),
   patchDet: (id, p) => set((s) => ({ dets: s.dets.map((d) => (d.id === id ? { ...d, ...p } : d)), presetId: null })),

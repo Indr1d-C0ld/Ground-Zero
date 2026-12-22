@@ -1,5 +1,22 @@
 import { wrapLon } from "@/lib/physics/core";
-import { cities, type City } from "@/data/cities";
+import { loadCities } from "@/data/loadCities";
+
+type City = [string, string, number, number, number];
+
+let cities: City[] = [];
+let pending: Promise<void> | null = null;
+
+/** Loads the catalogue once; search and place names work from then on. */
+export function loadPlaces(): Promise<void> {
+  pending ??= loadCities()
+    .then((c) => {
+      cities = c;
+    })
+    .catch(() => {
+      pending = null; // try again next time
+    });
+  return pending;
+}
 
 const regionNames = new Intl.DisplayNames(["it"], { type: "region" });
 
@@ -35,7 +52,7 @@ export function searchPlaces(query: string, limit = 8): PlaceHit[] {
     if (name.startsWith(q)) starts.push(city);
     else if (name.includes(q)) contains.push(city);
   }
-  const rank = (a: City, b: City) => b[5] - a[5];
+  const rank = (a: City, b: City) => b[4] - a[4];
   starts.sort(rank);
   contains.sort(rank);
   return [...starts, ...contains].slice(0, limit).map((city) => ({

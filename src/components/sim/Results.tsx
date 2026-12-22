@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Crosshair, Loader2 } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { ORIGIN_LABEL, weaponById } from "@/data/weapons";
 import { useSim } from "@/hooks/useSimulation";
 import { useStore } from "@/state/store";
 import { immediateRates, falloutRates } from "@/lib/model/harm";
-import { probePoint, ringRadius, type Effects } from "@/lib/model/effects";
+import { probePoint, psiMeta, ringRadius, type Effects } from "@/lib/model/effects";
 import {
   dynamicPressurePsi,
   fireballRadiusM,
@@ -63,7 +63,7 @@ export function Results() {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={cx("shrink-0 border-b-2 px-2.5 pb-2 text-[12.5px]", tab === id ? "border-ember text-fg" : "border-transparent text-muted hover:text-fg")}
+              className={cx("shrink-0 border-b-2 px-2.5 pb-2 text-[12.5px] pointer-coarse:min-h-11 pointer-coarse:px-3", tab === id ? "border-ember text-fg" : "border-transparent text-muted hover:text-fg")}
             >
               {l}
             </button>
@@ -108,8 +108,27 @@ function Header({ e }: { e: Effects }) {
   );
 }
 
+const ZoneRow = memo(function ZoneRow({ color, label, detail, dist, area, when }: { color: string; label: string; detail: string; dist: string; area: string; when: string }) {
+  return (
+    <li className="grid grid-cols-[4.8rem_minmax(0,1fr)] gap-3 py-2">
+      <span>
+        <span className="num block text-[13px]">{dist}</span>
+        <span className="num block text-[10.5px] text-faint">{area}</span>
+      </span>
+      <span className="text-[12px]">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
+          <span className="font-medium">{label}</span>
+          {when && <span className="num text-[10.5px] text-faint">{when}</span>}
+        </span>
+        <span className="text-muted">{detail}</span>
+      </span>
+    </li>
+  );
+});
+
 function Summary() {
-  const { active: e, harm, computing, effects } = useSim();
+  const { active: e, harm, computing, effects, error } = useSim();
   const units = useStore((s) => s.units);
   const presetId = useStore((s) => s.presetId);
   const theme = useStore((s) => s.theme);
@@ -176,27 +195,14 @@ function Summary() {
             </p>
           </>
         ) : (
-          <p className="text-[12px] text-faint">Calcolo in corso…</p>
+          <p className="text-[12px] text-faint">{error ? `Conteggio non disponibile: ${error}` : "Calcolo in corso…"}</p>
         )}
       </Section>
 
       <Section title="Zone di effetto" kicker="Raggi dal punto zero" chapter="onda-urto">
         <ul className="divide-y divide-line">
           {visibleRings.map((r) => (
-            <li key={r.id} className="grid grid-cols-[4.8rem_minmax(0,1fr)] gap-3 py-2">
-              <span>
-                <span className="num block text-[13px]">{formatDist(r.radiusM, units)}</span>
-                <span className="num block text-[10.5px] text-faint">{formatArea(Math.PI * r.radiusM ** 2, units)}</span>
-              </span>
-              <span className="text-[12px]">
-                <span className="flex items-center gap-1.5">
-                  <span className="size-2 shrink-0 rounded-full" style={{ background: ringColor(r, theme) }} />
-                  <span className="font-medium">{r.label}</span>
-                  {r.group === "blast" && <span className="num text-[10.5px] text-faint">· {r.short} · arriva in {formatTime(e.arrivalAt(r.radiusM))}</span>}
-                </span>
-                <span className="text-muted">{r.detail}</span>
-              </span>
-            </li>
+            <ZoneRow key={r.id} color={ringColor(r, theme)} label={r.label} detail={r.detail} dist={formatDist(r.radiusM, units)} area={formatArea(Math.PI * r.radiusM ** 2, units)} when={r.group === "blast" ? `· ${r.short} · arriva in ${formatTime(e.arrivalAt(r.radiusM))}` : ""} />
           ))}
         </ul>
       </Section>
@@ -453,14 +459,21 @@ function Profiles() {
           />
           <Chart
             xLog
+            height={150}
             xLabel="distanza"
-            yLabel="secondi / km/h"
+            yLabel="km/h"
             xFmt={dFmt}
-            yFmt={(v) => (v >= 100 ? formatInt(v) : v.toFixed(1))}
-            series={[
-              { id: "t", label: "Arrivo dell'onda (s)", color: "var(--fg)", points: xs.map((x) => [x, e.arrivalAt(x)]) },
-              { id: "w", label: "Vento di picco (km/h ÷ 10)", color: "var(--emp)", points: xs.map((x) => [x, (peakWindMs(Math.min(e.psiAt(x), 5000)) * 3.6) / 10]) },
-            ]}
+            yFmt={formatInt}
+            series={[{ id: "w", label: "Vento dietro il fronte (km/h)", color: "var(--emp)", points: xs.map((x) => [x, peakWindMs(Math.min(e.psiAt(x), 5000)) * 3.6]) }]}
+          />
+          <Chart
+            xLog
+            height={150}
+            xLabel="distanza"
+            yLabel="secondi"
+            xFmt={dFmt}
+            yFmt={formatInt}
+            series={[{ id: "t", label: "Arrivo dell'onda (secondi dal lampo)", color: "var(--fg)", points: xs.map((x) => [x, e.arrivalAt(x)]) }]}
           />
         </>
       )}
@@ -567,7 +580,7 @@ function ScalingChart({ e }: { e: Effects }) {
         { id: "b", label: "5 psi, quota ottimale", color: "var(--blast)", points: ys.map((y) => [y, radiusForPsi(y, 5, optimumHobM(y))]) },
         { id: "t", label: "Ustioni 3° grado", color: "var(--heat)", points: ys.map((y) => [y, thermal(y)]) },
         { id: "r", label: "5 Gy pronti", color: "var(--rad)", points: ys.map((y) => [y, solveRadius((g) => promptDoseGy(y, 0.5, Math.hypot(g, optimumHobM(y))), 5, 1, 30_000)]) },
-        { id: "f", label: "Palla di fuoco", color: "#fff1d6", dash: "3 3", points: ys.map((y) => [y, fireballRadiusM(y, false)]) },
+        { id: "f", label: "Palla di fuoco", color: "var(--fg)", dash: "3 3", points: ys.map((y) => [y, fireballRadiusM(y, false)]) },
       ]}
       markers={[{ x: e.yieldKt, label: "scenario" }]}
       footer={
@@ -580,6 +593,7 @@ function ScalingChart({ e }: { e: Effects }) {
 }
 
 function HobChart({ e }: { e: Effects }) {
+  const theme = useStore((s) => s.theme);
   const units = useStore((s) => s.units);
   const y = e.yieldKt;
   const hs = Array.from({ length: 70 }, (_, i) => (i / 69) * 900 * Math.cbrt(y));
@@ -587,12 +601,12 @@ function HobChart({ e }: { e: Effects }) {
     <Chart
       xLabel="quota di scoppio"
       yLabel="raggio al suolo"
-      xFmt={(v) => formatDist(v, units)}
-      yFmt={(v) => formatDist(v, units)}
+      xFmt={(v) => (v > 0 ? formatDist(v, units) : "0")}
+      yFmt={(v) => (v > 0 ? formatDist(v, units) : "0")}
       series={[20, 10, 5, 2, 1].map((p, i) => ({
         id: String(p),
         label: formatPressure(p, units),
-        color: ["#9c3b2e", "#c45c3e", "#d08a45", "#e0b56a", "#efe0c2"][i],
+        color: ringColor({ id: `psi-${p}`, group: "blast", color: psiMeta(p).color }, theme),
         points: hs.map((h) => [h, radiusForPsi(y, p, h)] as [number, number]),
       }))}
       markers={[{ x: e.hobM, label: "quota scelta" }]}

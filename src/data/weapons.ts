@@ -1556,7 +1556,7 @@ const W: Weapon[] = [
     name: "RS-28 Sarmat",
     origin: "SU",
     kind: "missile",
-    status: "sperimentale",
+    status: "in servizio",
     year: 2022,
     yMin: 150,
     yNom: 500,
@@ -1565,9 +1565,9 @@ const W: Weapon[] = [
     fission: 0.5,
     delivery: "ICBM pesante, MIRV o veicoli plananti, numeri non pubblici",
     form: "rv",
-    summary: "Successore dichiarato dell'SS-18. Test di volo irregolari; il carico nucleare non è descritto ufficialmente.",
+    summary: "Successore dichiarato dell'SS-18. Prove di volo irregolari, con almeno due fallimenti; il carico nucleare non è descritto ufficialmente.",
     history:
-      "Inserito come sistema conosciuto ma opaco. 500 kt per testata è un segnaposto nella fascia delle testate MIRV pesanti storiche, non un dato di intelligence presentato come fatto.",
+      "Il 13 dicembre 2026 Putin lo ha dichiarato in servizio di combattimento da un paio di mesi, nella base di Užur in Siberia; non ci sono conferme indipendenti, e qui lo stato segue la dichiarazione. L'anno indicato è quello del primo lancio completo. 500 kt per testata è un segnaposto nella fascia delle testate MIRV pesanti storiche, non un dato di intelligence presentato come fatto.",
   },
   {
     id: "bulava",

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type Series = { id: string; label: string; color: string; points: [number, number][]; dash?: string };
 export type Marker = { x?: number; y?: number; label: string; color?: string };
@@ -43,8 +43,9 @@ function ticksLin(min: number, max: number) {
 export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers = [], height = 220, xDomain, yDomain, footer }: Props) {
   const W = 360;
   const H = height;
-  const m = { l: 46, r: 10, t: 10, b: 30 };
+  const m = { l: 56, r: 10, t: 10, b: 30 };
   const [hover, setHover] = useState<number | null>(null);
+  const clip = useId();
   const ref = useRef<SVGSVGElement | null>(null);
 
   const dom = useMemo(() => {
@@ -101,7 +102,7 @@ export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers 
         }}
         onPointerLeave={() => setHover(null)}
       >
-        <clipPath id="plot">
+        <clipPath id={clip}>
           <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} />
         </clipPath>
         {yt.map((v) => (
@@ -126,7 +127,7 @@ export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers 
         <text x={10} y={(m.t + H - m.b) / 2} textAnchor="middle" fontSize="9" fill="var(--muted)" transform={`rotate(-90 10 ${(m.t + H - m.b) / 2})`}>
           {yLabel}
         </text>
-        <g clipPath="url(#plot)">
+        <g clipPath={`url(#${clip})`}>
           {markers.map((mk, i) =>
             mk.y != null ? (
               <g key={i}>

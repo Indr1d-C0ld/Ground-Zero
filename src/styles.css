@@ -208,6 +208,25 @@ input[type="range"].rng::-moz-range-thumb {
 .leaflet-tooltip.atl-label::before {
   display: none;
 }
+.ring-label span {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  transform: translateY(-50%);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 0 6px #000;
+}
+.ring-label .to-left {
+  left: auto;
+  right: 4px;
+}
+.tone-light .ring-label span,
 .tone-light .leaflet-tooltip.atl-label {
   color: #1a1612;
   text-shadow:
@@ -287,5 +306,26 @@ input[type="range"].rng::-moz-range-thumb {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* fingers need more room than a mouse; 16px stops phones from zooming into text fields */
+@media (pointer: coarse) {
+  input[type="range"].rng {
+    height: 36px;
+  }
+  input[type="range"].rng::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    margin-top: -11px;
+  }
+  input[type="range"].rng::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+  input:not([type="range"]),
+  select {
+    font-size: 16px !important;
+    min-height: 40px;
   }
 }

@@ -1256,6 +1256,7 @@ export const CHAPTERS: Chapter[] = [
           ["1986 (picco mondiale)", "≈ 23.300", "≈ 40.200", "≈ 1.000", "≈ 64.500 (≈ 70.400)"],
           ["2000", "≈ 10.600", "≈ 12.200", "≈ 1.100", "≈ 23.800 (≈ 34.000)"],
           ["2025", "≈ 3.700", "≈ 4.300", "≈ 1.600", "≈ 9.600 (≈ 12.200)"],
+          ["2026", "≈ 3.700", "≈ 4.400", "≈ 1.650", "≈ 9.750 (≈ 12.200)"],
         ],
       },
       { t: "h", text: "Le dottrine" },
@@ -1293,7 +1294,7 @@ export const CHAPTERS: Chapter[] = [
     ],
     sources: [
       "H. M. Kristensen, M. Korda et al., Nuclear Notebook, Bulletin of the Atomic Scientists, serie 1987–2025.",
-      "Federation of American Scientists, Status of World Nuclear Forces 2025.",
+      "Federation of American Scientists, Status of World Nuclear Forces, edizione 2026.",
       "H. M. Kristensen, R. S. Norris, «Global nuclear weapons inventories, 1945–2013», Bulletin of the Atomic Scientists 69(5), 2013.",
       "Federation of American Scientists, «Estimated Global Nuclear Warhead Inventories», serie storica 1945–2026 (anche in Our World in Data).",
       "L. Freedman, The Evolution of Nuclear Strategy, 3ª ed., Palgrave, 2003.",
@@ -1699,9 +1700,12 @@ export const TIMELINE: {
   { year: 2024, date: "2024-10-11", title: "Nobel a Nihon Hidankyo", text: "Il Premio Nobel per la Pace va all'organizzazione dei sopravvissuti di Hiroshima e Nagasaki.", tag: "storia" },
   { year: 2025, date: "2025-01-28", title: "Ottantanove secondi", text: "Il Doomsday Clock è fissato a 89 secondi dalla mezzanotte, il punto più vicino della sua storia.", tag: "storia" },
   { year: 2025, title: "Circa 12.200 testate", text: "Secondo la FAS nove paesi possiedono circa 12.241 testate, di cui circa 9.600 nelle scorte militari e le altre ritirate in attesa di smantellamento; l'arsenale cinese, circa 600, è quello che cresce più in fretta.", tag: "arsenale" },
-  { year: 2025, date: "2025-10-30", title: "Annunciata la ripresa dei test statunitensi", text: "Il presidente Trump ordina di prepararsi a provare armi nucleari «su base paritaria» con Russia e Cina. Alla fine del 2026 nessuna esplosione è stata condotta e la forma dei test resta indefinita.", tag: "test" },
+  { year: 2025, date: "2025-10-30", title: "Annunciata la ripresa dei test statunitensi", text: "Il presidente Trump ordina di prepararsi a provare armi nucleari «su base paritaria» con Russia e Cina. A dicembre 2026 non risulta alcuna esplosione, e un rapporto del Congresso osserva che non è chiaro se la politica sia davvero cambiata.", tag: "test" },
   { year: 2026, date: "2026-01-27", title: "Ottantacinque secondi", text: "Il Doomsday Clock è fissato a 85 secondi dalla mezzanotte, nuovo punto più vicino della sua storia.", tag: "storia" },
   { year: 2026, date: "2026-02-05", title: "Scade New START", text: "Finisce l'ultimo trattato che limitava gli arsenali strategici di Stati Uniti e Russia, senza proroga né sostituto. Mosca dichiara di rispettarne i limiti centrali finché lo faranno gli Stati Uniti, che non rispondono formalmente e chiedono un nuovo accordo esteso alla Cina.", tag: "trattato" },
+  { year: 2026, title: "Meno testate, più scorte", text: "Secondo la FAS le testate nel mondo sono circa 12.187, in lieve calo perché quelle ritirate vengono smantellate; le scorte militari invece crescono da 9.614 a 9.745. La Francia annuncia che non renderà più note le cifre del suo arsenale.", tag: "arsenale" },
+  { year: 2026, date: "2026-05-22", title: "Terza conferenza del TNP senza accordo", text: "La conferenza di riesame del Trattato di non proliferazione si chiude a New York senza un documento finale, come nel 2015 e nel 2022. Non era mai successo tre volte di fila.", tag: "trattato" },
+  { year: 2026, date: "2026-12-13", title: "Mosca dichiara operativo il Sarmat", text: "Putin afferma che il missile pesante RS-28 è in servizio di combattimento da un paio di mesi, dopo una serie di prove fallite. Mancano conferme indipendenti.", tag: "arsenale" },
 ];
 
 // ───────────────────────────── DETONAZIONI NOTEVOLI ─────────────────────────────
@@ -1787,7 +1791,7 @@ export const TESTS: {
 // Norris e Kristensen, «Global nuclear weapons inventories, 1945–2013», Bulletin of the Atomic
 // Scientists, 2013. Per gli Stati Uniti fino al 2020 coincide con la scorta dichiarata dal DOE/NNSA.
 // Contando anche le ritirate il totale mondiale è più alto: ≈ 70.400 nel 1986, ≈ 34.000 nel 2000,
-// ≈ 12.241 nel 2025. Israele, Corea del Nord e i primi anni di India e Pakistan sono stime con
+// ≈ 12.241 nel 2025, ≈ 12.187 nel 2026. Israele, Corea del Nord e i primi anni di India e Pakistan sono stime con
 // incertezze ampie (per la Corea del Nord: testate assemblate, non materiale fissile disponibile).
 
 export const ARSENALS: {
@@ -1820,4 +1824,5 @@ export const ARSENALS: {
   { year: 2015, US: 4571, RU: 4500, UK: 225, FR: 300, CN: 260, IN: 110, PK: 125, IL: 80, KP: 5 },
   { year: 2020, US: 3750, RU: 4310, UK: 225, FR: 290, CN: 350, IN: 150, PK: 160, IL: 90, KP: 15 },
   { year: 2025, US: 3700, RU: 4309, UK: 225, FR: 290, CN: 600, IN: 180, PK: 170, IL: 90, KP: 50 },
+  { year: 2026, US: 3700, RU: 4400, UK: 225, FR: 290, CN: 620, IN: 190, PK: 170, IL: 90, KP: 60 },
 ];

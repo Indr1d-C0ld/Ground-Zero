@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { memo, useId, useState, type ReactNode } from "react";
 import { ChevronDown, Info } from "lucide-react";
 import { useStore } from "@/state/store";
 
@@ -25,7 +25,7 @@ export function Section({
   return (
     <section className="border-b border-line">
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
-        <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 text-left pointer-coarse:min-h-10">
           <ChevronDown className={cx("size-3.5 shrink-0 text-faint transition-transform", !open && "-rotate-90")} />
           <span className="min-w-0">
             {kicker && <span className="kicker block">{kicker}</span>}
@@ -46,7 +46,7 @@ export function ChapterLink({ id, label }: { id: string; label?: string }) {
     <button
       onClick={() => open(id)}
       title="Apri il capitolo dell'enciclopedia"
-      className="inline-flex items-center gap-1 rounded px-1 text-[11px] text-faint hover:text-ember"
+      className="inline-flex items-center gap-1 rounded px-1 text-[11px] pointer-coarse:min-h-10 pointer-coarse:px-2.5 text-faint hover:text-ember"
     >
       <Info className="size-3.5" />
       {label}
@@ -127,7 +127,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.id)}
           className={cx(
             "rounded-md px-2 leading-tight transition-colors",
-            size === "sm" ? "min-h-7 text-[11.5px]" : "min-h-8 text-[12.5px]",
+            size === "sm" ? "min-h-7 text-[11.5px] pointer-coarse:min-h-10" : "min-h-8 text-[12.5px] pointer-coarse:min-h-10",
             value === o.id ? "bg-surface-3 text-fg shadow-sm ring-1 ring-line-strong" : "text-muted hover:text-fg",
           )}
         >
@@ -152,7 +152,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
   );
 }
 
-export function Stat({ k, v, sub, tone }: { k: ReactNode; v: ReactNode; sub?: ReactNode; tone?: "ember" | "rad" | "fall" }) {
+export const Stat = memo(function Stat({ k, v, sub, tone }: { k: ReactNode; v: ReactNode; sub?: ReactNode; tone?: "ember" | "rad" | "fall" }) {
   return (
     <div className="min-w-0">
       <dt className="text-[11.5px] text-muted">{k}</dt>
@@ -160,7 +160,7 @@ export function Stat({ k, v, sub, tone }: { k: ReactNode; v: ReactNode; sub?: Re
       {sub && <dd className="text-[11px] leading-snug text-faint">{sub}</dd>}
     </div>
   );
-}
+});
 
 export function Chip({ active, onClick, children, title }: { active?: boolean; onClick?: () => void; children: ReactNode; title?: string }) {
   return (
@@ -168,7 +168,7 @@ export function Chip({ active, onClick, children, title }: { active?: boolean; o
       title={title}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-[12px] transition-colors",
+        "inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-[12px] transition-colors pointer-coarse:min-h-10 pointer-coarse:px-3.5",
         active ? "border-ember bg-ember-soft text-ember" : "border-line text-muted hover:border-line-strong hover:text-fg",
       )}
     >
@@ -198,7 +198,7 @@ export function Button({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-[12.5px] transition-colors disabled:opacity-40",
+        "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md px-2.5 pointer-coarse:min-h-10 text-[12.5px] transition-colors disabled:opacity-40",
         variant === "solid" && "bg-ember font-medium text-on-ember hover:brightness-110",
         variant === "outline" && "border border-line-strong hover:border-ember hover:text-ember",
         variant === "ghost" && "text-muted hover:bg-surface-2 hover:text-fg",

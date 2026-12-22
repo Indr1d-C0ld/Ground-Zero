@@ -19,33 +19,33 @@ export function MapToolbar() {
     { id: "probe" as const, icon: Crosshair, label: "Sonda puntuale", text: "Sonda" },
   ];
   return (
-    <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface/90 p-1 shadow-lg backdrop-blur">
+    <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface/90 p-1 pointer-coarse:gap-0 shadow-lg">
       {modes.map((m) => (
         <button
           key={m.id}
           title={m.label}
           onClick={() => set({ mapMode: mapMode === m.id ? "pan" : m.id })}
           aria-pressed={mapMode === m.id}
-          className={cx("flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px]", mapMode === m.id ? "bg-ember text-on-ember" : "text-muted hover:bg-surface-2 hover:text-fg")}
+          className={cx("flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12px] pointer-coarse:min-h-10 pointer-coarse:min-w-10", mapMode === m.id ? "bg-ember text-on-ember" : "text-muted hover:bg-surface-2 hover:text-fg")}
         >
           <m.icon className="size-3.5" />
           <span className="hidden xl:inline">{m.text}</span>
         </button>
       ))}
       <span className="mx-0.5 h-5 w-px bg-line" />
-      <button title="Annulla (Ctrl+Z)" disabled={!canUndo} onClick={undo} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-30">
+      <button title="Annulla (Ctrl+Z)" disabled={!canUndo} onClick={undo} className="grid size-8 place-items-center pointer-coarse:size-10 rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-30">
         <Undo2 className="size-3.5" />
       </button>
-      <button title="Ripeti (Ctrl+Maiusc+Z)" disabled={!canRedo} onClick={redo} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-30">
+      <button title="Ripeti (Ctrl+Maiusc+Z)" disabled={!canRedo} onClick={redo} className="grid size-8 place-items-center pointer-coarse:size-10 rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-30">
         <Redo2 className="size-3.5" />
       </button>
-      <button title="Inquadra gli effetti" onClick={fit} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg">
+      <button title="Inquadra gli effetti" onClick={fit} className="grid size-8 place-items-center pointer-coarse:size-10 rounded-lg text-muted hover:bg-surface-2 hover:text-fg">
         <Maximize2 className="size-3.5" />
       </button>
       <button
         title="Cronologia animata"
         onClick={() => set({ timeS: timeS == null ? 0.001 : null, playing: timeS == null })}
-        className={cx("grid size-8 place-items-center rounded-lg", timeS != null ? "bg-surface-3 text-ember" : "text-muted hover:bg-surface-2 hover:text-fg")}
+        className={cx("grid size-8 place-items-center pointer-coarse:size-10 rounded-lg", timeS != null ? "bg-surface-3 text-ember" : "text-muted hover:bg-surface-2 hover:text-fg")}
       >
         <Timer className="size-3.5" />
       </button>
@@ -106,16 +106,16 @@ export function TimelineBar() {
     { t: 60, l: "1 min" },
     { t: 3600, l: "1 h" },
     { t: 86400, l: "1 g" },
-  ];
+  ].filter((m, i) => i === 0 || Math.abs(Math.log10(m.t / active.tmaxS)) > 1.5);
   return (
-    <div className="pointer-events-auto w-full max-w-2xl rounded-xl border border-line bg-surface/95 p-3 shadow-xl backdrop-blur">
+    <div className="pointer-events-auto w-full max-w-2xl rounded-xl border border-line bg-surface/95 p-3 shadow-xl">
       <div className="flex items-center gap-3">
         <button onClick={() => set({ playing: !playing, timeS: timeS >= T_MAX * 0.99 ? T_MIN : timeS })} className="grid size-9 shrink-0 place-items-center rounded-full bg-ember text-on-ember">
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="num text-[18px] leading-none">t = {formatTime(timeS)}</span>
+            <span className="num text-[18px] leading-none whitespace-nowrap">t = {formatTime(timeS)}</span>
             <span className="truncate text-[11.5px] text-muted">{phase}</span>
           </div>
           <div className="relative mt-1.5">
@@ -158,7 +158,7 @@ export function Legend() {
   const tone = mapTone(useStore((s) => s.styleId));
   const rings = active.rings.filter((r) => r.radiusM > 0);
   return (
-    <div className="pointer-events-auto max-w-60 rounded-xl border border-line bg-surface/92 text-[11.5px] shadow-lg backdrop-blur">
+    <div className="pointer-events-auto max-w-60 rounded-xl border border-line bg-surface/92 text-[11.5px] shadow-lg">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left">
         <Layers className="size-3.5 text-muted" />
         <span className="flex-1 font-medium">Legenda</span>

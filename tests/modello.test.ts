@@ -4,18 +4,22 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { cities } from "@/data/cities";
+import { readFileSync } from "node:fs";
+import { nest } from "@/data/cities";
 import { HISTORIC } from "@/data/historic";
 import { PRESETS } from "@/data/presets";
 import { weaponById } from "@/data/weapons";
 import { craterDims, empHorizonM, fireballRadiusM, optimumHobM, overpressurePsi, promptDoseGy, radiusForPsi } from "@/lib/physics/core";
 import { arrivalH, contourHalfWidthKm, falloutAt, makePlume, plumeContour, plumeToLatLon, plumeXY, rateAt, reachKm, windowDose } from "@/lib/physics/fallout";
+import { formatDist, formatPeople, formatRad, formatYield } from "@/lib/format";
+import { formatRoute, parseRoute } from "@/state/router";
 import { computeEffects, resolveAtmo } from "@/lib/model/effects";
 import { estimateHarm } from "@/lib/model/harm";
 import { isLand } from "@/lib/model/land";
 import type { Detonation } from "@/lib/model/types";
 import { decodeScenario, DEFAULT_ENV, DEFAULT_POP, DEFAULT_THR, encodeScenario, presetScenario } from "@/state/store";
 
+const cities = nest(JSON.parse(readFileSync("src/data/cities.txt", "utf8")));
 const MI = 1.609344;
 const MPH = 1 / 2.23694;
 const near = (got: number, want: number, tol: number, what = "") =>
@@ -242,4 +246,31 @@ describe("vittime", () => {
 test("link condivisi: lo scenario torna identico, meteo compreso", () => {
   const s = { ...presetScenario("bravo"), weather: { "11.70,165.27": { tempC: 27, rh: 80, cloud: 0.5, precipMm: 0, pressureHpa: 1008, windMs: 7, windFromDeg: 80, visibilityM: 20_000, elevationM: 0, at: "2026-12-22T18:00:00Z" } } };
   assert.deepEqual(decodeScenario(encodeScenario(s)), s);
+});
+
+test("numeri scritti per intero: gli zeri delle migliaia non spariscono", () => {
+  assert.equal(formatRad(30_000), "30.000 rad");
+  assert.equal(formatRad(4_700), "4.700 rad");
+  assert.equal(formatPeople(4_700), "4.700");
+  assert.equal(formatYield(1500), "1,5 Mt");
+  assert.equal(formatDist(2_000), "2 km");
+});
+
+describe("indirizzi delle sezioni", () => {
+  const base = { view: "sim" as const, encyclopediaChapter: null, archiveWeapon: null, historyTab: "cronologia" as const, galleryTopic: "", presetId: null };
+  test("andata e ritorno", () => {
+    for (const s of [
+      base,
+      { ...base, presetId: "bravo" },
+      { ...base, view: "enciclopedia" as const, encyclopediaChapter: "fallout" },
+      { ...base, view: "archivio" as const, archiveWeapon: "tsar" },
+      { ...base, view: "storia" as const, historyTab: "arsenali" as const },
+      { ...base, view: "galleria" as const, galleryTopic: "onda-urto" },
+    ])
+      assert.deepEqual({ ...base, ...parseRoute(formatRoute(s)) }, s);
+  });
+  test("indirizzi sconosciuti", () => {
+    assert.equal(parseRoute("#/altro"), null);
+    assert.deepEqual(parseRoute("#/simulatore/inventato"), { view: "sim" });
+  });
 });

@@ -1,4 +1,5 @@
 import { PHOTOS } from "@/data/photos";
+import sizes from "@/data/images.json";
 import { asset } from "@/lib/asset";
 
 export type GalleryItem = {
@@ -12,14 +13,16 @@ export type GalleryItem = {
   credit: string;
   license: string;
   source?: string;
+  /** Small WebP version, for grids and cards. */
+  mini: string;
   /** Pixel size, when known. */
   w?: number;
   h?: number;
 };
 
 // gallery.json is produced by the image research pass; tolerate its absence.
-const mods = import.meta.glob<{ default: GalleryItem[] }>("./gallery.json", { eager: true });
-const extra: GalleryItem[] = Object.values(mods).flatMap((m) => (m.default ?? []).map((g) => ({ ...g, src: asset(g.src) })));
+const mods = import.meta.glob<{ default: Omit<GalleryItem, "mini">[] }>("./gallery.json", { eager: true });
+const extra: GalleryItem[] = Object.values(mods).flatMap((m) => (m.default ?? []).map((g) => ({ ...g, src: asset(g.src), ...imageInfo(asset(g.src)) })));
 
 const PHOTO_TOPICS: Record<string, string[]> = {
   "little-boy": ["hiroshima", "manhattan"],
@@ -44,8 +47,17 @@ const legacy: GalleryItem[] = Object.values(PHOTOS).map((p) => ({
   topics: PHOTO_TOPICS[p.id] ?? (p.kind === "vettore" ? ["vettori"] : p.kind === "prova" ? ["nube"] : ["vettori"]),
   kind: p.kind === "prova" ? "documento" : "foto",
   credit: p.credit,
+  ...imageInfo(p.src),
   license: /pubblico/i.test(p.credit) ? "Pubblico dominio" : "Licenza libera (vedi credito)",
 }));
+
+/** Thumbnail and size of an image, from its published path. Made by tools/miniature.py. */
+export function imageInfo(src: string): Pick<GalleryItem, "mini" | "w" | "h"> {
+  const base = asset("/").slice(0, -1);
+  const path = base && src.startsWith(base) ? src.slice(base.length) : src;
+  const [w, h] = (sizes as Record<string, number[]>)[path] ?? [];
+  return { mini: w ? asset(`/media/mini/${path.split("/").pop()!.replace(/\.\w+$/, ".webp")}`) : src, w, h };
+}
 
 export const GALLERY: GalleryItem[] = [...extra, ...legacy];
 

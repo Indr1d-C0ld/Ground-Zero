@@ -68,9 +68,12 @@ export function Figure({ items, onOpen }: { items: GalleryItem[]; onOpen: (i: nu
           <button onClick={() => onOpen(i)} className="block w-full overflow-hidden rounded-lg bg-black/20">
             <img
               src={g.src}
+              width={g.w}
+              height={g.h}
               alt={g.title}
               loading="lazy"
-              className={g.w && g.w < 700 ? "mx-auto max-h-[26rem] object-contain" : "max-h-[26rem] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"}
+              decoding="async"
+              className={g.w && g.w < 700 ? "mx-auto h-auto max-h-[26rem] w-auto object-contain" : "h-auto max-h-[26rem] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"}
             />
           </button>
           <figcaption className="mt-1.5 text-[12px] leading-snug opacity-80">
