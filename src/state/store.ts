@@ -102,6 +102,7 @@ export const DEFAULT_ENV: Environment = {
 export const DEFAULT_POP: Population = {
   mix: { outdoor: 0.1, ordinary: 0.85, substantial: 0.05 },
   model: "clark",
+  when: "notte",
   scale: 1,
   rural: 20,
   firestorm: false,
@@ -160,7 +161,7 @@ export function presetScenario(id: string, base?: Pick<Scenario, "pop" | "thr">)
     windFrom: p.wind?.from ?? 270,
     ...p.air,
   };
-  const pop = { ...(base?.pop ?? DEFAULT_POP), scale: p.popScale ?? 1, mix: p.mix ?? DEFAULT_POP.mix, firestorm: p.firestorm ?? false, historic: p.historic ?? null, rural: p.kind === "test" ? 0 : DEFAULT_POP.rural };
+  const pop = { ...(base?.pop ?? DEFAULT_POP), when: "notte" as const, scale: p.popScale ?? 1, mix: p.mix ?? DEFAULT_POP.mix, firestorm: p.firestorm ?? false, historic: p.historic ?? null, rural: p.kind === "test" ? 0 : DEFAULT_POP.rural };
   return { dets, activeId: dets[0].id, env, pop, thr: base?.thr ?? DEFAULT_THR };
 }
 
@@ -228,7 +229,7 @@ export function normaliseScenario(raw: unknown): Scenario | null {
     dets,
     activeId: dets.some((d) => d.id === s.activeId) ? s.activeId! : dets[0].id,
     env: { ...DEFAULT_ENV, ...s.env },
-    pop: { ...DEFAULT_POP, ...s.pop, mix: { ...DEFAULT_POP.mix, ...s.pop?.mix } },
+    pop: { ...DEFAULT_POP, ...s.pop, mix: { ...DEFAULT_POP.mix, ...s.pop?.mix }, when: s.pop?.when === "giorno" ? "giorno" : "notte" },
     weather: s.weather,
     thr: { ...DEFAULT_THR, ...s.thr, thermal: { ...DEFAULT_THR.thermal, ...s.thr?.thermal } },
   };

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Map as MapIcon, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, SlidersHorizontal, SquareChartGantt } from "lucide-react";
 import { MapView, PinnedMap } from "@/components/sim/MapView";
 import { Controls } from "@/components/sim/Controls";
@@ -33,6 +33,11 @@ export function Simulator() {
   useEffect(() => {
     if (inLesson) setPane("controls"); // on a phone the lesson is a page of its own
   }, [inLesson, lessonId]);
+  const lastPin = useRef(pinned);
+  useEffect(() => {
+    if (pinned && pinned !== lastPin.current && !inLesson) setPane("results"); // on a phone the comparison is there
+    lastPin.current = pinned;
+  }, [pinned, inLesson]);
   const free = { left: left ? left + GAP : 0, right: right ? right + GAP : 0 };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -94,7 +99,7 @@ export function Simulator() {
         <aside
           aria-label="Parametri"
           style={wide ? { width: PANEL_L } : undefined}
-          className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:left-3 lg:z-[460]", wide && !panelL && "lg:-translate-x-[calc(100%+2rem)]", pane === "controls" ? "absolute inset-0 z-[500]" : "max-lg:hidden")}
+          className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:left-3 lg:z-[460]", wide && !panelL && "lg:-translate-x-[calc(100%+2rem)]", pane === "controls" ? "max-lg:absolute max-lg:inset-0 max-lg:z-[500]" : "max-lg:hidden")}
           inert={wide && !panelL}
         >
           <LeftPanel
@@ -110,7 +115,7 @@ export function Simulator() {
         <aside
           aria-label="Risultati"
           style={wide ? { width: PANEL_R } : undefined}
-          className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:right-3 lg:z-[460]", wide && !panelR && "lg:translate-x-[calc(100%+2rem)]", pane === "results" ? "absolute inset-0 z-[500]" : "max-lg:hidden")}
+          className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:right-3 lg:z-[460]", wide && !panelR && "lg:translate-x-[calc(100%+2rem)]", pane === "results" ? "max-lg:absolute max-lg:inset-0 max-lg:z-[500]" : "max-lg:hidden")}
           inert={wide && !panelR}
         >
           <Results

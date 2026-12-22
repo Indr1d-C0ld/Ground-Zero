@@ -3,6 +3,7 @@
  *
  * Population: GeoNames cities (≥15 000 inhabitants) rasterised as density discs, or as
  * Clark exponential profiles ρ(r) = ρ₀·e^(−r/b), plus a uniform rural background on dry land.
+ * By day the residents move towards the centres (daytime.ts).
  * For Hiroshima and Nagasaki the census by distance of August 1945 can replace today's cities.
  * Each cell gets, for every detonation, overpressure, thermal fluence and prompt dose.
  * Mortality and injury follow log-normal probit curves per shelter class, loosely fitted to
@@ -15,6 +16,7 @@ import type { City } from "@/data/cities";
 import { HISTORIC } from "@/data/historic";
 import { haversineM, probit, wrapLon } from "@/lib/physics/core";
 import { falloutAt, fanCells, halfWidthFor, plumeToLatLon } from "@/lib/physics/fallout";
+import { dayFactor, dayHubs, dayProfile, samples, type DayProfile, type Place } from "@/lib/model/daytime";
 import type { Effects } from "@/lib/model/effects";
 import type { Population, ShelterClass } from "@/lib/model/types";
 
@@ -160,6 +162,8 @@ export type Harm = {
   doseBands: { label: string; people: number }[];
   cities: AffectedCity[];
   grid: HarmGrid | null;
+  /** Day and night density around a centre near the bursts; only for a daytime population. */
+  day: DayProfile | null;
   ms: number;
 };
 
@@ -169,7 +173,7 @@ function cityDensity(pop: number) {
 
 type CityShape = { idx: number; lat: number; lon: number; pop: number; radiusM: number; dens: (r: number) => number };
 
-function cityShape(c: City, idx: number, model: Population["model"], scale: number): CityShape {
+export function cityShape(c: City, idx: number, model: Population["model"], scale: number): CityShape {
   const P = c[4] * scale;
   const cat = c[5];
   const base = cityDensity(cat);
@@ -231,7 +235,7 @@ export function estimateHarm(
   const t0 = performance.now();
   const empty: Harm = {
     deaths: 0, injuries: 0, exposed: 0, displaced: 0, falloutDeaths: 0, falloutSick: 0, evacuate: 0,
-    band: [0, 0], urbanBurnKm2: 0, sootTg: 0, firestormLikely: false, bands: [], doseBands: [], cities: [], grid: null, ms: 0,
+    band: [0, 0], urbanBurnKm2: 0, sootTg: 0, firestormLikely: false, bands: [], doseBands: [], cities: [], grid: null, day: null, ms: 0,
   };
   if (effects.length === 0) return empty;
 
@@ -284,6 +288,20 @@ export function estimateHarm(
   const entry = (idx: number): City =>
     idx < cities.length ? cities[idx] : [past!.label, "JP", past!.lat, past!.lon, 0, past!.zones.reduce((a, z) => a + z.people, 0)];
 
+  // By day people move towards the centres. The census of 1945 is by residence only, so it stays as it is.
+  const places: Place[] = [];
+  if (pop.when === "giorno" && !past)
+    for (let i = 0; i < cities.length; i++) {
+      const c = cities[i];
+      if (!effects.some((e) => Math.abs(c[2] - e.det.lat) < (reach + 90) / 111 && haversineM(e.det.lat, e.det.lon, c[2], c[3]) < (reach + 90) * 1000)) continue;
+      const sh = cityShape(c, i, pop.model, pop.scale);
+      places.push({ name: c[0], rank: c[5], lat: sh.lat, lon: sh.lon, pop: sh.pop, radiusM: sh.radiusM, dens: sh.dens });
+    }
+  const hubs = places.length ? dayHubs(places) : [];
+  const present = hubs.length ? new Float32Array(nx * ny) : null;
+  /** People present in a cell for each resident. */
+  const inCell = (k: number, la: number, lo: number) => (present ? (present[k] ||= dayFactor(hubs, la, lo)) : 1);
+
   const inGrid = (lat: number, lon: number) => lat >= bb.s && lat < bb.n && lon >= bb.w && lon < bb.e;
   for (const sh of shapes) {
     const rLat = sh.radiusM / 111_320;
@@ -294,9 +312,10 @@ export function estimateHarm(
       const ix = Math.floor((sh.lon - bb.w) / dLon);
       const iy = Math.floor((sh.lat - bb.s) / dLat);
       const k = iy * nx + ix;
-      popGrid[k] += sh.pop;
+      const people = sh.pop * inCell(k, sh.lat, sh.lon);
+      popGrid[k] += people;
       urban[k] = 1;
-      pushOwner(owners, k, sh.idx, sh.pop);
+      pushOwner(owners, k, sh.idx, people);
       continue;
     }
     const x0 = Math.max(0, Math.floor((sh.lon - rLon - bb.w) / dLon));
@@ -312,8 +331,8 @@ export function estimateHarm(
         const r = Math.hypot(dx, dy);
         const d = sh.dens(r);
         if (d <= 0) continue;
-        const people = d * cellArea;
         const k = iy * nx + ix;
+        const people = d * cellArea * inCell(k, la, lo);
         popGrid[k] += people;
         if (d > 1500) urban[k] = 1;
         pushOwner(owners, k, sh.idx, people);
@@ -395,7 +414,8 @@ export function estimateHarm(
       if (dose < 1) continue;
       cityPoints.add(sh.idx);
       const imm = immediateRates(effects, sh.lat, sh.lon, true, pop);
-      const survivors = sh.pop * (1 - imm.death);
+      const there = hubs.length ? samples(sh, 6, 6).reduce((a, [la, lo, w]) => a + w * dayFactor(hubs, la, lo), 0) : sh.pop;
+      const survivors = there * (1 - imm.death);
       const fr = falloutRates(dose, pop);
       const a = cityAgg.get(sh.idx) ?? { deaths: 0, injuries: 0, maxPsi: 0, fallDeaths: 0, rad: 0 };
       a.rad = dose;
@@ -501,6 +521,7 @@ export function estimateHarm(
     doseBands: doseLabels.map((label, i) => ({ label, people: doseBandPeople[i] })),
     cities: affected.slice(0, 40),
     grid: { south: bb.s, west: bb.w, north: bb.n, east: bb.e, nx, ny, deathDensity },
+    day: hubs.length ? ([...effects.map((e) => e.det), hubs[0]].map((p) => dayProfile(hubs, places, p.lat, p.lon)).find(Boolean) ?? null) : null,
     ms: performance.now() - t0,
   };
 }

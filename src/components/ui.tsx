@@ -118,7 +118,7 @@ export function Segmented<T extends string>({
   return (
     <div
       className="grid gap-1 rounded-lg border border-line bg-surface-2/60 p-1"
-      style={{ gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(${size === "sm" && !cols ? "max-content" : "0"}, 1fr))` }}
     >
       {options.map((o) => (
         <button
@@ -126,8 +126,8 @@ export function Segmented<T extends string>({
           title={o.title}
           onClick={() => onChange(o.id)}
           className={cx(
-            "rounded-md px-2 leading-tight transition-colors",
-            size === "sm" ? "min-h-7 text-[11.5px] pointer-coarse:min-h-10" : "min-h-8 text-[12.5px] pointer-coarse:min-h-10",
+            "rounded-md leading-tight transition-colors",
+            size === "sm" ? "min-h-7 px-1 text-[11.5px] pointer-coarse:min-h-10" : "min-h-8 px-2 text-[12.5px] pointer-coarse:min-h-10",
             value === o.id ? "bg-surface-3 text-fg shadow-sm ring-1 ring-line-strong" : "text-muted hover:text-fg",
           )}
         >

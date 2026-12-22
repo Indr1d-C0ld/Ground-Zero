@@ -25,6 +25,7 @@ export function resultRows(sim: Simulation): Cell[][] {
   const h = sim.harm;
   if (h) {
     const p = "persone";
+    rows.push([p, "distribuzione", h.day ? "giorno feriale" : "residenza", "", ""]);
     rows.push([p, "morti immediati", r(h.deaths), "", ""], [p, "morti da fallout", r(h.falloutDeaths), "", ""], [p, "fascia plausibile, minimo", r(h.band[0]), "", ""], [p, "fascia plausibile, massimo", r(h.band[1]), "", ""]);
     rows.push([p, "feriti", r(h.injuries), "", ""], [p, "malati da fallout", r(h.falloutSick), "", ""], [p, "senza casa", r(h.displaced), "", ""], [p, "da evacuare", r(h.evacuate), "", ""], [p, "esposti", r(h.exposed), "", ""]);
     for (const b of h.bands) if (b.people > 0) rows.push(["fasce di sovrapressione", t(b.label), r(b.people), "persone", `${r(b.deaths)} morti`]);

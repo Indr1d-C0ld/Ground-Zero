@@ -90,8 +90,11 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 
 **Popolazione e ipotesi**
 - Ripartizione fra persone all'aperto, in edifici ordinari, in rifugi sostanziali, con preimpostazioni (notte, giorno senza allarme, allarme di 10 minuti, protezione civile piena).
+- **Notte o giorno feriale**: di notte ognuno è dove abita, di giorno i centri si riempiono e le cinture dei pendolari si svuotano. Un grafico mostra le due densità a seconda della distanza dal centro; un pulsante affianca le due mappe.
 - Distribuzione urbana a dischi uniformi o a profilo esponenziale di Clark; scala della popolazione; densità rurale.
 - Sanità funzionante o sopraffatta (dose letale mediana 4,5 o 3 Gy); tempesta di fuoco.
+
+![Lo studio OTA su Detroit con la popolazione di un giorno feriale e con quella della notte](docs/screenshots/24-notte-e-giorno.jpg)
 
 **Letture**
 - **Sintesi**: morti immediati e da fallout con fascia d'incertezza, feriti, senza casa, da evacuare; persone e mortalità per fascia di sovrapressione e di dose; energia, palla di fuoco, cratere, nube, magnitudo sismica, area innescabile, fuliggine.
@@ -173,6 +176,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 ## Il modello delle conseguenze
 
 - **Popolazione**: città GeoNames con almeno 15 000 abitanti, rasterizzate su una griglia adattiva come dischi a densità costante o profili esponenziali, più un fondo rurale sulle sole terre emerse (Natural Earth, celle di 0,1°). Per Hiroshima e Nagasaki la popolazione civile dell'agosto 1945, per distanza dal punto zero (Glasstone tab. 12.09), sostituisce le città di oggi. Le voci annidate del catalogo (metropoli, distretti, quartieri) sono ricondotte a un'unica popolazione per non contare due volte le stesse persone.
+- **Giorno e notte**: di giorno la densità di ogni centro è moltiplicata per un rapporto massimo di 1,9, che scende con la distanza, su una scala proporzionale alla radice cubica della popolazione. Le persone in più vengono dalla cintura dei pendolari e, dove non basta, dal resto della città: il totale si conserva. Vedi [Notte e giorno](#notte-e-giorno).
 - **Mortalità**: curve probit log-normali per ciascuna condizione di riparo, adattate alle fasce OTA 1979 per l'onda d'urto (oltre 12 psi circa 98% di morti; 5–12 psi circa 50%; 2–5 psi circa 5%), a Glasstone per le ustioni e alla dosimetria di Hiroshima e Nagasaki per la radiazione.
 - **Più detonazioni**: rischi indipendenti combinati punto per punto (le probabilità di sopravvivenza si moltiplicano); le dosi di fallout si sommano.
 - **Fallout**: calcolato nelle città punto per punto e sul fondo rurale nel sistema di riferimento di ciascun pennacchio, così che anche un pennacchio stretto non sfugga alla griglia; si applica ai sopravvissuti degli effetti immediati.
@@ -225,11 +229,32 @@ L'accordo è dello stesso ordine dei modelli militari dell'epoca: con sei test, 
 
 Cautele: i venti pubblicati per Small Boy e Bravo sono giudicati poco rappresentativi dagli autori del rapporto; la potenza di Small Boy (1,65 kt) non è ufficiale; la curva «osservata» di Bravo è in gran parte una ricostruzione. Fonti: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) e [vol. II](https://archive.org/details/DTIC_ADA079310) per venti e schede; DNA 6168F (DTIC ADA130291) per curve misurate e modelli. I dati sono in `src/data/ricadute.ts`.
 
+## Notte e giorno
+
+Il riferimento è lo studio del Centro comune di ricerca europeo sulle 34 città dell'Unione con più di un milione di abitanti ([Batista e Silva et al. 2020](https://doi.org/10.1038/s41467-020-18344-5)). Il confronto usa 14 grandi città europee:
+
+| Persone di giorno rispetto alla notte | Studio | Ground Zero |
+|---|---|---|
+| In centro | × 1,9 | × 1,8 |
+| A 5 km | appena sopra 1 | × 1,05 |
+| Intera città | × 1,10 (scarto tipo 0,10) | × 1,07 |
+
+Più l'ordigno è piccolo, più conta l'ora. Nel caso OTA di Detroit, con lo scoppio in aria sul centro e la stessa quota di persone al riparo:
+
+| Potenza | Morti di notte | Morti di giorno | Rapporto |
+|---|---|---|---|
+| 15 kt | ≈ 41 000 | ≈ 69 000 | × 1,7 |
+| 100 kt | ≈ 120 000 | ≈ 180 000 | × 1,4 |
+| 300 kt | ≈ 220 000 | ≈ 280 000 | × 1,3 |
+| 1 Mt | ≈ 370 000 | ≈ 440 000 | × 1,2 |
+
+Di partenza resta la notte, quindi casi documentati e vecchi link danno gli stessi numeri di prima. Le popolazioni storiche di Hiroshima e Nagasaki sono note solo per residenza e non cambiano.
+
 ## Limiti
 
 - Terreno piatto: colline, edifici e strade non schermano né canalizzano onda e calore.
 - Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Contro sei test reali le lunghezze sbagliano in genere di un fattore 2 e le aree di poco di più; con così pochi casi la verifica resta di massima. I casi storici usano un solo vento.
-- Popolazione di oggi, senza differenze fra giorno e notte né pendolarismo; le coste sono approssimate a circa 11 km.
+- Popolazione di oggi. Il giorno feriale segue una media europea applicata a tutto il mondo: per molti centri americani è prudente (Manhattan passa da 1,58 a 3,08 milioni di presenti, secondo il censimento), mentre alcune città spagnole di giorno si svuotano un poco. Sotto il milione di abitanti l'effetto si riduce fino a sparire a 100 000, per ipotesi nostra. Mancano ore di punta, fine settimana e vacanze. Le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
 
 ## Lingue, installazione, uso senza rete
@@ -272,6 +297,7 @@ src/
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda
 │   ├── model/harm.ts        griglia di popolazione e mortalità
+│   ├── model/daytime.ts     dove sono le persone in un giorno feriale
 │   ├── model/land.ts        terre emerse
 │   └── format.ts            unità e formattazione
 ├── state/router.ts          indirizzi delle sezioni
@@ -293,6 +319,7 @@ tools/i18n.mjs               traduzione in fase di compilazione
 - S. Glasstone, P. J. Dolan, *The Effects of Nuclear Weapons*, 3ª ed., US DoD / ERDA, 1977.
 - H. L. Brode, *Airblast From Nuclear Bursts — Analytic Approximations*, Pacific-Sierra Research, 1986.
 - Office of Technology Assessment, *The Effects of Nuclear War*, 1979.
+- F. Batista e Silva et al., *Uncovering temporal changes in Europe's population density patterns using a data fusion approach*, Nature Communications 11, 4631, 2020; B. McKenzie et al., *Commuter-Adjusted Population Estimates: ACS 2006–10*, U.S. Census Bureau.
 - Radiation Effects Research Foundation, Life Span Study (Preston et al. 2007; Grant et al. 2017).
 - A. Robock et al. 2007; O. B. Toon et al. 2019; L. Xia et al., *Nature Food*, 2022.
 - National Academies, *Potential Environmental Effects of Nuclear War*, 2025.

@@ -125,7 +125,7 @@ export function Report() {
             </tbody>
           </table>
           <p className="mt-2 text-[12.5px]">
-            Aria: visibilità {Math.round(e.atmo.visKm)} km, umidità {Math.round(e.atmo.rh)}%, nubi {Math.round(e.atmo.cloud * 100)}%, {Math.round(e.atmo.pressureHpa)} hPa. Vento {formatWind(e.atmo.windMs)} m/s da {formatDeg(e.atmo.windFromDeg)} ({env.windMode === "manual" ? "scelto a mano" : e.atmo.layers ? "efficace; il fallout usa il vento di ogni strato" : e.atmo.shearDeg !== undefined ? "efficace, dai venti in quota" : "a 10 metri"}). Persone: {Math.round(pop.mix.outdoor * 100)}% all'aperto, {Math.round(pop.mix.ordinary * 100)}% in edifici comuni, {Math.round(pop.mix.substantial * 100)}% in rifugio.
+            Aria: visibilità {Math.round(e.atmo.visKm)} km, umidità {Math.round(e.atmo.rh)}%, nubi {Math.round(e.atmo.cloud * 100)}%, {Math.round(e.atmo.pressureHpa)} hPa. Vento {formatWind(e.atmo.windMs)} m/s da {formatDeg(e.atmo.windFromDeg)} ({env.windMode === "manual" ? "scelto a mano" : e.atmo.layers ? "efficace; il fallout usa il vento di ogni strato" : e.atmo.shearDeg !== undefined ? "efficace, dai venti in quota" : "a 10 metri"}). Persone{harm?.day ? " (giorno feriale)" : ""}: {Math.round(pop.mix.outdoor * 100)}% all'aperto, {Math.round(pop.mix.ordinary * 100)}% in edifici comuni, {Math.round(pop.mix.substantial * 100)}% in rifugio.
           </p>
         </Block>
 

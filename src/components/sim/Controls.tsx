@@ -1,6 +1,6 @@
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { LANG, LOCALE, t } from "@/i18n";
-import { Copy, Crosshair, Plus, Search, Trash2, X } from "lucide-react";
+import { Columns2, Copy, Crosshair, Plus, Search, Trash2, X } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { byTopic } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
@@ -11,7 +11,9 @@ import { cloudDims, optimumHobM } from "@/lib/physics/core";
 import { effectiveWind, falloutLayers, shearDeg, type FalloutLayer, type WindLevel } from "@/lib/physics/wind";
 import { formatDeg, formatDist, formatYield, formatWind } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
-import { activeDet, useStore } from "@/state/store";
+import { activeDet, currentScenario, useStore } from "@/state/store";
+import { useSim } from "@/hooks/useSimulation";
+import { DayChart } from "@/components/sim/DayChart";
 import { weatherKey } from "@/lib/weatherKey";
 import { MAP_STYLES } from "@/components/sim/MapView";
 import { Button, Callout, Chip, Section, Segmented, Slider, Toggle, NumberField, cx } from "@/components/ui";
@@ -666,6 +668,19 @@ function WindRose({ from, onChange }: { from: number; onChange: (v: number) => v
 function PopulationTab() {
   const pop = useStore((s) => s.pop);
   const patch = useStore((s) => s.patchPop);
+  const day = useSim().harm?.day;
+  const sideBySide = () => {
+    const s = useStore.getState();
+    const now = currentScenario();
+    s.set({
+      pinned: { label: "Di notte", scenario: { ...now, pop: { ...now.pop, when: "notte" } } },
+      pop: { ...s.pop, when: "giorno" },
+      layers: { ...s.layers, heat: true },
+      resultsTab: "confronto",
+      stage: "2d",
+      split: true,
+    });
+  };
   const total = pop.mix.outdoor + pop.mix.ordinary + pop.mix.substantial || 1;
   const setMix = (k: keyof typeof pop.mix, v: number) => {
     // keep the sum at 1 by redistributing the remainder proportionally among the other classes
@@ -677,17 +692,45 @@ function PopulationTab() {
     patch({ mix });
   };
   const presets = [
-    { label: "Notte, in casa", mix: { outdoor: 0.02, ordinary: 0.96, substantial: 0.02 } },
-    { label: "Giorno, senza allarme", mix: { outdoor: 0.25, ordinary: 0.72, substantial: 0.03 } },
+    { label: "Notte, in casa", when: "notte" as const, mix: { outdoor: 0.02, ordinary: 0.96, substantial: 0.02 } },
+    { label: "Giorno, senza allarme", when: "giorno" as const, mix: { outdoor: 0.25, ordinary: 0.72, substantial: 0.03 } },
     { label: "Allarme di 10 minuti", mix: { outdoor: 0.05, ordinary: 0.75, substantial: 0.2 } },
     { label: "Protezione civile piena", mix: { outdoor: 0.01, ordinary: 0.3, substantial: 0.69 } },
   ];
   return (
     <>
-      <Section title="Dove sono le persone" kicker="Ripartizione fra condizioni di riparo" chapter="sanita">
+      <Section title="Ora del giorno" kicker="Dove si trovano le persone" chapter="modello">
+        <Segmented
+          value={pop.when}
+          onChange={(v) => patch({ when: v })}
+          options={[
+            { id: "notte", label: "Notte" },
+            { id: "giorno", label: "Giorno feriale" },
+          ]}
+        />
+        <p className="text-[11.5px] leading-snug text-faint">
+          {pop.when === "notte"
+            ? "Ognuno è dove abita, come nei censimenti."
+            : "Molti sono al lavoro o a scuola: i centri si riempiono e le cinture dei pendolari si svuotano, a parità di persone."}
+        </p>
+        {pop.when === "giorno" &&
+          (pop.historic ? (
+            <Callout>La popolazione storica è nota solo per residenza: qui il giorno non cambia nulla.</Callout>
+          ) : day ? (
+            <DayChart p={day} />
+          ) : (
+            <p className="text-[11.5px] text-faint">Nessun centro con più di 100.000 persone nei dintorni: la distribuzione resta quella della notte.</p>
+          ))}
+        {!pop.historic && (
+          <Button variant="outline" onClick={sideBySide}>
+            <Columns2 className="size-3.5" /> Affianca notte e giorno
+          </Button>
+        )}
+      </Section>
+      <Section title="Quanto sono riparate" kicker="Ripartizione fra condizioni di riparo" chapter="sanita">
         <div className="flex flex-wrap gap-1">
           {presets.map((p) => (
-            <Chip key={p.label} onClick={() => patch({ mix: p.mix })}>
+            <Chip key={p.label} onClick={() => patch({ mix: p.mix, ...(p.when && { when: p.when }) })}>
               {p.label}
             </Chip>
           ))}

@@ -714,6 +714,26 @@ export const CHAPTERS_2: Chapter[] = [
       { t: "formula", tex: "P_tot = 1 − Π (1 − P_i)", caption: "Combination of the effects, treated as independent." },
       {
         t: "p",
+        text: "At night everyone is where they live. With \"Working day\" part of the people move towards the centres. The model follows a study by the European Joint Research Centre on the 34 cities of the Union with more than a million inhabitants: by day the centre holds on average 1.9 times the people of the night; the ratio falls quickly within 5 km and then stays just above 1. The city as a whole gains 9.7% on average, with wide differences: more than 30% in Budapest and Warsaw, slightly fewer people than at night in Madrid, Barcelona and Valencia. Those who arrive in the centre are taken from the commuting belt and, where that is not enough, from the rest of the city: the total does not change. Over 14 large European cities the model gives on average 1.8 times the people in the centre and 7% more in the city as a whole: slightly less than the study.",
+      },
+      {
+        t: "table",
+        caption: "How much places change between night and day, according to the sources. The European figure counts workers, students and tourists; those of the US census only people who go to work.",
+        head: ["Where", "By day", "Source"],
+        rows: [
+          ["Centre of large European cities", "× 1.9", "Batista e Silva 2020"],
+          ["34 European cities as a whole", "+9.7% (from −6 to +32%)", "Batista e Silva 2020"],
+          ["Manhattan", "+95%: from 1.58 to 3.08 million", "US Census, 2006–2010"],
+          ["Washington, within the city limits", "+79%", "US Census, 2006–2010"],
+          ["Boston, within the city limits", "+40%", "US Census, 2006–2010"],
+        ],
+      },
+      {
+        t: "p",
+        text: "It is a European average applied to the whole world, and for many American centres it is cautious. Below a million inhabitants the effect shrinks until it vanishes at 100,000: that is our assumption, because the study does not cover smaller cities. Rush hours, weekends and holidays are missing. The hour also changes how many people are outdoors: for the OTA fewer than 1% exposed to the flash on a winter night, more than 25% on a summer weekend afternoon. That is why shelter is set separately.",
+      },
+      {
+        t: "p",
         text: "Shelters shift the curves in the direction described by the OTA in 1979, but do not cancel the risk inside the 20 psi circle. The result is shown with a band from about 0.4 to about 2.5 times the central value, because no round number should be read as a census: time of day, season, warning, building structure and rescue change the results more than any physical parameter.",
       },
       { t: "fact", label: "Uncertainty band on casualties", value: "× 0.4 – × 2.5" },
@@ -743,6 +763,8 @@ export const CHAPTERS_2: Chapter[] = [
       "Glasstone and Dolan 1977, ch. 3, 6, 7, 8, 9 and 12.",
       "Office of Technology Assessment, The Effects of Nuclear War, 1979.",
       "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (public domain).",
+      "F. Batista e Silva et al., Uncovering temporal changes in Europe's population density patterns using a data fusion approach, Nature Communications 11, 4631, 2020.",
+      "B. McKenzie et al., Commuter-Adjusted Population Estimates: ACS 2006–10, U.S. Census Bureau.",
       "A. Wellerstein, NUKEMAP, Stevens Institute of Technology: documentation of the models, as a term of comparison.",
     ],
   },

@@ -39,7 +39,10 @@ It grew out of an earlier study made with Grok, then called “Atlante”, kept 
 
 - **Scenarios**: one or more detonations, with a weapon from the archive or any yield from 1 t to 100 Mt, fission fraction and delay; six types of burst; eleven documented cases, from Hiroshima to Starfish Prime; 34,000 cities; undo and redo; scenarios saved in the browser or shared with a link.
 - **Environment**: current weather at the point or manual values. Fallout uses **layered winds**: the cloud is cut by height and each layer falls along its own mean wind, from current winds between the ground and 24 km, so the plume fans out where the winds turn. Glasstone's single “effective wind” (§9.84), the surface wind and a manual one are also available. Historic cases never use today's weather.
-- **People**: split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
+- **People**: night or working day (centres fill up, commuting belts empty out), with the two maps side by side; split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
+
+![The OTA study on Detroit with the population of a working day and with that of the night](docs/screenshots/25-night-and-day.jpg)
+
 - **Results**: deaths with an uncertainty range, injured, homeless, people to evacuate; a point probe with the sequence of what arrives and the chance of survival; radial profiles; timeline; cities; limits of the model.
 - **Map**: seven base maps, labelled rings, fallout by dose or rate, casualty map, animated timeline, light and dark themes, a layout made for phones too. Fields, panels and markers are named for screen readers; the main sections have been through the automatic axe check (WCAG 2.1 AA).
 
@@ -133,7 +136,28 @@ The agreement is of the same order as that of the military models of the time: w
 
 Cautions: the authors of the report consider the published winds for Small Boy and Bravo not representative; the yield of Small Boy (1.65 kt) is not official; the "observed" pattern of Bravo is largely a reconstruction. Sources: [DNA 1251-1-EX, vol. I](https://apps.dtic.mil/sti/tr/pdf/ADA079309.pdf) and [vol. II](https://archive.org/details/DTIC_ADA079310) for winds and test sheets; DNA 6168F (DTIC ADA130291) for measured contours and models. The data are in `src/data/ricadute.ts`.
 
-**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+### Night and day
+
+The reference is the study by the European Joint Research Centre on the 34 cities of the Union with more than a million inhabitants ([Batista e Silva et al. 2020](https://doi.org/10.1038/s41467-020-18344-5)). The comparison uses 14 large European cities:
+
+| People by day compared with the night | Study | Ground Zero |
+|---|---|---|
+| In the centre | × 1.9 | × 1.8 |
+| At 5 km | just above 1 | × 1.05 |
+| City as a whole | × 1.10 (standard deviation 0.10) | × 1.07 |
+
+The smaller the weapon, the more the hour matters. In the OTA case of Detroit, with an air burst over the centre and the same share of people sheltered:
+
+| Yield | Deaths at night | Deaths by day | Ratio |
+|---|---|---|---|
+| 15 kt | ≈ 41,000 | ≈ 69,000 | × 1.7 |
+| 100 kt | ≈ 120,000 | ≈ 180,000 | × 1.4 |
+| 300 kt | ≈ 220,000 | ≈ 280,000 | × 1.3 |
+| 1 Mt | ≈ 370,000 | ≈ 440,000 | × 1.2 |
+
+Night remains the default, so documented cases and old links give the same numbers as before. The historical populations of Hiroshima and Nagasaki are known by residence only and do not change.
+
+**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population. The working day follows a European average applied to the whole world: for many American centres it is cautious (Manhattan goes from 1.58 to 3.08 million people present, according to the census), while some Spanish cities lose a few people by day; below a million inhabitants the effect shrinks until it vanishes at 100,000, by our assumption; rush hours, weekends and holidays are missing. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
 
 ## Languages, installation, offline use
 

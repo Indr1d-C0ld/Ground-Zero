@@ -1504,6 +1504,26 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       { t: "formula", tex: "P_tot = 1 − Π (1 − P_i)", caption: "Combinazione degli effetti, trattati come indipendenti." },
       {
         t: "p",
+        text: "Di notte ognuno è dove abita. Con «Giorno feriale» una parte delle persone si sposta verso i centri. Il modello segue uno studio del Centro comune di ricerca europeo sulle 34 città dell'Unione con più di un milione di abitanti: di giorno in centro ci sono in media 1,9 volte le persone della notte; il rapporto scende in fretta entro 5 km e poi resta appena sopra 1. L'intera città guadagna in media il 9,7%, con grandi differenze: a Budapest e Varsavia più del 30%, a Madrid, Barcellona e Valencia qualcosa in meno della notte. Chi arriva in centro viene tolto dalla cintura dei pendolari e, dove non basta, dal resto della città: il totale non cambia. Su 14 grandi città europee il modello dà in media 1,8 volte le persone in centro e il 7% in più nell'intera città: un po' meno dello studio.",
+      },
+      {
+        t: "table",
+        caption: "Quanto cambiano i luoghi fra notte e giorno, secondo le fonti. Il dato europeo conta lavoratori, studenti e turisti; quelli del censimento americano solo chi va al lavoro.",
+        head: ["Dove", "Di giorno", "Fonte"],
+        rows: [
+          ["Centro delle grandi città europee", "× 1,9", "Batista e Silva 2020"],
+          ["34 città europee intere", "+9,7% (da −6 a +32%)", "Batista e Silva 2020"],
+          ["Manhattan", "+95%: da 1,58 a 3,08 milioni", "Censimento USA, 2006–2010"],
+          ["Washington, entro i confini comunali", "+79%", "Censimento USA, 2006–2010"],
+          ["Boston, entro i confini comunali", "+40%", "Censimento USA, 2006–2010"],
+        ],
+      },
+      {
+        t: "p",
+        text: "È una media europea applicata a tutto il mondo, e per molti centri americani è prudente. Sotto il milione di abitanti l'effetto si riduce fino a sparire a 100.000: è un'ipotesi nostra, perché lo studio non copre le città più piccole. Mancano le ore di punta, i fine settimana e le vacanze. L'ora cambia anche quante persone sono all'aperto: per l'OTA meno dell'1% esposto al lampo in una notte d'inverno, più del 25% in un pomeriggio estivo di festa. Per questo il riparo si regola a parte.",
+      },
+      {
+        t: "p",
         text: "I rifugi spostano le curve nel senso descritto dall'OTA nel 1979, ma non annullano il rischio dentro i 20 psi. Il risultato è mostrato con una fascia da circa 0,4 a circa 2,5 volte il valore centrale, perché nessun numero tondo va letto come un censimento: ora del giorno, stagione, preavviso, struttura degli edifici e soccorsi cambiano i risultati più di qualunque parametro fisico.",
       },
       { t: "fact", label: "Fascia di incertezza sulle vittime", value: "× 0,4 – × 2,5" },
@@ -1533,6 +1553,8 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       "Glasstone e Dolan 1977, cap. 3, 6, 7, 8, 9 e 12.",
       "Office of Technology Assessment, The Effects of Nuclear War, 1979.",
       "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (pubblico dominio).",
+      "F. Batista e Silva e altri, Uncovering temporal changes in Europe's population density patterns using a data fusion approach, Nature Communications 11, 4631, 2020.",
+      "B. McKenzie e altri, Commuter-Adjusted Population Estimates: ACS 2006–10, U.S. Census Bureau.",
       "A. Wellerstein, NUKEMAP, Stevens Institute of Technology: documentazione dei modelli, come termine di confronto.",
     ],
   },

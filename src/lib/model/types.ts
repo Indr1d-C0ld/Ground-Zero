@@ -58,6 +58,8 @@ export type Population = {
   /** Fractions of people outdoors, in ordinary buildings, in substantial shelters (normalised). */
   mix: Record<ShelterClass, number>;
   model: "disc" | "clark";
+  /** At home, as in the census, or where they work and study on a working day (see daytime.ts). */
+  when: "notte" | "giorno";
   scale: number;
   rural: number;
   firestorm: boolean;
