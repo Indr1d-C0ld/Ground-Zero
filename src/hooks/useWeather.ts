@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { useStore } from "@/state/store";
+import { weatherKey } from "@/lib/weatherKey";
 import type { WeatherSnap } from "@/lib/model/types";
-
-export const weatherKey = (lat: number, lon: number) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
 
 const inflight = new Set<string>();
 
@@ -41,6 +40,7 @@ export function useWeather() {
               windFromDeg: num(c.wind_direction_10m),
               visibilityM: num(c.visibility),
               elevationM: num(el?.elevation?.[0]),
+              at: new Date().toISOString(),
             };
             useStore.setState((s) => ({ weather: { ...s.weather, [key]: snap } }));
           })

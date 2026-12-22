@@ -35,6 +35,7 @@ import {
   formatTime,
   formatYield,
 } from "@/lib/format";
+import { ringColor } from "@/lib/palette";
 import { BarRows, Chart } from "@/components/charts";
 import { Callout, ChapterLink, Section, Segmented, Stat, cx, Button } from "@/components/ui";
 import { CloudDiagram } from "@/components/sim/CloudDiagram";
@@ -111,6 +112,7 @@ function Summary() {
   const { active: e, harm, computing, effects } = useSim();
   const units = useStore((s) => s.units);
   const presetId = useStore((s) => s.presetId);
+  const theme = useStore((s) => s.theme);
   const preset = PRESETS.find((p) => p.id === presetId);
   const totalKt = effects.reduce((a, x) => a + x.yieldKt, 0);
   const visibleRings = e.rings.filter((r) => r.radiusM > 0);
@@ -150,7 +152,7 @@ function Summary() {
             </dl>
             {harm.bands.some((b) => b.people > 0) && (
               <div>
-                <p className="mb-2 text-[11.5px] text-faint">Persone per fascia di sovrapressione (barra) e morti (numero)</p>
+                <p className="mb-2 text-[11.5px] text-faint">Persone per fascia di sovrapressione; sotto, la quota di morti</p>
                 <BarRows rows={harm.bands.filter((b) => b.people > 0).map((b) => ({ label: b.label, value: b.people }))} fmt={(v) => formatPeople(v)} color="var(--blast)" />
                 <ul className="mt-2 grid grid-cols-3 gap-1 text-[11px] text-faint">
                   {harm.bands
@@ -188,7 +190,7 @@ function Summary() {
               </span>
               <span className="text-[12px]">
                 <span className="flex items-center gap-1.5">
-                  <span className="size-2 shrink-0 rounded-full" style={{ background: r.color }} />
+                  <span className="size-2 shrink-0 rounded-full" style={{ background: ringColor(r, theme) }} />
                   <span className="font-medium">{r.label}</span>
                   {r.group === "blast" && <span className="num text-[10.5px] text-faint">· {r.short} · arriva in {formatTime(e.arrivalAt(r.radiusM))}</span>}
                 </span>
@@ -265,7 +267,7 @@ function Probe() {
         <p className="text-[12.5px] text-muted">
           Scegli un punto qualunque sulla mappa per leggere che cosa vi accade: sovrapressione e vento, istante d'arrivo dell'onda, energia termica, dose pronta, arrivo e dose del fallout, probabilità di sopravvivenza per chi è all'aperto, in casa o in un rifugio.
         </p>
-        <Button variant={mapMode === "probe" ? "solid" : "outline"} onClick={() => set({ mapMode: mapMode === "probe" ? "move" : "probe" })}>
+        <Button variant={mapMode === "probe" ? "solid" : "outline"} onClick={() => set({ mapMode: mapMode === "probe" ? "pan" : "probe" })}>
           <Crosshair className="size-3.5" /> {mapMode === "probe" ? "Clicca sulla mappa…" : "Attiva la sonda"}
         </Button>
       </div>
@@ -289,7 +291,7 @@ function Probe() {
             {probe.lat.toFixed(4)}°, {probe.lon.toFixed(4)}° · trascina il rombo per spostarla
           </p>
         </div>
-        <Button onClick={() => set({ probe: null, mapMode: "move" })}>Chiudi</Button>
+        <Button onClick={() => set({ probe: null, mapMode: "pan" })}>Chiudi</Button>
       </div>
       <Section title="Sopravvivenza per condizione" kicker="Tutti gli effetti, tutte le detonazioni" chapter="sanita">
         <div className="grid grid-cols-3 gap-2">
@@ -753,7 +755,7 @@ function Notes() {
         ))}
         <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. Terreno piatto: colline e palazzi schermano o canalizzano.</li>
         <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici o rilievi, nessuna riflessione da nubi o neve.</li>
-        <li>Fallout: pennacchio gaussiano con un solo vento, calibrato sulle curve idealizzate di Glasstone per 1 Mt di fissione. Nessun profilo verticale del vento, nessuna orografia, nessuna dimensione delle particelle.</li>
+        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), con un solo vento e terreno piatto. Nessun profilo verticale del vento, nessuna orografia, nessuna dimensione delle particelle.</li>
         <li>Popolazione: città GeoNames con la popolazione di oggi, distribuite come dischi o profili esponenziali; nessuna differenza fra giorno e notte, nessun pendolarismo.</li>
         <li>Mortalità: curve log-normali ispirate alle bande OTA 1979 e alla dosimetria di Hiroshima e Nagasaki. Rischi di più detonazioni combinati come indipendenti.</li>
         <li>Fuori dal modello: collasso sanitario, incendi di massa nei giorni successivi, inquinamento chimico, effetti sul clima e sulla produzione di cibo, conseguenze psicologiche e sociali.</li>

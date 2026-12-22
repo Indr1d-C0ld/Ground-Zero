@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import type * as Leaflet from "leaflet";
 import { destination } from "@/lib/physics/core";
-import { cloudTopAt, fireballAt } from "@/lib/physics/core";
-import { sigmaKm } from "@/lib/physics/fallout";
+import { fireballAt, wrapLon } from "@/lib/physics/core";
+import { contourHalfWidthKm, frontKm, plumeToLatLon } from "@/lib/physics/fallout";
+import { falloutColor, mapTone, ringColor } from "@/lib/palette";
 import type { Effects } from "@/lib/model/effects";
 import type { Harm } from "@/lib/model/harm";
 import { formatDist, formatRad, formatPressure } from "@/lib/format";
@@ -47,13 +48,6 @@ export const MAP_STYLES: { id: MapStyleId; label: string; url: string; labels?: 
   { id: "rilievo", label: "Topografica", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", attr: "© Esri, HERE, Garmin, FAO, NOAA, USGS", maxNative: 19 },
   { id: "atlas", label: "National Geographic", url: "https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}", attr: "© Esri, National Geographic", maxNative: 16 },
 ];
-
-export const FALLOUT_COLORS = ["#4b5d1f", "#6f8424", "#98a83a", "#c3c865", "#e3df9c", "#f1efcc", "#f7f6e6"];
-
-export function falloutColor(i: number, n: number) {
-  const k = n <= 1 ? 0 : Math.round((i / (n - 1)) * (FALLOUT_COLORS.length - 1));
-  return FALLOUT_COLORS[k];
-}
 
 function heatColor(t: number): [number, number, number] {
   // t in 0..1 — dark violet → crimson → amber → pale yellow
@@ -164,8 +158,11 @@ export function MapView() {
         if (s.mapMode === "probe") s.set({ probe: { lat, lon } });
         else if (s.mapMode === "add") {
           s.addDet(lat, lon, nearestPlace(lat, lon) ?? "");
-          s.set({ mapMode: "move" });
-        } else s.patchDet(s.activeId, { lat, lon, place: nearestPlace(lat, lon) ?? "" });
+          s.set({ mapMode: "pan" });
+        } else if (s.mapMode === "move") {
+          s.set({ mapMode: "pan" });
+          s.patchDet(s.activeId, { lat, lon, place: nearestPlace(lat, lon) ?? "" });
+        }
       });
 
       const draw = () => {
@@ -176,6 +173,7 @@ export function MapView() {
         effectsLayer.clearLayers();
         markersLayer.clearLayers();
         const lay = s.layers;
+        const tone = mapTone(s.styleId);
         const ordered = [...effects].sort((a, b) => (a.det.id === s.activeId ? 1 : 0) - (b.det.id === s.activeId ? 1 : 0));
         for (const e of ordered) {
           const isActive = e.det.id === s.activeId;
@@ -183,7 +181,7 @@ export function MapView() {
           if (lay.fallout) {
             const n = e.fallout.length;
             e.fallout.forEach((c, i) => {
-              const col = falloutColor(n - 1 - i, n);
+              const col = falloutColor(n - 1 - i, n, tone);
               L.polygon(c.polygon, { color: col, weight: 1, opacity: 0.9 * dim, fillColor: col, fillOpacity: 0.2 * dim, smoothFactor: 0.6 })
                 .bindTooltip(
                   c.mode === "rate"
@@ -206,17 +204,19 @@ export function MapView() {
               return false;
             })
             .sort((a, b) => b.radiusM - a.radiusM);
+          const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
           for (const r of rings) {
+            const color = ringColor(r, tone);
             const isThermal = r.group === "thermal";
             const isRad = r.group === "radiation";
             const fill = r.group === "fireball" ? 0.5 : r.group === "crater" ? 0.5 : r.group === "emp" ? 0.04 : isThermal ? 0.04 : 0.1;
             L.circle([e.det.lat, e.det.lon], {
               radius: r.radiusM,
-              color: r.color,
+              color,
               weight: r.group === "fireball" ? 1.5 : 1.3,
               opacity: 0.95 * dim,
               dashArray: isThermal ? "6 5" : isRad ? "2 4" : r.group === "emp" ? "10 8" : undefined,
-              fillColor: r.color,
+              fillColor: color,
               fillOpacity: fill * dim,
             })
               .bindTooltip(`<b>${r.label}</b> · ${formatDist(r.radiusM, s.units)}`, { sticky: true, className: "atl-tip" })
@@ -224,13 +224,25 @@ export function MapView() {
             // metres per screen pixel at this latitude and zoom: hide labels of rings too small to read
             const mpp = (156_543.03 * Math.cos((e.det.lat * Math.PI) / 180)) / 2 ** map.getZoom();
             if (lay.labels && isActive && r.radiusM / mpp > 34) {
-              // stagger labels of the same family around the circle so they never stack
-              const k = rings.filter((x) => x.group === r.group && x.radiusM / mpp > 34).findIndex((x) => x.id === r.id);
+              const text = r.group === "blast" ? r.short : r.short.replace("Ustioni di ", "").replace("Radiazione pronta ", "");
               const base = r.group === "blast" ? 62 : r.group === "thermal" ? 148 : r.group === "radiation" ? 236 : r.group === "emp" ? 0 : 320;
-              const bearing = (base + Math.max(0, k) * 17) % 360;
-              const p = destination(e.det.lat, e.det.lon, bearing, r.radiusM);
+              // slide the label along its ring until it no longer touches the ones already placed
+              const w = text.length * 6.5 + 8;
+              let bearing = base;
+              let p: [number, number] = [0, 0];
+              let free = false;
+              for (let k = 0; k < 14 && !free; k++) {
+                bearing = (base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 11 + 360) % 360;
+                p = destination(e.det.lat, e.det.lon, bearing, r.radiusM);
+                p[1] = wrapLon(p[1], e.det.lon);
+                const q = map.latLngToLayerPoint(p);
+                const box = { x0: bearing > 180 ? q.x - 4 - w : q.x + 4, x1: bearing > 180 ? q.x - 4 : q.x + 4 + w, y0: q.y - 8, y1: q.y + 8 };
+                free = placed.every((o) => box.x1 < o.x0 || box.x0 > o.x1 || box.y1 < o.y0 || box.y0 > o.y1);
+                if (free) placed.push(box);
+              }
+              if (!free) continue;
               const marker = L.circleMarker(p, { radius: 0, opacity: 0, fillOpacity: 0, interactive: false }).addTo(effectsLayer);
-              marker.bindTooltip(r.group === "blast" ? r.short : r.short.replace("Ustioni di ", "").replace("Radiazione pronta ", ""), {
+              marker.bindTooltip(text, {
                 permanent: true,
                 direction: bearing > 180 ? "left" : "right",
                 className: "atl-label",
@@ -272,12 +284,14 @@ export function MapView() {
           L.polyline(
             [
               [act.det.lat, act.det.lon],
-              [s.probe.lat, s.probe.lon],
+              [s.probe.lat, wrapLon(s.probe.lon, act.det.lon)],
             ],
             { color: "#ffffff", weight: 1, opacity: 0.6, dashArray: "3 5", interactive: false },
           ).addTo(markersLayer);
         }
         const cont = map.getContainer();
+        cont.classList.toggle("tone-light", tone === "light");
+        cont.classList.toggle("mode-move", s.mapMode === "move");
         cont.classList.toggle("mode-add", s.mapMode === "add");
         cont.classList.toggle("mode-probe", s.mapMode === "probe");
       };
@@ -309,6 +323,7 @@ export function MapView() {
         const s = useStore.getState();
         const t = s.timeS;
         if (t == null) return;
+        const tone = mapTone(s.styleId);
         for (const e of simRef.current.effects) {
           const tl = t - e.det.delayS;
           if (tl <= 0) continue;
@@ -319,24 +334,23 @@ export function MapView() {
           }
           const rs = e.shockRadiusAt(tl);
           if (rs > 5 && e.psiAt(rs) > 0.3) {
-            L.circle([e.det.lat, e.det.lon], { radius: rs, renderer: timeRenderer, color: "#ffffff", weight: 2.4, opacity: 0.95, fill: false })
+            L.circle([e.det.lat, e.det.lon], { radius: rs, renderer: timeRenderer, color: tone === "dark" ? "#ffffff" : "#1a1612", weight: 2.4, opacity: 0.95, fill: false })
               .bindTooltip(`Fronte d'urto · ${formatDist(rs, s.units)} · ${formatPressure(e.psiAt(rs), s.units)}`, { permanent: true, direction: "top", className: "atl-label" })
               .addTo(timeLayer);
           }
           if (e.plume.active) {
             const th = tl / 3600;
             if (th > 0.25) {
-              const xKm = (th - 0.25) * e.plume.windMs * 3.6;
-              const half = 2.5 * sigmaKm(e.plume, xKm);
-              const c = destination(e.det.lat, e.det.lon, e.plume.downwindDeg, xKm * 1000);
-              const a = destination(c[0], c[1], e.plume.downwindDeg + 90, half * 1000);
-              const b = destination(c[0], c[1], e.plume.downwindDeg - 90, half * 1000);
-              L.polyline([a, c, b], { renderer: timeRenderer, color: "#e8f07a", weight: 2.5, dashArray: "6 4" })
+              const xKm = Math.min(frontKm(e.plume, th), e.plume.len[e.plume.len.length - 1]);
+              const half = Math.max(contourHalfWidthKm(e.plume, xKm, 1), 1);
+              const c = plumeToLatLon(e.plume, xKm, 0);
+              const a = plumeToLatLon(e.plume, xKm, half);
+              const b = plumeToLatLon(e.plume, xKm, -half);
+              L.polyline([a, c, b], { renderer: timeRenderer, color: tone === "dark" ? "#e8f07a" : "#475715", weight: 2.5, dashArray: "6 4" })
                 .bindTooltip(`Arrivo del fallout · ${formatDist(xKm * 1000, s.units)}`, { permanent: true, direction: "right", className: "atl-label" })
                 .addTo(timeLayer);
             }
           }
-          void cloudTopAt;
         }
       };
 
@@ -353,10 +367,8 @@ export function MapView() {
           const b = L.latLng(e.det.lat, e.det.lon).toBounds(r * 2.3);
           bounds = bounds ? bounds.extend(b) : b;
           if (s.layers.fallout && e.fallout.length) {
-            const outer = e.fallout[e.fallout.length - 1].polygon;
-            const fb = L.latLngBounds(outer.map((p) => L.latLng(p[0], p[1])));
-            // keep the immediate effects legible: include at most ~3x the blast extent of plume
-            if (fb.isValid() && e.falloutReachKm * 1000 < r * 12) bounds = bounds.extend(fb);
+            // follow the plume, but keep the immediate effects legible
+            bounds = bounds.extend(plumeToLatLon(e.plume, Math.min(e.falloutReachKm, (r * 14) / 1000), 0));
           }
         }
         if (bounds) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15, animate: true, duration: 0.6 });
@@ -389,7 +401,7 @@ export function MapView() {
   }, [sim.harm, layers.heat]);
   useEffect(() => {
     api.current?.drawTime();
-  }, [timeS, sim.effects, units]);
+  }, [timeS, sim.effects, units, styleId]);
   useEffect(() => {
     api.current?.fit();
   }, [fitToken]);
@@ -401,7 +413,25 @@ export function MapView() {
     return () => ro.disconnect();
   }, []);
 
-  return <div ref={node} className="absolute inset-0" />;
+  const attr = (MAP_STYLES.find((x) => x.id === styleId) ?? MAP_STYLES[0]).attr;
+  return (
+    <>
+      <div ref={node} className="absolute inset-0" />
+      <p className="absolute right-0 bottom-0 z-[440] max-w-full truncate rounded-tl-md bg-surface/90 px-2 py-0.5 text-[10.5px] text-muted">
+        <a className="hover:underline" href="https://www.esri.com" target="_blank" rel="noreferrer">
+          Mappa {attr}
+        </a>
+        {" · "}
+        <a className="hover:underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">
+          Città GeoNames
+        </a>
+        {" · "}
+        <a className="hover:underline" href="https://open-meteo.com" target="_blank" rel="noreferrer">
+          Meteo Open-Meteo
+        </a>
+      </p>
+    </>
+  );
 }
 
 export type { Effects };

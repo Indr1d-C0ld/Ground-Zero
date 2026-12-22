@@ -1,3 +1,4 @@
+import { wrapLon } from "@/lib/physics/core";
 import { cities, type City } from "@/data/cities";
 
 const regionNames = new Intl.DisplayNames(["it"], { type: "region" });
@@ -51,7 +52,7 @@ export function nearestPlace(lat: number, lon: number, maxKm = 80): string | nul
   const cos = Math.cos((lat * Math.PI) / 180);
   for (const city of cities) {
     const dy = city[2] - lat;
-    const dx = (city[3] - lon) * cos;
+    const dx = wrapLon(city[3] - lon, 0) * cos;
     const d = dy * dy + dx * dx;
     if (d < bestD) {
       bestD = d;

@@ -1,4 +1,5 @@
-import type { BurstKind } from "@/lib/model/types";
+import type { Soil } from "@/lib/physics/core";
+import type { BurstKind, Environment } from "@/lib/model/types";
 
 export type PresetShot = {
   lat: number;
@@ -11,6 +12,7 @@ export type PresetShot = {
   hobM?: number;
   burialM?: number;
   waterDepthM?: number;
+  soil?: Soil;
 };
 
 export type Preset = {
@@ -20,6 +22,10 @@ export type Preset = {
   kind: "storico" | "test" | "studio";
   shots: PresetShot[];
   wind?: { ms: number; from: number };
+  /** Atmosphere of the day. Always fixed, so a case gives the same numbers whenever it is opened. */
+  air?: Partial<Pick<Environment, "visibilityKm" | "rh" | "cloud" | "pressureHpa" | "rain">>;
+  /** Historical population (data/historic.ts). */
+  historic?: string;
   /** Historical population scale factor relative to today (approximate). */
   popScale?: number;
   firestorm?: boolean;
@@ -38,12 +44,13 @@ export const PRESETS: Preset[] = [
     year: "6 agosto 1945",
     kind: "storico",
     shots: [{ lat: 34.3955, lon: 132.4536, place: "Hiroshima", weaponId: "little-boy", yieldKt: 15, burst: "air", hobM: 580 }],
-    popScale: 1,
+    historic: "hiroshima-1945",
+    air: { visibilityKm: 20, rh: 80, cloud: 0, pressureHpa: 1018 },
     firestorm: true,
     mix: { outdoor: 0.35, ordinary: 0.63, substantial: 0.02 },
     note:
-      "Quota e potenza storiche, tempesta di fuoco attiva, molti all'aperto alle 8:15 di un mattino d'estate senza allarme in corso. Nel 1945 in città c'erano circa 300–350 mila persone, concentrate nel delta: la Hiroshima di oggi conta più abitanti ma sparsi su un comune molto più vasto, per cui nel centro la densità del modello resta simile a quella storica.",
-    reference: "Morti storiche entro dicembre 1945: 90 000 – 140 000 (RERF, Città di Hiroshima).",
+      "Quota, potenza e tempo atmosferico di quel giorno. Molti erano all'aperto alle 8:15 di un mattino d'estate, senza allarme in corso. La popolazione è quella civile del 1945, per distanza dal punto zero (Glasstone, tab. 12.09): non comprende i militari né i lavoratori venuti da fuori, in numero ignoto. Visibilità e quota di persone all'aperto sono ipotesi.",
+    reference: "Morti fra i civili, prime stime: 68 000 (Glasstone, tab. 12.09). Entro dicembre 1945, militari e lavoratori compresi: 90 000 – 140 000 (RERF).",
   },
   {
     id: "nagasaki",
@@ -52,12 +59,13 @@ export const PRESETS: Preset[] = [
     year: "9 agosto 1945",
     kind: "storico",
     shots: [{ lat: 32.7737, lon: 129.8634, place: "Nagasaki (Urakami)", weaponId: "fat-man", yieldKt: 21, burst: "air", hobM: 503 }],
-    popScale: 1,
+    historic: "nagasaki-1945",
+    air: { visibilityKm: 20, rh: 71, cloud: 0, pressureHpa: 1014 },
     firestorm: false,
     mix: { outdoor: 0.3, ordinary: 0.66, substantial: 0.04 },
     note:
-      "Punto zero sulla valle di Urakami, a circa 3 km dal bersaglio previsto. Le colline schermarono il centro storico. Il modello pone la densità massima nel centro odierno, circa 3 km a sud del punto zero, e ignora l'industria bellica concentrata nella valle: qui sottostima. Utile per discutere quanto conti la geografia della popolazione.",
-    reference: "Morti storiche entro dicembre 1945: 60 000 – 80 000.",
+      "Punto zero sulla valle di Urakami, a circa 3 km dal bersaglio previsto: entro un chilometro viveva tanta gente quanta a Hiroshima, ma subito oltre molta meno. Le colline, assenti dal modello, schermarono il centro. Popolazione civile del 1945 da Glasstone, tab. 12.09.",
+    reference: "Morti fra i civili, prime stime: 38 000 (Glasstone, tab. 12.09). Entro dicembre 1945: 60 000 – 80 000.",
   },
   {
     id: "trinity",
@@ -84,7 +92,7 @@ export const PRESETS: Preset[] = [
     label: "Ivy Mike",
     year: "1 novembre 1952",
     kind: "test",
-    shots: [{ lat: 11.667, lon: 162.188, place: "Elugelab, Enewetak", weaponId: "ivy-mike", yieldKt: 10400, fission: 0.77, burst: "surface" }],
+    shots: [{ lat: 11.667, lon: 162.188, place: "Elugelab, Enewetak", weaponId: "ivy-mike", yieldKt: 10400, fission: 0.77, burst: "surface", soil: "corallo" }],
     wind: { ms: 8, from: 90 },
     note: "Primo dispositivo termonucleare: 10,4 Mt. L'isola di Elugelab scomparve, lasciando un cratere di circa 1,9 km di diametro e 50 m di profondità.",
   },
@@ -94,10 +102,11 @@ export const PRESETS: Preset[] = [
     label: "Castle Bravo",
     year: "1 marzo 1954",
     kind: "test",
-    shots: [{ lat: 11.697, lon: 165.272, place: "Atollo di Bikini", weaponId: "castle-bravo", yieldKt: 15000, fission: 0.67, burst: "surface" }],
+    shots: [{ lat: 11.697, lon: 165.272, place: "Atollo di Bikini", weaponId: "castle-bravo", yieldKt: 15000, fission: 0.67, burst: "surface", soil: "corallo" }],
     wind: { ms: 10, from: 260 },
     note:
       "15 Mt contro i 5–6 attesi. Il vento portò il fallout verso est su Rongelap, Utirik e sul peschereccio Daigo Fukuryū Maru. È il caso classico per studiare il pennacchio.",
+    reference: "Il modello conta solo le città sopra i 15 000 abitanti, qui assenti. In realtà i 23 uomini del Daigo Fukuryū Maru ebbero la sindrome acuta da radiazione e uno morì; gli abitanti di Rongelap furono evacuati dopo circa due giorni.",
   },
   {
     id: "tsar",

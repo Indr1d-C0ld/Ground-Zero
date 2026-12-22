@@ -26,19 +26,19 @@ export function Simulator() {
           <div className="pointer-events-none absolute inset-x-3 top-3 z-[450] flex items-start justify-between gap-2">
             <MapToolbar />
             <div className="pointer-events-auto hidden rounded-xl border border-line bg-surface/90 px-3 py-1.5 text-right shadow-lg backdrop-blur sm:block">
-              <p className="text-[11px] text-muted">{active.det.place || "Punto sulla mappa"}</p>
+              <p className="max-w-52 truncate text-[11px] text-muted">{active.det.place || "Punto sulla mappa"}</p>
               <p className="num text-[13px]">
                 {formatYield(active.yieldKt)}
                 {effects.length > 1 ? ` · ${effects.length} scoppi` : ""}
               </p>
             </div>
           </div>
-          {mapMode !== "move" && (
-            <p className="pointer-events-none absolute inset-x-0 top-16 z-[450] mx-auto w-fit rounded-full bg-ember px-3 py-1 text-[12px] text-ink shadow-lg">
-              {mapMode === "add" ? "Clicca per aggiungere una detonazione" : "Clicca per posizionare la sonda"}
+          {mapMode !== "pan" && (
+            <p className="pointer-events-none absolute inset-x-0 top-16 z-[450] mx-auto w-fit rounded-full bg-ember px-3 py-1 text-[12px] text-on-ember shadow-lg">
+              {mapMode === "add" ? "Clicca per aggiungere una detonazione" : mapMode === "move" ? "Clicca dove spostare lo scoppio" : "Clicca per posizionare la sonda"}
             </p>
           )}
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[450] flex flex-col items-center gap-2 lg:items-start">
+          <div className="pointer-events-none absolute inset-x-3 bottom-7 z-[450] flex flex-col items-center gap-2 lg:items-start">
             <TimelineBar />
             <div className="flex w-full items-end justify-between gap-2">
               <div className="max-lg:hidden">

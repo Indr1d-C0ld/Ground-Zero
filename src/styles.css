@@ -16,6 +16,7 @@
   --color-faint: var(--faint);
   --color-ember: var(--ember);
   --color-ember-soft: var(--ember-soft);
+  --color-on-ember: var(--on-ember);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-paper: var(--paper);
@@ -38,8 +39,9 @@
   --surface-3: #2a2621;
   --fg: #ece6db;
   --muted: #a69d8f;
-  --faint: #6f675c;
+  --faint: #8e8577;
   --ember: #e0924a;
+  --on-ember: #1a1612;
   --ember-soft: rgba(224, 146, 74, 0.14);
   --line: #2f2a24;
   --line-strong: #463e34;
@@ -61,18 +63,19 @@
   --surface-3: #e5dccd;
   --fg: #1c1814;
   --muted: #6b6155;
-  --faint: #9a8f80;
-  --ember: #b8601f;
-  --ember-soft: rgba(184, 96, 31, 0.12);
+  --faint: #706659;
+  --ember: #a0531b;
+  --on-ember: #ffffff;
+  --ember-soft: rgba(160, 83, 27, 0.12);
   --line: #ddd3c3;
   --line-strong: #c6b9a4;
   --paper: #fffdf8;
   --ink: #1a1612;
-  --rad: #2f8f74;
-  --fall: #6d7d32;
-  --blast: #c14f22;
-  --heat: #b7791f;
-  --emp: #4a63c9;
+  --rad: #26745e;
+  --fall: #5f6d2b;
+  --blast: #ad471f;
+  --heat: #8b5c18;
+  --emp: #445ec7;
   --map-bg: #e8e2d6;
   color-scheme: light;
 }
@@ -104,7 +107,7 @@
   }
   ::selection {
     background: var(--ember);
-    color: var(--ink);
+    color: var(--on-ember);
   }
   * {
     scrollbar-width: thin;
@@ -173,6 +176,10 @@ input[type="range"].rng::-moz-range-thumb {
   height: 100%;
   width: 100%;
 }
+.leaflet-container:focus-visible {
+  outline: 1px solid var(--line-strong);
+  outline-offset: -1px;
+}
 .leaflet-tooltip.atl-tip {
   background: var(--surface);
   color: var(--fg);
@@ -200,6 +207,12 @@ input[type="range"].rng::-moz-range-thumb {
 }
 .leaflet-tooltip.atl-label::before {
   display: none;
+}
+.tone-light .leaflet-tooltip.atl-label {
+  color: #1a1612;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 6px #fff;
 }
 .gz-mark {
   border-radius: 999px;
@@ -229,6 +242,7 @@ input[type="range"].rng::-moz-range-thumb {
   box-shadow: 0 0 0 1px #000;
 }
 .leaflet-container.mode-add,
+.leaflet-container.mode-move,
 .leaflet-container.mode-probe {
   cursor: crosshair;
 }

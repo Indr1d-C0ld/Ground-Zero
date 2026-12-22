@@ -8,7 +8,7 @@
  * Sources
  *  - H. L. Brode, "Airblast From Nuclear Bursts — Analytic Approximations", PSR 1986.
  *  - S. Glasstone & P. J. Dolan, "The Effects of Nuclear Weapons", 3rd ed., 1977
- *    (ch. 2 fireball & cloud, ch. 3 blast, ch. 7 thermal, ch. 8 initial radiation, ch. 9 fallout).
+ *    (ch. 2 fireball & cloud, ch. 3 blast, ch. 6 craters, ch. 7 thermal, ch. 8 initial radiation, ch. 9 fallout).
  *  - Rankine–Hugoniot relations for an ideal gas, γ = 1.4.
  */
 
@@ -77,10 +77,11 @@ export function radiusForPsi(yieldKt: number, psi: number, hobM: number): number
   return solveRadius((r) => overpressurePsi(yieldKt, r, hobM), psi, 1, 60_000 * Math.cbrt(Math.max(yieldKt, 0.01)));
 }
 
-/** Height that maximises the 5 psi ground range in the Brode fit: ≈ 276 m · Y^(1/3). */
+/** Height that maximises the ground range of a given overpressure, m·kt^(-1/3): maxima of the Brode fit itself. */
+const OPT_HOB: [number, number][] = [[0.5, 950], [1, 570], [2, 442], [3, 356], [5, 282], [10, 222], [20, 178], [50, 6], [200, 2]];
+
 export function optimumHobM(yieldKt: number, psi = 5): number {
-  // The optimum shifts with the target pressure: lower pressures favour higher bursts.
-  const k = psi >= 20 ? 160 : psi >= 10 ? 210 : psi >= 5 ? 276 : psi >= 2 ? 390 : 520;
+  const k = interp(OPT_HOB.map((r) => Math.log(r[0])), OPT_HOB.map((r) => r[1]), Math.log(psi));
   return k * Math.cbrt(Math.max(yieldKt, 1e-6));
 }
 
@@ -212,26 +213,59 @@ export function promptDoseGy(yieldKt: number, fission: number, slantM: number): 
 /* Crater, cloud, seismic, EMP                                          */
 /* ------------------------------------------------------------------ */
 
-export function craterDims(yieldKt: number, burialM: number) {
-  const baseR = 40 * Math.pow(yieldKt, 0.33);
-  const baseD = 4.5 * Math.pow(yieldKt, 0.3);
-  if (burialM <= 0) return { radius: baseR, depth: baseD, contained: false, blastScale: 1, scaledDepth: 0 };
-  const scaleLen = 30 * Math.pow(yieldKt, 0.3);
-  const scaled = burialM / scaleLen;
-  let radius = baseR * (1 + 0.4 * Math.min(scaled, 1.4));
-  let depth = baseD * (1 + 0.9 * Math.min(scaled, 2));
-  let contained = false;
-  let blastScale = Math.exp(-burialM / (28 * Math.pow(yieldKt, 0.3)));
-  if (scaled > 1.6) {
-    radius *= Math.exp(-(scaled - 1.6) * 0.55);
-    depth *= Math.exp(-(scaled - 1.6) * 0.25);
+export type Soil = "secco" | "umido" | "corallo";
+
+/**
+ * Apparent crater of a 1 kt burst vs scaled depth of burst (feet / kt^0.3), read from Glasstone & Dolan
+ * figs. 6.72a–b. Negative depths are heights. Columns: depth, radius dry, depth dry, radius wet, depth wet (feet).
+ */
+const CRATER_FT: [number, number, number, number, number][] = [
+  [-30, 0, 0, 0, 0],
+  [-20, 8, 2, 20, 8],
+  [0, 61, 28, 82, 31],
+  [10, 106, 47, 112, 50],
+  [20, 122, 56, 130, 61],
+  [40, 136, 71, 155, 79],
+  [80, 148, 92, 191, 102],
+  [120, 156, 99, 208, 109],
+  [160, 159, 90, 203, 97],
+  [200, 157, 67, 193, 77],
+];
+
+/** Depth beyond which underground tests are designed to stay contained: ≈ 120 m · Y^(1/3). */
+export const CONTAINMENT_M = 120;
+
+/** Apparent crater. `burialM` negative = height of burst. */
+export function craterDims(yieldKt: number, burialM: number, soil: Soil = "secco") {
+  const w = Math.pow(Math.max(yieldKt, 1e-4), 0.3);
+  const scaledFt = burialM / 0.3048 / w;
+  const scaledDepth = burialM / Math.cbrt(yieldKt);
+  const contained = scaledDepth >= CONTAINMENT_M;
+  const xs = CRATER_FT.map((r) => r[0]);
+  const wet = soil !== "secco";
+  const f = Math.min(scaledFt, 200);
+  let radius = interp(xs, CRATER_FT.map((r) => r[wet ? 3 : 1]), f) * 0.3048 * w;
+  let depth = interp(xs, CRATER_FT.map((r) => r[wet ? 4 : 2]), f) * 0.3048 * w;
+  if (soil === "corallo") {
+    // Saturated reef slumps into wide, shallow craters: fit to Ivy Mike and Castle Bravo.
+    const c0 = { r: 40 * Math.pow(yieldKt, 0.33), d: 4.5 * w };
+    radius *= c0.r / (82 * 0.3048 * w);
+    depth *= c0.d / (31 * 0.3048 * w);
   }
-  if (scaled > 4.2) {
-    contained = true;
-    blastScale *= 0.15;
+  if (scaledFt > 200) {
+    // past the end of the figure the crater closes, down to nothing at containment depth
+    const endFt = (CONTAINMENT_M * Math.cbrt(yieldKt)) / 0.3048 / w;
+    const k = contained ? 0 : Math.max(0, 1 - (scaledFt - 200) / Math.max(endFt - 200, 1));
+    radius *= k;
+    depth *= k;
   }
-  // Scaled depth of burial in m/kt^(1/3), the quantity used by test-site containment rules (≈ 122 m·Y^⅓).
-  return { radius, depth, contained, blastScale, scaledDepth: burialM / Math.cbrt(yieldKt) };
+  const blastScale = burialM <= 0 ? 1 : Math.exp(-burialM / (28 * w)) * (contained ? 0.15 : 1);
+  return { radius, depth, contained, blastScale, scaledDepth: Math.max(0, scaledDepth) };
+}
+
+/** Height above which local fallout is negligible: 180 ft · W^0.4 (Glasstone eq. 2.128.1). */
+export function falloutFreeHobM(yieldKt: number): number {
+  return 180 * 0.3048 * Math.pow(Math.max(yieldKt, 1e-6), 0.4);
 }
 
 /** Stabilised mushroom cloud: top, base and radius vs yield (log-interpolated from Glasstone fig. 2.16 and test films). */
@@ -239,12 +273,12 @@ const CLOUD_TABLE: [number, number, number, number][] = [
   // yield kt, top km, base km, radius km — Glasstone & Dolan fig. 2.16 / 9.96, §2.17 (10 kt ≈ 19 000 ft)
   [0.01, 0.6, 0.35, 0.15],
   [0.1, 1.4, 0.8, 0.35],
-  [1, 3, 1.8, 0.7],
-  [10, 6.3, 3.8, 1.6],
-  [20, 8, 4.8, 2.2],
-  [100, 13, 7.5, 4],
-  [1000, 21, 12, 10],
-  [10_000, 33, 17, 28],
+  [1, 3, 1.8, 0.6],
+  [10, 6.3, 3.8, 1.2],
+  [20, 8, 4.8, 1.6],
+  [100, 13, 7.5, 3],
+  [1000, 21, 12, 9],
+  [10_000, 33, 17, 33.5],
   [50_000, 62, 30, 47],
   [100_000, 72, 34, 58],
 ];
@@ -287,6 +321,11 @@ export function destination(lat: number, lon: number, bearingDeg: number, distan
   const φ2 = Math.asin(Math.sin(φ1) * Math.cos(δ) + Math.cos(φ1) * Math.sin(δ) * Math.cos(θ));
   const λ2 = λ1 + Math.atan2(Math.sin(θ) * Math.sin(δ) * Math.cos(φ1), Math.cos(δ) - Math.sin(φ1) * Math.sin(φ2));
   return [(φ2 * 180) / Math.PI, ((((λ2 * 180) / Math.PI + 540) % 360) - 180)];
+}
+
+/** Longitude shifted by whole turns to lie within 180° of `ref`. */
+export function wrapLon(lon: number, ref: number): number {
+  return lon - 360 * Math.round((lon - ref) / 360);
 }
 
 export function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {

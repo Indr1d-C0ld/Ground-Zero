@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, Check, Images, Library, Link2, Map as MapIcon, Moon, ScrollText, Sun } from "lucide-react";
 import { SimContext, useSimulationEngine } from "@/hooks/useSimulation";
 import { useWeather } from "@/hooks/useWeather";
-import { encodeScenario, useStore, type View } from "@/state/store";
+import { currentScenario, encodeScenario, redo, setTheme, undo, useStore, type View } from "@/state/store";
 import { Simulator } from "@/components/sim/Simulator";
 import { Encyclopedia } from "@/components/views/Encyclopedia";
 import { Archive } from "@/components/views/Archive";
@@ -27,6 +27,20 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || useStore.getState().view !== "sim") return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement && t.type !== "range") return; // text fields keep their own undo
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) undo();
+      else if (k === "y" || (k === "z" && e.shiftKey)) redo();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
   return (
     <SimContext.Provider value={sim}>
       <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
@@ -52,7 +66,7 @@ export function App() {
           </nav>
           <div className="flex shrink-0 items-center gap-1">
             <ShareButton />
-            <IconBtn title={theme === "dark" ? "Tema chiaro" : "Tema scuro"} onClick={() => set({ theme: theme === "dark" ? "light" : "dark" })}>
+            <IconBtn title={theme === "dark" ? "Tema chiaro" : "Tema scuro"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </IconBtn>
           </div>
@@ -85,8 +99,7 @@ function ShareButton() {
     <IconBtn
       title="Copia il link dello scenario"
       onClick={() => {
-        const s = useStore.getState();
-        const hash = `#s=${encodeScenario({ dets: s.dets, activeId: s.activeId, env: s.env, pop: s.pop, thr: s.thr })}`;
+        const hash = `#s=${encodeScenario(currentScenario())}`;
         history.replaceState(null, "", hash);
         void navigator.clipboard?.writeText(location.href).catch(() => undefined);
         setOk(true);

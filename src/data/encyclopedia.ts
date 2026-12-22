@@ -1450,7 +1450,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         t: "p",
-        text: "Le soglie di ustione crescono con la potenza perché l'impulso dura di più. Visibilità e nubi del meteo corrente riducono i raggi. Il modello non conosce le ombre degli edifici né il terreno.",
+        text: "Le soglie di ustione crescono con la potenza perché l'impulso dura di più. Visibilità e nubi riducono i raggi: vengono dal meteo del momento o da valori scelti a mano; i casi storici usano sempre valori fissi. Il modello non conosce le ombre degli edifici né il terreno.",
       },
       { t: "h", text: "Radiazione pronta" },
       {
@@ -1460,18 +1460,18 @@ export const CHAPTERS: Chapter[] = [
       { t: "h", text: "Fallout" },
       {
         t: "p",
-        text: "Il fallout locale è disegnato solo se la palla di fuoco tocca terra o se lo scoppio è al suolo o sotterraneo non contenuto. È un pennacchio gaussiano sottovento: la larghezza cresce con la distanza, la direzione e la velocità vengono dal vento (meteo o manuale). Il rateo di riferimento a un'ora è calibrato sui contorni di Glasstone per 1 Mt di fissione:",
+        text: "Il fallout locale è disegnato per gli scoppi al suolo, per quelli sotterranei non contenuti e per quelli in aria sotto la quota limite di Glasstone, circa 55 m · Y^0,4. Le curve sono quelle idealizzate della tabella 9.93: per otto valori del rateo a un'ora danno lunghezza e larghezza in funzione della potenza totale, con un vento di 24 km/h. Il rateo in un punto è il valore della curva che ci passa.",
       },
-      { t: "formula", tex: "R₁(x) ∝ Y_f · x^(−1,44)", caption: "Rateo a H+1 lungo l'asse del pennacchio, con Y_f potenza da fissione e x distanza sottovento." },
+      { t: "formula", tex: "L(100 rad/h) = 14,3 km · W^0,45 · F(vento)", caption: "Esempio dalla tabella 9.93: lunghezza della curva dei 100 rad/h a H+1 per uno scoppio al suolo di W kiloton. I ratei si moltiplicano per la frazione di fissione." },
       { t: "formula", tex: "D = 5 · R₁ · (t_a^(−0,2) − t_b^(−0,2)) / PF", caption: "Dose accumulata fra arrivo t_a e uscita t_b (ore), divisa per il fattore di protezione del riparo scelto." },
       {
         t: "p",
-        text: "Il tempo di arrivo t_a è la distanza divisa per la velocità del vento. Non è un modello di particelle: non conosce precipitazioni locali, orografia, cambi di vento in quota. La pioggia, in realtà, accorcia e concentra il fallout.",
+        text: "Il fallout arriva dopo un tempo pari alla distanza, meno il raggio della nube, divisa per la velocità del vento. La pioggia accorcia e concentra il deposito. Un controllo automatico verifica che le curve coincidano con la tabella e che non venga mai depositata più radioattività di quanta ne esista. Non è un modello di particelle: non conosce orografia né cambi di vento in quota.",
       },
       { t: "h", text: "Persone" },
       {
         t: "p",
-        text: "La popolazione è una griglia costruita dalle città GeoNames con più di 15.000 abitanti, ciascuna rappresentata come un disco la cui area viene dalla popolazione e da una densità ipotizzata, più alta per le metropoli, più una densità rurale di fondo che si può azzerare. Per ogni cella la probabilità di morte per ciascun effetto segue una curva lognormale (probit):",
+        text: "La popolazione è una griglia costruita dalle città GeoNames con più di 15.000 abitanti, distribuite come dischi uniformi o come profili che si diradano dal centro, più una densità rurale sulle sole terre emerse. Per Hiroshima e Nagasaki si usa invece la popolazione civile del 1945 per distanza dal punto zero (Glasstone, tabella 12.09). Per ogni cella la probabilità di morte per ciascun effetto segue una curva lognormale (probit):",
       },
       { t: "formula", tex: "P(x) = Φ( ln(x / x₅₀) / σ )", caption: "Probabilità di morte per un effetto di intensità x; x₅₀ è il valore che uccide metà degli esposti, σ la dispersione." },
       { t: "formula", tex: "P_tot = 1 − Π (1 − P_i)", caption: "Combinazione degli effetti, trattati come indipendenti." },
@@ -1495,7 +1495,7 @@ export const CHAPTERS: Chapter[] = [
         items: [
           "Il terreno: colline e valli schermano onda e calore (Nagasaki ne è l'esempio).",
           "Gli edifici reali: altezza, materiali, distanza fra i palazzi.",
-          "Gli effetti di più detonazioni insieme, gli incendi che si propagano, i danni alle infrastrutture e le conseguenze dei giorni successivi.",
+          "Gli incendi che si propagano nei giorni successivi, i danni alle infrastrutture e il collasso dei servizi.",
           "Qualunque informazione sul funzionamento interno delle armi: le sagome della biblioteca sono profili esterni di categoria.",
         ],
       },
@@ -1503,9 +1503,9 @@ export const CHAPTERS: Chapter[] = [
     ],
     sources: [
       "H. L. Brode, Airblast From Nuclear Bursts — Analytic Approximations, PSR Report 1419-3, 1986.",
-      "Glasstone e Dolan 1977, cap. 3, 7, 8, 9 e 12.",
+      "Glasstone e Dolan 1977, cap. 3, 6, 7, 8, 9 e 12.",
       "Office of Technology Assessment, The Effects of Nuclear War, 1979.",
-      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo.",
+      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (pubblico dominio).",
       "A. Wellerstein, NUKEMAP, Stevens Institute of Technology: documentazione dei modelli, come termine di confronto.",
     ],
   },

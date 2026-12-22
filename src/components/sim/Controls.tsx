@@ -3,13 +3,14 @@ import { Copy, Crosshair, Plus, Search, Trash2, X } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { byTopic } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
+import { HISTORIC } from "@/data/historic";
 import { ORIGIN_LABEL, weaponById, weapons } from "@/data/weapons";
 import { searchPlaces } from "@/data/places";
 import { optimumHobM } from "@/lib/physics/core";
 import { formatDeg, formatDist, formatYield } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
 import { activeDet, useStore } from "@/state/store";
-import { weatherKey } from "@/hooks/useWeather";
+import { weatherKey } from "@/lib/weatherKey";
 import { MAP_STYLES } from "@/components/sim/MapView";
 import { Button, Callout, Chip, Section, Segmented, Slider, Toggle, NumberField, cx } from "@/components/ui";
 
@@ -118,7 +119,7 @@ function DetonationList() {
       title={`Detonazioni (${dets.length})`}
       kicker="Uno o più punti di scoppio"
       right={
-        <Button variant={mapMode === "add" ? "solid" : "outline"} onClick={() => set({ mapMode: mapMode === "add" ? "move" : "add" })} title="Clicca sulla mappa per aggiungere un punto">
+        <Button variant={mapMode === "add" ? "solid" : "outline"} onClick={() => set({ mapMode: mapMode === "add" ? "pan" : "add" })} title="Clicca sulla mappa per aggiungere un punto">
           <Plus className="size-3.5" /> Aggiungi
         </Button>
       }
@@ -137,7 +138,7 @@ function DetonationList() {
                 )}
               >
                 <button onClick={() => set({ activeId: d.id })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className={cx("num grid size-5 shrink-0 place-items-center rounded-full text-[10px]", on ? "bg-ember text-ink" : "bg-surface-3 text-muted")}>{i + 1}</span>
+                  <span className={cx("num grid size-5 shrink-0 place-items-center rounded-full text-[10px]", on ? "bg-ember text-on-ember" : "bg-surface-3 text-muted")}>{i + 1}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-[12.5px]">{d.place || "Punto senza nome"}</span>
                     <span className="num block truncate text-[11px] text-faint">
@@ -224,7 +225,7 @@ function DetonationEditor() {
         )}
       </div>
       <p className="num text-[11px] text-faint">
-        {det.lat.toFixed(4)}°, {det.lon.toFixed(4)}° · trascina il segnaposto o clicca sulla mappa per spostarlo
+        {det.lat.toFixed(4)}°, {det.lon.toFixed(4)}° · trascina il segnaposto, o usa «Sposta» sopra la mappa
       </p>
 
       <div className="relative">
@@ -340,6 +341,21 @@ function DetonationEditor() {
           hint={`Profondità scalata ${Math.round(det.burialM / Math.cbrt(det.yieldKt))} m/kt^⅓. Il contenimento richiede in genere oltre ~120 m/kt^⅓ (Sedan: 41).`}
         />
       )}
+      {(det.burst === "surface" || det.burst === "subsurface") && (
+        <div>
+          <p className="mb-1 text-[12.5px] text-muted">Terreno, per il cratere</p>
+          <Segmented
+            size="sm"
+            value={det.soil}
+            onChange={(v) => up({ soil: v })}
+            options={[
+              { id: "secco", label: "Asciutto" },
+              { id: "umido", label: "Umido" },
+              { id: "corallo", label: "Atollo", title: "Barriera corallina satura d'acqua, come Bikini ed Enewetak" },
+            ]}
+          />
+        </div>
+      )}
       {det.burst === "underwater" && (
         <Slider label="Profondità dell'acqua" log min={5} max={2000} value={det.waterDepthM} onChange={(v) => up({ waterDepthM: Math.round(v) })} display={`${Math.round(det.waterDepthM)} m`} />
       )}
@@ -420,6 +436,18 @@ function EnvironmentTab() {
             <Mini k="Da" v={w.windFromDeg != null ? formatDeg(w.windFromDeg) : "—"} />
             <Mini k="Pioggia" v={w.precipMm != null ? `${w.precipMm} mm` : "—"} />
           </dl>
+        )}
+        {env.windMode === "manual" && env.atmoMode === "manual" ? (
+          <p className="text-[11.5px] leading-snug text-faint">Solo informativo: lo scenario usa i valori manuali qui sotto. I casi storici non dipendono mai dal meteo di oggi.</p>
+        ) : (
+          w && (
+            <p className="text-[11.5px] leading-snug text-faint">
+              {w.at ? `Letto il ${new Date(w.at).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Resta salvato con lo scenario e nei link condivisi.{" "}
+              <button className="text-ember underline" onClick={() => useStore.setState((s) => ({ weather: Object.fromEntries(Object.entries(s.weather).filter(([k]) => k !== weatherKey(det.lat, det.lon))), dets: [...s.dets] }))}>
+                Rileggi
+              </button>
+            </p>
+          )
         )}
       </Section>
       <Section title="Vento per il fallout" kicker="Direzione e velocità del trasporto" chapter="fallout">
@@ -555,6 +583,14 @@ function PopulationTab() {
         <Slider label="In rifugi sostanziali" min={0} max={100} value={(pop.mix.substantial / total) * 100} onChange={(v) => setMix("substantial", v / 100)} display={`${Math.round((pop.mix.substantial / total) * 100)}%`} hint="Cantine e rifugi in cemento armato: fattore di protezione dal fallout ≈ 40." />
       </Section>
       <Section title="Densità" kicker="Come la popolazione è distribuita" chapter="modello">
+        {pop.historic && HISTORIC[pop.historic] && (
+          <Callout>
+            <span className="font-medium text-fg">{HISTORIC[pop.historic].label}.</span> Popolazione civile per distanza dal punto zero, da Glasstone e Dolan, tab. 12.09. Sostituisce le città di oggi entro {HISTORIC[pop.historic].replaceKm} km.{" "}
+            <button className="text-ember underline" onClick={() => patch({ historic: null })}>
+              Usa la popolazione di oggi
+            </button>
+          </Callout>
+        )}
         <Segmented
           value={pop.model}
           onChange={(v) => patch({ model: v })}
@@ -568,8 +604,8 @@ function PopulationTab() {
             ? "Ogni città ha un centro denso che si dirada verso la periferia (modello di Clark, ρ = ρ₀·e^(−r/b)): più realistico per gli scoppi sul centro."
             : "Ogni città è un disco a densità costante, come nella versione originale: più semplice da leggere."}
         </p>
-        <Slider label="Scala della popolazione" log min={0.05} max={3} value={pop.scale} onChange={(v) => patch({ scale: Math.round(v * 100) / 100 })} display={`× ${pop.scale.toFixed(2)}`} hint="Per avvicinarsi a un anno storico: Hiroshima 1945 aveva circa un terzo degli abitanti di oggi." />
-        <Slider label="Densità rurale di fondo" min={0} max={500} step={5} value={pop.rural} onChange={(v) => patch({ rural: v })} display={`${Math.round(pop.rural)} ab/km²`} hint="Applicata ovunque fuori dalle città, anche sul mare: azzerala per scoppi su oceani o deserti." />
+        <Slider label="Scala della popolazione" log min={0.05} max={3} value={pop.scale} onChange={(v) => patch({ scale: Math.round(v * 100) / 100 })} display={`× ${pop.scale.toFixed(2)}`} hint="Moltiplica gli abitanti: utile per avvicinarsi a un anno passato o futuro." />
+        <Slider label="Densità rurale di fondo" min={0} max={500} step={5} value={pop.rural} onChange={(v) => patch({ rural: v })} display={`${Math.round(pop.rural)} ab/km²`} hint="Applicata solo alle terre emerse, fuori dalle città. Azzerala per i deserti." />
       </Section>
       <Section title="Ipotesi sanitarie" kicker="Che cosa succede dopo" chapter="sanita">
         <Segmented

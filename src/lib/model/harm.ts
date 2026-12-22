@@ -2,7 +2,8 @@
  * Casualty model on a population grid.
  *
  * Population: GeoNames cities (≥15 000 inhabitants) rasterised as density discs, or as
- * Clark exponential profiles ρ(r) = ρ₀·e^(−r/b), plus a uniform rural background.
+ * Clark exponential profiles ρ(r) = ρ₀·e^(−r/b), plus a uniform rural background on dry land.
+ * For Hiroshima and Nagasaki the census by distance of August 1945 can replace today's cities.
  * Each cell gets, for every detonation, overpressure, thermal fluence and prompt dose.
  * Mortality and injury follow log-normal probit curves per shelter class, loosely fitted to
  * OTA (1979) bands for blast (>12 psi ≈ 98% dead; 5–12 psi ≈ 50% dead, 40% injured;
@@ -11,8 +12,9 @@
  * Different detonations are treated as independent hazards: survival probabilities multiply.
  */
 import type { City } from "@/data/cities";
-import { haversineM, probit } from "@/lib/physics/core";
-import { falloutAt, sigmaKm } from "@/lib/physics/fallout";
+import { HISTORIC } from "@/data/historic";
+import { haversineM, probit, wrapLon } from "@/lib/physics/core";
+import { falloutAt, halfWidthFor, plumeToLatLon } from "@/lib/physics/fallout";
 import type { Effects } from "@/lib/model/effects";
 import type { Population, ShelterClass } from "@/lib/model/types";
 
@@ -35,7 +37,7 @@ export type CellRates = { death: number; injury: number };
 /** Equirectangular distance, accurate to <0.5% within a few hundred km. */
 export function fastDist(lat0: number, lon0: number, lat: number, lon: number) {
   const dy = (lat - lat0) * 111_320;
-  const dx = (lon - lon0) * 111_320 * Math.cos((((lat + lat0) / 2) * Math.PI) / 180);
+  const dx = wrapLon(lon - lon0, 0) * 111_320 * Math.cos((((lat + lat0) / 2) * Math.PI) / 180);
   return Math.sqrt(dx * dx + dy * dy);
 }
 
@@ -72,7 +74,7 @@ export function immediateRates(effects: Effects[], lat: number, lon: number, urb
     let survive = 1;
     let unhurt = 1;
     for (const h of hz) {
-      if (h.g < h.e.fireballM && h.e.rings[0].radiusM > 0) {
+      if (Math.hypot(h.g, h.e.hobM) < h.e.fireballM && h.e.rings[0].radiusM > 0) {
         survive = 0;
         unhurt = 0;
         break;
@@ -185,24 +187,47 @@ function cityShape(c: City, idx: number, model: Population["model"], scale: numb
   return { idx, lat: c[2], lon: c[3], pop: P, radiusM: cut * 1000, dens: (r) => (r <= cut * 1000 ? k * rho0 * Math.exp(-r / 1000 / bKm) : 0) };
 }
 
-function bboxOf(effects: Effects[], extraKm: (e: Effects) => number) {
+/** Historical population as a shape with one density per ring. */
+function historicShape(id: string, idx: number, scale: number): CityShape {
+  const h = HISTORIC[id];
+  let inner = 0;
+  const rings = h.zones.map((z) => {
+    const rho = (z.people * scale) / (Math.PI * (z.toKm ** 2 - inner ** 2));
+    inner = z.toKm;
+    return { to: z.toKm * 1000, rho };
+  });
+  return {
+    idx, lat: h.lat, lon: h.lon, pop: h.zones.reduce((a, z) => a + z.people, 0) * scale, radiusM: inner * 1000,
+    dens: (r) => rings.find((x) => r <= x.to)?.rho ?? 0,
+  };
+}
+
+/** Bounding box; longitudes are continuous with `ref`, so it also works across the 180° meridian. */
+function bboxOf(effects: Effects[], ref: number, extraKm: (e: Effects) => number) {
   let s = 90,
     n = -90,
-    w = 180,
-    ea = -180;
+    w = Infinity,
+    ea = -Infinity;
   for (const e of effects) {
     const rKm = extraKm(e);
     const dLat = rKm / 111.32;
     const dLon = rKm / (111.32 * Math.max(0.2, Math.cos((e.det.lat * Math.PI) / 180)));
     s = Math.min(s, e.det.lat - dLat);
     n = Math.max(n, e.det.lat + dLat);
-    w = Math.min(w, e.det.lon - dLon);
-    ea = Math.max(ea, e.det.lon + dLon);
+    const lon = wrapLon(e.det.lon, ref);
+    w = Math.min(w, lon - dLon);
+    ea = Math.max(ea, lon + dLon);
   }
   return { s, n, w, e: ea };
 }
 
-export function estimateHarm(effects: Effects[], cities: City[], pop: Population, windowH: [number, number]): Harm {
+export function estimateHarm(
+  effects: Effects[],
+  cities: City[],
+  pop: Population,
+  windowH: [number, number],
+  isLand: (lat: number, lon: number) => boolean = () => true,
+): Harm {
   const t0 = performance.now();
   const empty: Harm = {
     deaths: 0, injuries: 0, exposed: 0, displaced: 0, falloutDeaths: 0, falloutSick: 0, evacuate: 0,
@@ -211,7 +236,8 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
   if (effects.length === 0) return empty;
 
   // ---------- immediate effects grid ----------
-  const bb = bboxOf(effects, (e) => e.outerM / 1000 * 1.05);
+  const ref = effects[0].det.lon;
+  const bb = bboxOf(effects, ref, (e) => e.outerM / 1000 * 1.05);
   const midLat = (bb.s + bb.n) / 2;
   const cosLat = Math.max(0.2, Math.cos((midLat * Math.PI) / 180));
   const widthKm = (bb.e - bb.w) * 111.32 * cosLat;
@@ -229,10 +255,12 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
   const owners: Map<number, { city: number; people: number }[]> = new Map();
 
   // candidate cities (incl. fallout reach for the city list)
-  const reach = Math.max(...effects.map((e) => Math.max(e.outerM / 1000, e.falloutReachKm))) + 30;
+  const reach = Math.max(...effects.map((e) => Math.max(e.outerM / 1000, e.harmReachKm))) + 30;
+  const past = pop.historic ? HISTORIC[pop.historic] : undefined;
   const shapes: CityShape[] = [];
   for (let i = 0; i < cities.length; i++) {
     const c = cities[i];
+    if (past && Math.abs(c[2] - past.lat) < 1 && haversineM(past.lat, past.lon, c[2], c[3]) < past.replaceKm * 1000) continue;
     let near = false;
     for (const e of effects) {
       if (Math.abs(c[2] - e.det.lat) > reach / 111 + 0.5) continue;
@@ -241,8 +269,20 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
         break;
       }
     }
-    if (near) shapes.push(cityShape(c, i, pop.model, pop.scale));
+    if (near) {
+      const sh = cityShape(c, i, pop.model, pop.scale);
+      sh.lon = wrapLon(sh.lon, ref);
+      shapes.push(sh);
+    }
   }
+  if (past && pop.historic) {
+    const sh = historicShape(pop.historic, cities.length, pop.scale);
+    sh.lon = wrapLon(sh.lon, ref);
+    shapes.push(sh);
+  }
+  /** Catalogue entry for a shape index; the historical population comes after the last city. */
+  const entry = (idx: number): City =>
+    idx < cities.length ? cities[idx] : [past!.label, "JP", past!.lat, past!.lon, 0, past!.zones.reduce((a, z) => a + z.people, 0)];
 
   const inGrid = (lat: number, lon: number) => lat >= bb.s && lat < bb.n && lon >= bb.w && lon < bb.e;
   for (const sh of shapes) {
@@ -297,8 +337,8 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
     const la = bb.s + (iy + 0.5) * dLat;
     for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix;
-      const people = popGrid[k] + (urban[k] ? 0 : ruralCell);
       const lo = bb.w + (ix + 0.5) * dLon;
+      const people = popGrid[k] + (urban[k] || ruralCell <= 0 || !isLand(la, lo) ? 0 : ruralCell);
       const r = immediateRates(effects, la, lo, urban[k] === 1, pop);
       if (urban[k] && r.q > 0 && effects.some((e) => r.q >= e.burn.ignite)) burnM2 += cellArea * 1e6;
       if (people <= 0 || (r.death <= 0 && r.injury <= 0 && r.psi < 1)) continue;
@@ -377,24 +417,23 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
     if (rural > 0) {
       for (const e of active) {
         const pl = e.plume;
-        const reachKm = Math.max(e.falloutReachKm, 5);
+        const x0 = -pl.gz[pl.gz.length - 1];
+        const span = e.harmReachKm - x0;
         const nX = 140;
-        const nY = 25;
-        let xPrev = -pl.sigma0Km * 2;
+        const nY = 24;
+        let xPrev = x0;
         for (let i = 1; i <= nX; i++) {
-          const x = -pl.sigma0Km * 2 + (reachKm * 1.1 + pl.sigma0Km * 2) * Math.pow(i / nX, 1.8);
+          const x = x0 + span * Math.pow(i / nX, 1.8);
           const dx = x - xPrev;
           const xm = (x + xPrev) / 2;
           xPrev = x;
-          const half = 3 * sigmaKm(pl, xm);
+          const half = halfWidthFor(pl, xm, 10, "dose", t1, t2);
+          if (half <= 0) continue;
           const dy = (2 * half) / nY;
           for (let j = 0; j < nY; j++) {
             const ym = -half + (j + 0.5) * dy;
-            const θ = (pl.downwindDeg * Math.PI) / 180;
-            const east = xm * Math.sin(θ) + ym * Math.cos(θ);
-            const north = xm * Math.cos(θ) - ym * Math.sin(θ);
-            const la = pl.lat + north / 111.32;
-            const lo = pl.lon + east / (111.32 * Math.cos((pl.lat * Math.PI) / 180));
+            const [la, lo] = plumeToLatLon(pl, xm, ym);
+            if (!isLand(la, lo)) continue;
             const own = falloutAt(pl, la, lo, t1, t2).dose;
             if (own < 5) continue;
             const dose = active.length > 1 ? totalDose(la, lo) : own;
@@ -421,7 +460,7 @@ export function estimateHarm(effects: Effects[], cities: City[], pop: Population
 
   const affected: AffectedCity[] = [];
   for (const [idx, a] of cityAgg) {
-    const c = cities[idx];
+    const c = entry(idx);
     if (a.deaths + a.injuries < 5 && a.rad < 10 && a.maxPsi < 1) continue;
     const dist = Math.min(...effects.map((e) => haversineM(e.det.lat, e.det.lon, c[2], c[3])));
     affected.push({

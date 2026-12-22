@@ -3,7 +3,7 @@ import { computeEffects, resolveAtmo, type Effects } from "@/lib/model/effects";
 import type { Harm } from "@/lib/model/harm";
 import type { ResolvedAtmo } from "@/lib/model/types";
 import { useStore } from "@/state/store";
-import { weatherKey } from "@/hooks/useWeather";
+import { weatherKey } from "@/lib/weatherKey";
 
 export type Simulation = {
   effects: Effects[];

@@ -17,6 +17,9 @@ BASE=${GZ_BASE:-/ground-zero/}
 URL=${GZ_URL:-https://timrouter.dns.army/ground-zero/}
 DRY=""; [[ ${1:-} == --prova ]] && DRY="--dry-run"
 
+echo "== test =="
+npm test --silent > /dev/null || { echo "!! test falliti: non pubblico (npm test per i dettagli)" >&2; exit 1; }
+
 echo "== build (base $BASE) =="
 GZ_BASE="$BASE" npm run build --silent
 

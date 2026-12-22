@@ -199,7 +199,7 @@ export function Button({
       onClick={onClick}
       className={cx(
         "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-[12.5px] transition-colors disabled:opacity-40",
-        variant === "solid" && "bg-ember font-medium text-ink hover:brightness-110",
+        variant === "solid" && "bg-ember font-medium text-on-ember hover:brightness-110",
         variant === "outline" && "border border-line-strong hover:border-ember hover:text-ember",
         variant === "ghost" && "text-muted hover:bg-surface-2 hover:text-fg",
         className,

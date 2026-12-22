@@ -1,3 +1,5 @@
+import type { Soil } from "@/lib/physics/core";
+
 export type BurstKind = "air-opt" | "air" | "surface" | "subsurface" | "underwater" | "high";
 
 export type Detonation = {
@@ -12,6 +14,8 @@ export type Detonation = {
   hobM: number;
   burialM: number;
   waterDepthM: number;
+  /** Ground under the burst; matters for craters. */
+  soil: Soil;
   /** Seconds after the first detonation. */
   delayS: number;
 };
@@ -26,6 +30,8 @@ export type WeatherSnap = {
   windFromDeg: number | null;
   visibilityM: number | null;
   elevationM: number | null;
+  /** When it was read (ISO), kept with saved and shared scenarios. */
+  at?: string;
 };
 
 export type Environment = {
@@ -50,6 +56,8 @@ export type Population = {
   rural: number;
   firestorm: boolean;
   care: "normale" | "collassata";
+  /** Historical population replacing today's cities around the target (see data/historic.ts). */
+  historic: string | null;
 };
 
 export type Thresholds = {

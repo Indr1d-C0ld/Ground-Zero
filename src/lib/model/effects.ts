@@ -5,6 +5,7 @@ import {
   craterDims,
   dynamicPressurePsi,
   empHorizonM,
+  falloutFreeHobM,
   fireballRadiusM,
   fluenceCal,
   haversineM,
@@ -21,7 +22,7 @@ import {
   type ArrivalTable,
   type BurnThresholds,
 } from "@/lib/physics/core";
-import { falloutAt, makePlume, plumeContour, type Plume, type PointFallout } from "@/lib/physics/fallout";
+import { falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
 import type { Detonation, Environment, ResolvedAtmo, Ring, Thresholds, WeatherSnap } from "@/lib/model/types";
 
 export type FalloutContour = { level: number; mode: "rate" | "dose"; polygon: [number, number][] };
@@ -45,7 +46,10 @@ export type Effects = {
   rings: Ring[];
   plume: Plume;
   fallout: FalloutContour[];
+  /** Extent of the outermost contour shown on the map. */
   falloutReachKm: number;
+  /** Downwind distance where the outdoor dose in the chosen window falls to 10 rad, whatever is drawn. */
+  harmReachKm: number;
   /** Outer radius of immediate effects (1 psi, ignition, prompt 1 Gy). */
   outerM: number;
   cloud: ReturnType<typeof cloudDims>;
@@ -124,8 +128,11 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
 
   const surfaceLike = det.burst === "surface" || det.burst === "subsurface";
   const fbAir = fireballRadiusM(yieldKt, false);
-  const fireballM = surfaceLike || hob < fbAir ? fireballRadiusM(yieldKt, true) : fbAir;
-  const touchesGround = hob < fireballM && det.burst !== "underwater" && det.burst !== "high";
+  const fbSurf = fireballRadiusM(yieldKt, true);
+  // Ground reflection swells the fireball: full effect at contact, none once it clears the ground.
+  const fireballM = surfaceLike ? fbSurf : fbAir + (fbSurf - fbAir) * Math.max(0, 1 - hob / fbAir);
+  // Glasstone's criterion for significant local fallout, 180 ft · W^0.4, is also the free-air fireball radius.
+  const touchesGround = hob < falloutFreeHobM(yieldKt) && det.burst !== "underwater" && det.burst !== "high";
 
   let blastScale = 1;
   let craterRadiusM = 0;
@@ -134,14 +141,14 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
   let baseSurgeM = 0;
   let scaledDepth = 0;
   if (det.burst === "surface" || touchesGround) {
-    const c = craterDims(yieldKt, 0);
-    // a low air burst digs less: shrink with height relative to the fireball
-    const k = det.burst === "surface" ? 1 : Math.max(0, 1 - hob / fireballM) ** 1.5;
-    craterRadiusM = c.radius * k;
-    craterDepthM = c.depth * k;
+    const c = craterDims(yieldKt, -hob, det.soil);
+    if (c.radius >= 1) {
+      craterRadiusM = c.radius;
+      craterDepthM = c.depth;
+    }
   }
   if (det.burst === "subsurface") {
-    const c = craterDims(yieldKt, Math.max(det.burialM, 1));
+    const c = craterDims(yieldKt, Math.max(det.burialM, 1), det.soil);
     craterRadiusM = c.radius;
     craterDepthM = c.depth;
     contained = c.contained;
@@ -281,18 +288,21 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
   }
 
   // Local fallout ------------------------------------------------------
+  // Share of the contact-burst deposit that ends up on the ground nearby.
   let depositFraction = 0;
   if (!contained && det.burst !== "high" && det.burst !== "underwater") {
-    if (det.burst === "surface") depositFraction = 0.8;
-    else if (det.burst === "subsurface") depositFraction = 0.9;
-    else if (touchesGround) depositFraction = 0.8 * Math.max(0.05, 1 - hob / fireballM) ** 1.2;
+    if (det.burst === "surface") depositFraction = 1;
+    // Fallback buries most of the activity: ≈10% vents at the depth of Sedan (41 m·kt^-1/3).
+    else if (det.burst === "subsurface") depositFraction = Math.exp(-scaledDepth / 18);
+    else if (touchesGround) depositFraction = (1 - hob / falloutFreeHobM(yieldKt)) ** 1.2;
+    if (depositFraction < 0.03) depositFraction = 0;
   }
   const plume = makePlume({
     active: depositFraction > 0 && fission > 0,
     lat: det.lat,
     lon: det.lon,
     downwindDeg: atmo.downwindDeg,
-    yfLocal: yieldKt * fission * depositFraction / 0.8,
+    strength: Math.max(fission * depositFraction, 1e-9),
     totalKt: yieldKt,
     windMs: atmo.windMs,
     rain: atmo.rain,
@@ -313,6 +323,8 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     }
   }
 
+  const harmReachKm = plume.active ? reachKm(plume, 10, "dose", t1, t2) : 0;
+
   const ringR = (id: string) => rings.find((r) => r.id === id)?.radiusM ?? 0;
   const r1psi = solveRadius(psiAt, 1, 1, 60_000 * Math.cbrt(yieldKt));
   const rIgn = solveRadius(fluenceAt, burn.burn2, 1, 250_000 * Math.pow(yieldKt, 0.41));
@@ -328,7 +340,7 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     );
   if (Math.abs(pf - 1) > 0.02)
     notes.push(`Pressione ambiente ${Math.round(atmo.pressureHpa)} hPa: raggi d'urto scalati di ${pf.toFixed(2)} (scaling di Sachs, primo ordine).`);
-  if (touchesGround && det.burst !== "surface")
+  if (plume.active && det.burst === "air")
     notes.push("La palla di fuoco tocca il suolo: il terreno viene aspirato nella nube e si forma fallout locale.");
   if (!plume.active && det.burst === "air")
     notes.push("Scoppio in aria sopra la palla di fuoco: niente fallout locale significativo. Resta il fallout globale ritardato, non disegnato.");
@@ -365,6 +377,7 @@ export function computeEffects(det: Detonation, atmo: ResolvedAtmo, thr: Thresho
     plume,
     fallout,
     falloutReachKm,
+    harmReachKm,
     outerM,
     cloud: cloudDims(yieldKt),
     empM,
@@ -427,7 +440,7 @@ export function probePoint(e: Effects, lat: number, lon: number, t1: number, t2:
     fluence: e.fluenceAt(g),
     thermalArrivalS: e.tmaxS,
     promptGy: e.promptAt(g),
-    insideFireball: g < e.fireballM && e.rings[0].radiusM > 0,
+    insideFireball: Math.hypot(g, e.hobM) < e.fireballM && e.rings[0].radiusM > 0,
     fallout: e.falloutAtPoint(lat, lon, t1, t2),
   };
 }
