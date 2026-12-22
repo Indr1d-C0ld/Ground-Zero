@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTitle } from "@/hooks/useTitle";
 import { useStore } from "@/state/store";
+import { LANG, t } from "@/i18n";
 import { GALLERY, TOPIC_LABEL } from "@/data/gallery";
 import { Lightbox, useLightbox } from "@/components/Lightbox";
 import { Chip } from "@/components/ui";
@@ -14,7 +15,7 @@ export function Gallery() {
   const topics = useMemo(() => {
     const count = new Map<string, number>();
     for (const g of GALLERY) for (const t of g.topics) count.set(t, (count.get(t) ?? 0) + 1);
-    return [...count.entries()].sort((a, b) => (TOPIC_LABEL[a[0]] ?? a[0]).localeCompare(TOPIC_LABEL[b[0]] ?? b[0], "it"));
+    return [...count.entries()].sort((a, b) => (TOPIC_LABEL[a[0]] ?? a[0]).localeCompare(TOPIC_LABEL[b[0]] ?? b[0], LANG));
   }, []);
   const items = useMemo(() => GALLERY.filter((g) => !topic || g.topics.includes(topic)).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)), [topic]);
   return (
@@ -46,7 +47,7 @@ export function Gallery() {
                 {g.year ? <span className="num text-faint"> · {g.year}</span> : null}
                 <span className="block text-[11.5px] text-muted">{g.caption}</span>
                 <span className="block text-[10.5px] text-faint">
-                  {g.credit} · {g.license}
+                  {g.credit} · {t(g.license)}
                 </span>
               </figcaption>
             </figure>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import { t } from "@/i18n";
 import type { GalleryItem } from "@/data/gallery";
 
 export function useLightbox() {
@@ -47,7 +48,7 @@ export function Lightbox({ state, onClose, onIndex }: { state: { items: GalleryI
         </p>
         <p className="mt-1 text-[13px] text-white/75">{g.caption}</p>
         <p className="mt-1 text-[11.5px] text-white/45">
-          {g.credit} · {g.license}
+          {g.credit} · {t(g.license)}
           {g.source && (
             <a href={g.source} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 underline">
               fonte <ExternalLink className="size-3" />
@@ -79,7 +80,7 @@ export function Figure({ items, onOpen }: { items: GalleryItem[]; onOpen: (i: nu
           <figcaption className="mt-1.5 text-[12px] leading-snug opacity-80">
             <span className="font-medium">{g.title}.</span> {g.caption}
             <span className="block text-[10.5px] opacity-60">
-              {g.credit} · {g.license}
+              {g.credit} · {t(g.license)}
             </span>
           </figcaption>
         </figure>

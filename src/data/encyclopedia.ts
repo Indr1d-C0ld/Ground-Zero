@@ -3,6 +3,8 @@
 // Nessun dettaglio di progetto, materiali o assemblaggio di armi.
 // I numeri sono valori pubblici consolidati; dove le fonti divergono il testo dà una forbice.
 
+import { EN } from "@/i18n";
+
 export type Block =
   | { t: "p"; text: string }
   | { t: "h"; text: string }
@@ -24,7 +26,7 @@ export type Chapter = {
   sources: string[];
 };
 
-export const CHAPTERS: Chapter[] = [
+export const CHAPTERS: Chapter[] = EN.chapters ?? [
   // ───────────────────────────── FONDAMENTI ─────────────────────────────
   {
     id: "energia",
@@ -37,7 +39,7 @@ export const CHAPTERS: Chapter[] = [
     blocks: [
       {
         t: "p",
-        text: "La potenza di un'esplosione nucleare si misura in equivalente di tritolo (TNT). Un kiloton (kt) è l'energia liberata da mille tonnellate di TNT; un megaton (Mt) da un milione. È una convenzione storica: nessuno ha mai fatto esplodere mille tonnellate di tritolo per confronto, e il valore è fissato per definizione.",
+        text: "La potenza di un'esplosione nucleare si misura in equivalente di tritolo (TNT). Un kiloton (kt) è l'energia liberata da mille tonnellate di TNT; un megaton (Mt) da un milione. È una convenzione: il valore è fissato per definizione, non misurato facendo esplodere mille tonnellate di tritolo. Prove di confronto con esplosivi chimici però ci sono state: da circa 100 tonnellate il 7 maggio 1945, per tarare gli strumenti di Trinity, fino a Minor Scale (1985), oltre 4.000 tonnellate di nitrato d'ammonio e gasolio, pari a circa 4 kt.",
       },
       { t: "formula", tex: "1 kt ≡ 10¹² cal = 4,184 × 10¹² J", caption: "Definizione convenzionale del kiloton di TNT." },
       {
@@ -320,7 +322,7 @@ export const CHAPTERS: Chapter[] = [
       { t: "h", text: "Effetti sulle persone" },
       {
         t: "p",
-        text: "Il corpo umano tollera sovrapressioni sorprendentemente alte: sono necessari decine di psi per lesioni polmonari dirette. Ma in città la grande maggioranza delle vittime dell'onda non muore per la pressione: muore sotto i crolli, colpita da detriti e vetri, o scagliata contro superfici dure. Per questo le curve di mortalità usate in pianificazione (OTA 1979) sono molto più severe di quelle fisiologiche.",
+        text: "Il corpo umano tollera sovrapressioni sorprendentemente alte: servono una decina di psi per le prime lesioni polmonari dirette e circa 40 perché la sola pressione cominci a uccidere. Ma in città la grande maggioranza delle vittime dell'onda non muore per la pressione: muore sotto i crolli, colpita da detriti e vetri, o scagliata contro superfici dure. Per questo le curve di mortalità usate in pianificazione (OTA 1979) sono molto più severe di quelle fisiologiche.",
       },
       {
         t: "table",
@@ -328,9 +330,9 @@ export const CHAPTERS: Chapter[] = [
         head: ["Effetto", "Sovrapressione"],
         rows: [
           ["Soglia di rottura del timpano", "≈ 5 psi (35 kPa)"],
-          ["Rottura del timpano nel 50% dei casi", "≈ 15–20 psi (100–140 kPa)"],
-          ["Soglia di lesione polmonare", "≈ 12–15 psi (80–100 kPa)"],
-          ["Mortalità diretta del 50%", "≈ 40–60 psi (280–410 kPa)"],
+          ["Rottura del timpano nel 50% dei casi", "≈ 15–20 psi (100–140 kPa) oltre i 20 anni di età; ≈ 30–35 psi (205–240 kPa) sotto"],
+          ["Soglia di lesione polmonare", "≈ 12 psi, 8–15 (55–100 kPa)"],
+          ["Mortalità diretta del 50%", "≈ 62 psi, 50–75 (345–515 kPa)"],
         ],
       },
       {
@@ -468,7 +470,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         t: "p",
-        text: "Per gli effetti acuti si ragiona in gray, perché il sievert è stato pensato per i rischi a lungo termine a basse dosi. Per confronto: un abitante dell'Italia riceve dal fondo naturale circa 2–3 mSv all'anno, una TAC addominale circa 10 mSv. Le dosi di cui parla questo capitolo sono da cento a mille volte maggiori, ricevute in pochi secondi.",
+        text: "Per gli effetti acuti si ragiona in gray, perché il sievert è stato pensato per i rischi a lungo termine a basse dosi. Per confronto: un abitante dell'Italia riceve dal fondo naturale in media circa 3,3 mSv all'anno, radon compreso (stima ISPRA; la media mondiale è circa 2,4), una TAC addominale circa 10 mSv. Le dosi di cui parla questo capitolo sono da cento a mille volte maggiori, ricevute in pochi secondi.",
       },
       { t: "fact", label: "LD50/60 senza cure (dose al midollo)", value: "≈ 3,5–4,5 Gy" },
       { t: "fact", label: "LD50/60 con terapia intensiva moderna", value: "≈ 6–7 Gy (stima)" },
@@ -633,7 +635,7 @@ export const CHAPTERS: Chapter[] = [
         t: "p",
         text: "Un'esplosione sotterranea genera onde sismiche registrabili in tutto il mondo. La rete del Sistema Internazionale di Monitoraggio del CTBTO usa la magnitudo delle onde di volume (mb) per stimarne la potenza. La relazione dipende dalla geologia e dalla profondità; per rocce dure e bene accoppiate una forma tipica è:",
       },
-      { t: "formula", tex: "m_b ≈ 4,45 + 0,75 · log₁₀(Y)   (Y in kt)", caption: "Relazione indicativa per rocce dure (Bowers e Selby 2009). In terreni secchi e porosi la stessa potenza dà magnitudo più bassa." },
+      { t: "formula", tex: "m_b ≈ 4,45 + 0,75 · log₁₀(Y)   (Y in kt)", caption: "Relazione indicativa per rocce dure (Ringdal, Marshall e Alewine 1992, dai test di Semipalatinsk). In terreni secchi e porosi la stessa potenza dà magnitudo più bassa." },
       {
         t: "table",
         caption: "Magnitudo e potenza dei test nordcoreani (stime pubbliche, ampie incertezze).",
@@ -666,7 +668,7 @@ export const CHAPTERS: Chapter[] = [
     sources: [
       "Glasstone e Dolan 1977, cap. 6 (fenomeni nel suolo e crateri) e cap. 2 (§2.47–2.69, scoppi subacquei e onda di base).",
       "U.S. DOE/NV, United States Nuclear Tests July 1945 through September 1992, DOE/NV-209, rev. 16, 2015.",
-      "N. D. Selby, D. Bowers, «A comparison of mb–yield relations», 2009, e rapporti NORSAR e CTBTO sui test nordcoreani.",
+      "F. Ringdal, P. D. Marshall, R. W. Alewine, «Seismic yield determination of Soviet underground nuclear explosions at the Shagan River test site», Geophysical Journal International 109, 1992; D. Bowers, N. D. Selby, «Forensic Seismology and the Comprehensive Nuclear-Test-Ban Treaty», Annual Review of Earth and Planetary Sciences 37, 2009; rapporti NORSAR e CTBTO sui test nordcoreani.",
       "D. Bradley, No Place to Hide, 1948; W. Shurcliff, Bombs at Bikini, 1947.",
     ],
   },
@@ -715,7 +717,7 @@ export const CHAPTERS: Chapter[] = [
         caption: "Raggio dell'orizzonte geometrico per alcune quote.",
         head: ["Quota", "Raggio", "Ordine di grandezza"],
         rows: [
-          ["30 km", "≈ 620 km", "una regione italiana grande"],
+          ["30 km", "≈ 620 km", "quasi tutta l'Italia, con lo scoppio sopra Roma"],
           ["100 km", "≈ 1.130 km", "l'Italia intera e i paesi vicini"],
           ["400 km", "≈ 2.260 km", "gran parte dell'Europa"],
         ],
@@ -850,7 +852,7 @@ export const CHAPTERS: Chapter[] = [
     ],
     sources: [
       "Office of Technology Assessment, The Effects of Nuclear War, 1979, cap. 2 (Detroit e Leningrado) e cap. 4.",
-      "Committee for the Compilation of Materials on Damage Caused by the Atomic Bombs, Hiroshima and Nagasaki: The Physical, Medical, and Social Effects of the Atomic Bombings, 1981.",
+      "Committee for the Compilation of Materials on Damage Caused by the Atomic Bombs in Hiroshima and Nagasaki, Hiroshima and Nagasaki: The Physical, Medical, and Social Effects of the Atomic Bombings, Basic Books, 1981.",
       "International Physicians for the Prevention of Nuclear War (IPPNW), rapporti sulle conseguenze umanitarie, 2013–2022.",
       "American Burn Association, Burn Care Resources in North America.",
     ],
@@ -1087,7 +1089,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         t: "p",
-        text: "Pochi giorni prima, a Chicago, 70 scienziati guidati da Szilárd avevano firmato una petizione al presidente per chiedere che la bomba non fosse usata senza prima dare al Giappone la possibilità di arrendersi. Il rapporto Franck aveva proposto una dimostrazione in un luogo disabitato. Nessuno dei due documenti arrivò in tempo sulla scrivania di Truman.",
+        text: "Porta la data del 17 luglio, il giorno dopo il test, la versione definitiva della petizione promossa da Szilárd a Chicago: 70 firme, compresa la sua, per chiedere al presidente che la bomba non fosse usata senza prima dare al Giappone la possibilità di arrendersi. In giugno il rapporto Franck aveva proposto una dimostrazione in un luogo disabitato. Nessuno dei due documenti arrivò in tempo sulla scrivania di Truman.",
       },
       { t: "figures", topic: "manhattan" },
       { t: "figures", topic: "trinity" },
@@ -1152,7 +1154,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         t: "p",
-        text: "Fra le vittime ci furono decine di migliaia di lavoratori coreani, prigionieri di guerra alleati e alcune migliaia di cittadini statunitensi di origine giapponese. I sopravvissuti, gli hibakusha, riconosciuti dalla legge giapponese, erano oltre 370.000 negli anni Ottanta; nel 2025 meno di 100.000, con età media superiore agli 85 anni. Nel 2024 la loro organizzazione, Nihon Hidankyo, ha ricevuto il Premio Nobel per la Pace.",
+        text: "Fra le vittime ci furono decine di migliaia di lavoratori coreani, prigionieri di guerra alleati e cittadini statunitensi di origine giapponese: di questi ultimi si stima che a Hiroshima fossero presenti fino a circa 11.000, ma il numero dei morti non è noto. I sopravvissuti, gli hibakusha, riconosciuti dalla legge giapponese, erano oltre 370.000 negli anni Ottanta; nel 2025 meno di 100.000, con età media superiore agli 85 anni. Nel 2024 la loro organizzazione, Nihon Hidankyo, ha ricevuto il Premio Nobel per la Pace.",
       },
       { t: "h", text: "Il dibattito" },
       {
@@ -1336,9 +1338,9 @@ export const CHAPTERS: Chapter[] = [
       { t: "h", text: "La verifica" },
       {
         t: "p",
-        text: "Un trattato vale quanto la capacità di verificarlo. I satelliti di ricognizione resero possibili i SALT; le ispezioni sul posto furono la novità dell'INF e degli START. Il CTBT, pur non essendo in vigore, ha costruito un Sistema Internazionale di Monitoraggio di oltre 300 stazioni sismiche, idroacustiche, infrasoniche e di radionuclidi, che ha rilevato tutti i test nordcoreani.",
+        text: "Un trattato vale quanto la capacità di verificarlo. I satelliti di ricognizione resero possibili i SALT; le ispezioni sul posto furono la novità dell'INF e degli START. Il CTBT, pur non essendo in vigore, ha costruito un Sistema Internazionale di Monitoraggio, quasi completo, che prevede 321 stazioni sismiche, idroacustiche, infrasoniche e di radionuclidi e che ha rilevato tutti i test nordcoreani.",
       },
-      { t: "fact", label: "Stazioni del sistema di monitoraggio CTBTO (previste)", value: "337 strutture, oltre il 90% già operative" },
+      { t: "fact", label: "Strutture del sistema di monitoraggio CTBTO (previste)", value: "337: 321 stazioni e 16 laboratori, oltre il 90% già in funzione" },
       {
         t: "quote",
         text: "Ogni uomo, donna e bambino vive sotto una spada di Damocle nucleare, appesa al più sottile dei fili.",
@@ -1467,7 +1469,7 @@ export const CHAPTERS: Chapter[] = [
       { t: "formula", tex: "D = 5 · R₁ · (t_a^(−0,2) − t_b^(−0,2)) / PF", caption: "Dose accumulata fra arrivo t_a e uscita t_b (ore), divisa per il fattore di protezione del riparo scelto." },
       {
         t: "p",
-        text: "Il fallout arriva dopo un tempo pari alla distanza, meno il raggio della nube, divisa per la velocità del vento. La pioggia accorcia e concentra il deposito. Un controllo automatico verifica che le curve coincidano con la tabella e che non venga mai depositata più radioattività di quanta ne esista. Non è un modello di particelle: non conosce orografia né cambi di vento in quota.",
+        text: "Il vento è uno solo, quello «efficace» di Glasstone (§9.84): la media fra il vento medio sotto la base della nube e quello sotto la sommità, ricavata dai venti in quota di Open-Meteo oppure scelta a mano. Il fallout arriva dopo un tempo pari alla distanza, meno il raggio della nube, divisa per la velocità del vento. La pioggia accorcia e concentra il deposito. Un controllo automatico verifica che le curve coincidano con la tabella e che non venga mai depositata più radioattività di quanta ne esista. Non è un modello di particelle: non conosce orografia, e se i venti cambiano direzione con la quota il pennacchio vero si apre a ventaglio più di quello disegnato.",
       },
       { t: "h", text: "Persone" },
       {
@@ -1514,7 +1516,7 @@ export const CHAPTERS: Chapter[] = [
 
 // ───────────────────────────── GLOSSARIO ─────────────────────────────
 
-export const GLOSSARY: { term: string; def: string }[] = [
+export const GLOSSARY: { term: string; def: string }[] = EN.reference?.GLOSSARY_EN ?? [
   { term: "Breakaway", def: "Istante in cui l'onda d'urto, raffreddandosi, torna trasparente e lascia vedere la palla di fuoco: segna l'inizio del secondo massimo termico." },
   { term: "Cesio-137", def: "Prodotto di fissione con tempo di dimezzamento di 30,1 anni. Si comporta chimicamente come il potassio; domina la contaminazione del suolo per decenni." },
   { term: "Conflagrazione", def: "Incendio esteso il cui fronte avanza spinto dal vento. Diverso dalla tempesta di fuoco, che è stazionaria e alimentata da venti verso il centro." },
@@ -1604,9 +1606,9 @@ export const TIMELINE: {
   title: string;
   text: string;
   tag: "storia" | "test" | "trattato" | "incidente" | "arsenale";
-}[] = [
+}[] = EN.reference?.TIMELINE_EN ?? [
   { year: 1896, date: "1896-03", title: "Becquerel scopre la radioattività", text: "Henri Becquerel osserva che i sali di uranio impressionano lastre fotografiche anche al buio.", tag: "storia" },
-  { year: 1898, title: "Polonio e radio", text: "Marie e Pierre Curie isolano due nuovi elementi radioattivi e coniano il termine «radioattività».", tag: "storia" },
+  { year: 1898, title: "Polonio e radio", text: "Marie e Pierre Curie annunciano la scoperta di due nuovi elementi radioattivi e coniano il termine «radioattività».", tag: "storia" },
   { year: 1905, title: "E = mc²", text: "Albert Einstein mostra l'equivalenza fra massa ed energia: la base teorica dell'energia nucleare.", tag: "storia" },
   { year: 1911, title: "Il nucleo atomico", text: "Ernest Rutherford scopre che quasi tutta la massa dell'atomo è concentrata in un nucleo minuscolo.", tag: "storia" },
   { year: 1932, title: "Il neutrone", text: "James Chadwick scopre il neutrone, la particella senza carica che può penetrare i nuclei.", tag: "storia" },
@@ -1626,11 +1628,11 @@ export const TIMELINE: {
   { year: 1953, date: "1953-08-12", title: "RDS-6s", text: "Test sovietico con potenziamento da fusione, circa 400 kt. Il Doomsday Clock arriva a 2 minuti dalla mezzanotte.", tag: "test" },
   { year: 1953, date: "1953-12-08", title: "Atomi per la pace", text: "Eisenhower propone all'ONU la condivisione dell'energia nucleare civile; nel 1957 nasce l'AIEA.", tag: "storia" },
   { year: 1954, date: "1954-03-01", title: "Castle Bravo", text: "15 Mt invece dei 4–8 previsti; il fallout colpisce Rongelap e il peschereccio Daigo Fukuryū Maru.", tag: "incidente" },
-  { year: 1955, date: "1955-07-09", title: "Manifesto Russell–Einstein", text: "Undici scienziati chiedono ai governi di rinunciare alla guerra; ne nascono le conferenze Pugwash (1957).", tag: "storia" },
+  { year: 1955, date: "1955-07-09", title: "Manifesto Russell–Einstein", text: "Undici firmatari, il filosofo Bertrand Russell e dieci scienziati, chiedono ai governi di rinunciare alla guerra; ne nascono le conferenze Pugwash (1957).", tag: "storia" },
   { year: 1955, date: "1955-11-22", title: "RDS-37", text: "Primo test termonucleare sovietico a due stadi sganciato da un aereo, circa 1,6 Mt.", tag: "test" },
   { year: 1957, date: "1957-10-04", title: "Sputnik", text: "Il primo satellite artificiale dimostra che un missile sovietico può raggiungere qualsiasi punto della Terra.", tag: "arsenale" },
   { year: 1957, date: "1957-11-08", title: "Grapple X", text: "Il Regno Unito ottiene la sua prima esplosione termonucleare nel megaton, circa 1,8 Mt, all'Isola di Natale.", tag: "test" },
-  { year: 1958, date: "1958-10-31", title: "Moratoria dei test", text: "Stati Uniti, URSS e Regno Unito sospendono i test; la moratoria dura fino al settembre 1961.", tag: "trattato" },
+  { year: 1958, date: "1958-10-31", title: "Moratoria dei test", text: "Stati Uniti e Regno Unito sospendono i test all'apertura dei negoziati di Ginevra; l'URSS ne esegue ancora due, il 1° e il 3 novembre, poi si ferma. La moratoria dura fino al settembre 1961.", tag: "trattato" },
   { year: 1960, date: "1960-02-13", title: "Primo test francese", text: "Gerboise Bleue a Reggane, nel Sahara algerino, circa 70 kt.", tag: "test" },
   { year: 1961, date: "1961-01-24", title: "Goldsboro", text: "Un B-52 si spezza in volo sulla Carolina del Nord e perde due bombe termonucleari; una sola sicura evita la detonazione di una delle due.", tag: "incidente" },
   { year: 1961, date: "1961-10-30", title: "Tsar Bomba", text: "L'URSS fa esplodere su Novaja Zemlja circa 50 Mt, la più grande esplosione mai prodotta.", tag: "test" },
@@ -1698,13 +1700,13 @@ export const TIMELINE: {
   { year: 2023, date: "2023-02-21", title: "La Russia sospende New START", text: "Si interrompono ispezioni e scambi di dati, ultimo pilastro del controllo bilaterale.", tag: "trattato" },
   { year: 2023, date: "2023-11-02", title: "La Russia revoca la ratifica del CTBT", text: "Mosca dichiara di volersi allineare alla posizione degli Stati Uniti, che hanno firmato ma non ratificato.", tag: "trattato" },
   { year: 2024, date: "2024-10-11", title: "Nobel a Nihon Hidankyo", text: "Il Premio Nobel per la Pace va all'organizzazione dei sopravvissuti di Hiroshima e Nagasaki.", tag: "storia" },
-  { year: 2025, date: "2025-01-28", title: "Ottantanove secondi", text: "Il Doomsday Clock è fissato a 89 secondi dalla mezzanotte, il punto più vicino della sua storia.", tag: "storia" },
+  { year: 2025, date: "2025-01-28", title: "Ottantanove secondi", text: "Il Doomsday Clock è fissato a 89 secondi dalla mezzanotte, fino a quel momento il punto più vicino della sua storia.", tag: "storia" },
   { year: 2025, title: "Circa 12.200 testate", text: "Secondo la FAS nove paesi possiedono circa 12.241 testate, di cui circa 9.600 nelle scorte militari e le altre ritirate in attesa di smantellamento; l'arsenale cinese, circa 600, è quello che cresce più in fretta.", tag: "arsenale" },
   { year: 2025, date: "2025-10-30", title: "Annunciata la ripresa dei test statunitensi", text: "Il presidente Trump ordina di prepararsi a provare armi nucleari «su base paritaria» con Russia e Cina. A dicembre 2026 non risulta alcuna esplosione, e un rapporto del Congresso osserva che non è chiaro se la politica sia davvero cambiata.", tag: "test" },
   { year: 2026, date: "2026-01-27", title: "Ottantacinque secondi", text: "Il Doomsday Clock è fissato a 85 secondi dalla mezzanotte, nuovo punto più vicino della sua storia.", tag: "storia" },
   { year: 2026, date: "2026-02-05", title: "Scade New START", text: "Finisce l'ultimo trattato che limitava gli arsenali strategici di Stati Uniti e Russia, senza proroga né sostituto. Mosca dichiara di rispettarne i limiti centrali finché lo faranno gli Stati Uniti, che non rispondono formalmente e chiedono un nuovo accordo esteso alla Cina.", tag: "trattato" },
   { year: 2026, title: "Meno testate, più scorte", text: "Secondo la FAS le testate nel mondo sono circa 12.187, in lieve calo perché quelle ritirate vengono smantellate; le scorte militari invece crescono da 9.614 a 9.745. La Francia annuncia che non renderà più note le cifre del suo arsenale.", tag: "arsenale" },
-  { year: 2026, date: "2026-05-22", title: "Terza conferenza del TNP senza accordo", text: "La conferenza di riesame del Trattato di non proliferazione si chiude a New York senza un documento finale, come nel 2015 e nel 2022. Non era mai successo tre volte di fila.", tag: "trattato" },
+  { year: 2026, date: "2026-05-22", title: "TNP, terza conferenza di riesame consecutiva senza accordo", text: "La conferenza di riesame del Trattato di non proliferazione si chiude a New York senza un documento finale, come nel 2015 e nel 2022. Non era mai successo tre volte di fila.", tag: "trattato" },
   { year: 2026, date: "2026-12-13", title: "Mosca dichiara operativo il Sarmat", text: "Putin afferma che il missile pesante RS-28 è in servizio di combattimento da un paio di mesi, dopo una serie di prove fallite. Mancano conferme indipendenti.", tag: "arsenale" },
 ];
 
@@ -1720,7 +1722,7 @@ export const TESTS: {
   type: "atmosferico" | "superficie" | "sotterraneo" | "subacqueo" | "alta quota" | "in guerra";
   site: string;
   note: string;
-}[] = [
+}[] = EN.reference?.TESTS_EN ?? [
   { name: "Trinity", country: "Stati Uniti", date: "1945-07-16", yieldKt: 25, type: "atmosferico", site: "Alamogordo, Nuovo Messico", note: "Su torre di 30 m. Stima storica 21 kt, rivalutata nel 2021 a circa 25 kt." },
   { name: "Little Boy", country: "Stati Uniti", date: "1945-08-06", yieldKt: 15, type: "in guerra", site: "Hiroshima, Giappone", note: "Scoppio a circa 580–600 m. Stime 13–18 kt." },
   { name: "Fat Man", country: "Stati Uniti", date: "1945-08-09", yieldKt: 21, type: "in guerra", site: "Nagasaki, Giappone", note: "Scoppio a circa 500 m sulla valle dell'Urakami. Stime 19–23 kt." },

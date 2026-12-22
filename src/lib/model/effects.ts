@@ -1,3 +1,4 @@
+import { effectiveWind, shearDeg } from "@/lib/physics/wind";
 import {
   buildArrivalTable,
   burnThresholds,
@@ -94,15 +95,23 @@ export function psiMeta(psi: number) {
   };
 }
 
-export function resolveAtmo(env: Environment, weather: WeatherSnap | null): ResolvedAtmo {
+export function resolveAtmo(env: Environment, weather: WeatherSnap | null, yieldKt = 100): ResolvedAtmo {
   const meteo = env.atmoMode === "meteo";
   const pressure = meteo ? (weather?.pressureHpa && weather.pressureHpa > 500 ? weather.pressureHpa : 1013.25) : env.pressureHpa;
   const visKm = meteo ? Math.min(80, Math.max(1, (weather?.visibilityM ?? 24_000) / 1000)) : env.visibilityKm;
   const cloud = meteo ? (weather?.cloud ?? 0.3) : env.cloud;
   const rh = meteo ? (weather?.rh ?? 60) : env.rh;
   const rain = meteo ? (weather?.precipMm ?? 0) > 0.2 : env.rain;
-  const windMs = env.windMode === "manual" ? env.windMs : (weather?.windMs ?? 6);
-  const windFromDeg = env.windMode === "manual" ? env.windFrom : (weather?.windFromDeg ?? 270);
+  let windMs = env.windMode === "manual" ? env.windMs : (weather?.windMs ?? 6);
+  let windFromDeg = env.windMode === "manual" ? env.windFrom : (weather?.windFromDeg ?? 270);
+  let shear: number | undefined;
+  if (env.windMode === "quota" && weather?.aloft && weather.aloft.length > 2) {
+    const c = cloudDims(Math.min(Math.max(yieldKt, 0.001), 100_000));
+    const w = effectiveWind(weather.aloft, c.baseM, c.topM);
+    windMs = w.ms;
+    windFromDeg = w.from;
+    shear = shearDeg(weather.aloft, c.baseM, c.topM);
+  }
   return {
     pressureHpa: pressure,
     pressureFactor: Math.pow(1013.25 / pressure, 1 / 3),
@@ -113,6 +122,7 @@ export function resolveAtmo(env: Environment, weather: WeatherSnap | null): Reso
     windMs,
     windFromDeg,
     downwindDeg: (windFromDeg + 180) % 360,
+    shearDeg: shear,
   };
 }
 

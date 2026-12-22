@@ -1,0 +1,717 @@
+{
+  "trinity": {
+    "delivery": "Tower, 30 m, Alamogordo",
+    "summary": "The first nuclear explosion in history, 16 July 1945. Plutonium implosion, forerunner of Fat Man.",
+    "history": "The original yield estimate, about 21 kt, was later revised towards 25 kt by subsequent analyses. It was not a deliverable weapon: it served to prove the implosion principle before Nagasaki."
+  },
+  "little-boy": {
+    "delivery": "B-29, Hiroshima",
+    "summary": "The only gun-type uranium weapon used in war. Hiroshima, 6 August 1945, air burst at about 580 m.",
+    "history": "The 15 kt yield is the historical reference figure, with a margin of a few kilotons depending on the reconstruction. The external shape — a long cylinder — is known from public photographs. No further operational examples were built after the war: the design was judged inefficient and not very safe."
+  },
+  "fat-man": {
+    "delivery": "B-29, Nagasaki",
+    "summary": "Plutonium implosion. Nagasaki, 9 August 1945, height about 500 m. It yielded about 21 kt.",
+    "history": "It is the progenitor of the American implosion weapons of the early post-war years (Mk-4 and then lighter families). The egg-shaped exterior is public; the internal details of lenses and core are not needed for this archive and are not given."
+  },
+  "mk4": {
+    "delivery": "Bomber",
+    "summary": "The first American nuclear weapon to be mass-produced after Fat Man. Same general architecture, better suited to storage.",
+    "history": "It entered the arsenal in 1949 and had left the scene by 1953, replaced by lighter bombs. The public yield is of the order of tens of kilotons; 31 kt is a figure often repeated by open sources, marked here as an estimate."
+  },
+  "mk5": {
+    "delivery": "Tactical and strategic",
+    "summary": "A lightweight family with variable yield, between a few kilotons and about 120 kt depending on the core.",
+    "history": "It was among the first bombs light enough to be carried by fighter-bombers. The individual cores (pits) are not listed one by one: the range covers the versions described by the Nuclear Weapons Databook and the Nuclear Weapon Archive."
+  },
+  "mk6": {
+    "delivery": "Strategic bomber",
+    "summary": "A strategic fission bomb of the 1950s, with a wide range of yields.",
+    "history": "Produced in large numbers for SAC. Open sources give 8 to 160 kt depending on the version. The nominal study value, 80 kt, is the centre of the range, not a measurement from a single test."
+  },
+  "mk7": {
+    "delivery": "Tactical fighter",
+    "summary": "An American tactical bomb widely used by NATO in the 1950s and 1960s.",
+    "history": "It could be carried by relatively small aircraft. Published yields between 8 and 61 kt. Retired by 1967."
+  },
+  "mk8": {
+    "delivery": "Penetration, navy and air force",
+    "summary": "A gun-type bomb, designed to penetrate hardened structures before detonating.",
+    "history": "Conceptually derived from the gun type, and therefore long and relatively slender. The public yield is around 25–30 kt. Replaced by the Mk-11."
+  },
+  "mk11": {
+    "delivery": "Penetration bomb",
+    "summary": "Successor to the Mk-8, again of the gun type, with a short operational life.",
+    "history": "Open sources are less precise than for Little Boy. The 10–25 kt range is a conservative estimate based on its kinship with the Mk-8, not a published measurement from a dedicated test."
+  },
+  "mk12": {
+    "delivery": "Light tactical",
+    "summary": "A light tactical bomb, with a yield of around 12–14 kt.",
+    "history": "Little known to the general public. It is mentioned in surveys of the American arsenal of the 1950s with a modest, fixed yield."
+  },
+  "mk14": {
+    "delivery": "Bomber, emergency capability",
+    "summary": "The first American thermonuclear bomb considered deployable, in service for only a few months of 1954.",
+    "history": "Yield of the order of 5–7 Mt according to open surveys. It was enormous and transitional: the arsenal moved on quickly to more manageable designs (Mk-15, Mk-17, then B28)."
+  },
+  "mk15": {
+    "delivery": "Strategic bomber",
+    "summary": "Strategic thermonuclear bomb, about 1.7–3.8 Mt.",
+    "history": "A Mk-15 was lost off Tybee Island in 1958, a historical episode that is often cited. The yield depended on the version; the nominal study value is 3.4 Mt."
+  },
+  "mk17": {
+    "delivery": "Only the largest bombers",
+    "summary": "One of the most powerful and heaviest bombs ever placed in the American arsenal: 10–15 Mt, about 19 tonnes.",
+    "history": "Deployed only between 1954 and 1957. It illustrates the period in which yield was growing faster than miniaturisation. The nominal value of 15 Mt is the upper end of the public range."
+  },
+  "mk18": {
+    "delivery": "Bomber",
+    "summary": "The most powerful pure-fission bomb in the US arsenal, about 500 kt. Related to the Ivy King test.",
+    "history": "It demonstrated the practical ceiling of pure fission, before thermonuclear weapons made that path obsolete. Ivy King, 500 kt in 1952, is the experimental reference."
+  },
+  "b28": {
+    "delivery": "Strategic and tactical, many versions",
+    "summary": "A long-lived family: from about 70 kt up to 1.45 Mt, used on bombers and in missile versions.",
+    "history": "The mods (mod 0, 1, 2…) cover different uses, including the Hound Dog missile and some NATO roles. The nominal study value, 350 kt, is an intermediate figure, not “the” B28. Four examples fell at Palomares (1966), all of them found, and four were destroyed at Thule (1968)."
+  },
+  "mk36": {
+    "delivery": "Strategic bomber",
+    "summary": "A thermonuclear bomb of about 10 Mt, a bridge between the giant bombs of 1954 and the B41.",
+    "history": "Open sources agree on the order of 10 Mt. Retired in the early 1960s."
+  },
+  "b39": {
+    "delivery": "Bomber",
+    "summary": "About 3–4 Mt. It is the bomb involved in the Goldsboro accident of 1961.",
+    "history": "At Goldsboro a failing B-52 released two B39s; one passed through almost all of its safety devices. The case is central to the public history of weapon safety, not of their internal design."
+  },
+  "b41": {
+    "delivery": "B-52",
+    "summary": "The most powerful weapon ever to enter the American arsenal: 25 Mt.",
+    "history": "There was no test at 25 Mt: the yield is the design figure, published in surveys of the arsenal. It remained in service until 1976 and was then dismantled. It is the American reference when speaking of “tens of megatons” actually deployed, well below the experimental Tsar Bomba."
+  },
+  "b43": {
+    "delivery": "Tactical and strategic, including laydown",
+    "summary": "A versatile bomb, from about 70 kt to 1 Mt, with a very-low-altitude release mode.",
+    "history": "A long career, lasting until the early 1990s. The nominal study value is the upper end, 1 Mt."
+  },
+  "b53": {
+    "delivery": "B-52, including very hard targets",
+    "summary": "9 Mt. Also intended for deeply buried targets, through sheer power, not through penetration.",
+    "history": "It left active service in 1997; the last example was dismantled in 2011. It is the conceptual, not technical, predecessor of the discussions about the B83 and penetrating weapons."
+  },
+  "w53": {
+    "delivery": "Titan II",
+    "summary": "The 9 Mt warhead of the Titan II missile, related to the B53.",
+    "history": "An accident at Damascus, Arkansas, in 1980 destroyed a Titan II silo and killed a technician. The missile was retired in 1987."
+  },
+  "b57": {
+    "delivery": "Depth and tactical bomb",
+    "summary": "A small nuclear bomb of 5–20 kt, also used as an anti-submarine depth charge.",
+    "history": "A compact family of the naval Cold War. Public yields in the low tens of kilotons."
+  },
+  "b61": {
+    "delivery": "Tactical and strategic aircraft; penetrating versions",
+    "summary": "The American nuclear bomb still in service. Variable yield from 0.3 kt up to about 400 kt depending on the mod.",
+    "history": "Mod 12, completed in December 2024, has yields of up to about 50 kt and replaces mods 3 and 4, tactical (up to about 170 and 50 kt), and mod 7, strategic (about 340–360 kt): according to the FAS these are no longer deployed in 2026 and only a few remain. Mod 13, in production since May 2025, goes back to about 360 kt. Mod 11 is the penetrating version, estimated at around 400 kt. About 100 B61-12s are in Europe, some of them earmarked for aircraft of NATO countries: they remain US weapons. The nominal study value, 50 kt, is an intermediate choice, not a single value for the weapon."
+  },
+  "b83": {
+    "delivery": "Strategic bomber",
+    "summary": "1.2 Mt. It is the highest-yield bomb remaining in the American arsenal.",
+    "history": "It entered service in 1983 as the practical successor to the multi-megaton bombs. Its retirement was announced and then slowed down: recent surveys still list it as stored. For study purposes 1.2 Mt is used."
+  },
+  "w25": {
+    "delivery": "Unguided air-to-air rocket",
+    "summary": "1.5 kt. A nuclear air-to-air rocket for destroying bomber formations.",
+    "history": "Tested in 1957 (Plumbbob John) with a live launch from a fighter. Retired in the mid-1980s."
+  },
+  "w30": {
+    "delivery": "Talos naval missile",
+    "summary": "Warhead of the Talos surface-to-air missile. Open sources indicate versions of about 0.5 and about 5 kt.",
+    "history": "A fleet defence weapon. Nominal study value 5 kt, the upper end of the public range."
+  },
+  "w31": {
+    "delivery": "Nike Hercules and Honest John",
+    "summary": "2, 20 or 40 kt. It served both the Nike Hercules air defence system and the Honest John tactical rocket.",
+    "history": "Very widespread in American deployments in Europe and Asia. The nominal 20 kt is the intermediate version."
+  },
+  "w34": {
+    "delivery": "Lulu depth charge and Mk-45 torpedo",
+    "summary": "About 11 kt. Used as a depth bomb and as the warhead of the Mk-45 anti-submarine torpedo.",
+    "history": "A recurring figure in naval surveys of the Cold War. Marked as estimated because it is not tied to an official yield announcement."
+  },
+  "w40": {
+    "delivery": "CIM-10 BOMARC missile",
+    "summary": "Warhead of the long-range BOMARC surface-to-air missile, about 7–10 kt.",
+    "history": "Deployed in North America. Retired in the early 1970s together with the missile."
+  },
+  "w44": {
+    "delivery": "ASROC anti-submarine rocket",
+    "summary": "About 10 kt, the depth charge of the ASROC system.",
+    "history": "A weapon for defending naval groups against submarines. Study value 10 kt."
+  },
+  "w45": {
+    "delivery": "Demolition munition, Little John, Terrier",
+    "summary": "A compact family, from about 0.5 to 15 kt, shared by very different roles.",
+    "history": "The MADM was an atomic demolition munition that could be carried by a squad. The same physics package, in different versions, also armed the Little John rocket and a version of the Terrier. Wide public range: nominal 5 kt."
+  },
+  "w47": {
+    "delivery": "Polaris A1 and A2",
+    "summary": "The first thermonuclear warhead carried on American submarines. About 600 kt, with one higher-yield version.",
+    "history": "Notorious for reliability problems in its arming system, discussed in the public history of Polaris. It is not a current weapon."
+  },
+  "w48": {
+    "delivery": "155 mm projectile",
+    "summary": "0.072 kt, that is, 72 tonnes of TNT. The 155 mm nuclear shell of the Cold War.",
+    "history": "At this scale prompt radiation matters more than blast. It is the useful comparison with a strategic weapon: the circle of mechanical destruction is small, the radiological one is not."
+  },
+  "w49": {
+    "delivery": "Thor, Jupiter and early Atlas",
+    "summary": "About 1.44 Mt. Warhead of the first American intermediate-range missiles.",
+    "history": "Thor and Jupiter were deployed in Europe in the late 1950s and withdrawn after the agreements linked to the Cuban crisis and the development of ICBMs."
+  },
+  "w50": {
+    "delivery": "Pershing I",
+    "summary": "60, 200 or 400 kt. Warhead of the Pershing I missile.",
+    "history": "Deployed in Europe. The nominal study value is 200 kt. Replaced, in its role, by the Pershing II with the W85."
+  },
+  "w54-davy": {
+    "delivery": "M28 and M29 recoilless guns, M388 projectile",
+    "summary": "10–20 tonnes. The smallest nuclear weapon ever deployed, an infantry projectile.",
+    "history": "The Davy Crockett had a range of a few kilometres: the crew was close to the effects. It is the textbook example in which prompt radiation dominates over the blast wave. The W54 warhead alone weighed about 23 kg, the complete M388 projectile about 34."
+  },
+  "w54-sadm": {
+    "delivery": "Backpack, engineer squad",
+    "summary": "Demolition version of the W54. Public range from 0.01 to about 1 kt.",
+    "history": "Intended to close passes, bridges and infrastructure. The nominal 0.1 kt is a study choice within a wide range. Retired at the end of the Cold War together with the other demolition munitions."
+  },
+  "w55": {
+    "delivery": "UUM-44 anti-submarine rocket",
+    "summary": "Warhead of the SUBROC. Open sources disagree: from a few kilotons up to conjectures of hundreds.",
+    "history": "This is one of the cases in which inventing a precise figure would be false. The 1–250 kt interval records the public disagreement; 5 kt is only the initial study value, to be moved if one wishes to explore the high hypothesis."
+  },
+  "w56": {
+    "delivery": "LGM-30F Minuteman II",
+    "summary": "1.2 Mt. Single warhead of the Minuteman II.",
+    "history": "It was the standard yield of the Minuteman II until the missile was retired in the 1990s."
+  },
+  "w58": {
+    "delivery": "Polaris A3, three MRV warheads",
+    "summary": "About 200 kt, in a non-independent cluster of three (MRV, not yet MIRV).",
+    "history": "It armed the Polaris submarines before Poseidon. Study value 200 kt for each warhead."
+  },
+  "w59": {
+    "delivery": "Minuteman I",
+    "summary": "About 1 Mt. One of the first Minuteman warheads.",
+    "history": "A short life: the Minuteman I later moved to other warheads. It was also planned, and cancelled, for the Skybolt air-launched missile."
+  },
+  "w62": {
+    "delivery": "Minuteman III, MIRV",
+    "summary": "170 kt. The first MIRV warhead of the Minuteman III, retired in 2010.",
+    "history": "Replaced on the remaining launchers by the W78 and, in part of the current plan, by the W87."
+  },
+  "w66": {
+    "delivery": "Sprint interceptor",
+    "summary": "Enhanced-radiation warhead of the Sprint interceptor, around 1 kt. An operational life of only a few years.",
+    "history": "Sprint was meant to destroy incoming warheads at low altitude. The Safeguard programme was switched on and off in 1975–76. The yield is estimated."
+  },
+  "w68": {
+    "delivery": "UGM-73 Poseidon, up to 14 MIRVs",
+    "summary": "40–50 kt. It was the American warhead produced in the greatest number.",
+    "history": "Poseidon relied on many small warheads. Ageing problems in the conventional explosive led to a refurbishment programme, then to retirement."
+  },
+  "w69": {
+    "delivery": "AGM-69 SRAM air-to-surface missile",
+    "summary": "About 170–200 kt. A short-range attack missile launched from B-52s and FB-111s.",
+    "history": "Intended to open corridors through defences and to strike tactical and strategic targets. Retired in 1990."
+  },
+  "w70": {
+    "delivery": "MGM-52 Lance",
+    "summary": "From 1 to 100 kt. Mod 3 was an enhanced-radiation version (“neutron bomb”), about 1 kt.",
+    "history": "A tactical missile deployed in Europe. Mod 3 was politically controversial and produced in small numbers. Retirement was completed after the end of the Cold War. Nominal study value 50 kt; for mod 3, lower the yield to 1 kt."
+  },
+  "w71": {
+    "delivery": "LIM-49 Spartan interceptor",
+    "summary": "5 Mt. Warhead of the exo-atmospheric Spartan interceptor, designed to destroy by means of X-rays.",
+    "history": "Like Sprint, it existed only for the brief Safeguard deployment in North Dakota."
+  },
+  "w76": {
+    "delivery": "Trident I and Trident II",
+    "summary": "100 kt. The most numerous warhead on American submarines, still in service in the refurbished W76-1 version.",
+    "history": "FAS sources and Department of Energy reports agree on about 100 kt. It is the mainstay of the submarine force, alongside the less numerous W88."
+  },
+  "w76-2": {
+    "delivery": "Trident II, small numbers",
+    "summary": "Low-yield version of the W76, deployed since 2019. Open estimate: about 5–8 kt.",
+    "history": "The exact yield has not been published. The 5–8 kt range is the one used by the Nuclear Notebook surveys. In declared American doctrine it provides a limited option; here it is only a case study of a small warhead on a strategic delivery vehicle."
+  },
+  "w78": {
+    "delivery": "Minuteman III",
+    "summary": "335 kt. MIRV warhead still carried on part of the Minuteman III force.",
+    "history": "The 335 kt figure is the standard one in the FAS surveys. Gradual replacement by the W87 is planned."
+  },
+  "w79": {
+    "delivery": "203 mm projectile",
+    "summary": "An 8-inch nuclear shell. Public range about 0.1–1.1 kt, with one enhanced-radiation version.",
+    "history": "Retired in the early 1990s together with the rest of the American nuclear artillery."
+  },
+  "w80": {
+    "delivery": "ALCM cruise missiles, formerly also SLCM; future W80-4 for the LRSO",
+    "summary": "Variable yield 5–150 kt. Warhead of the American strategic cruise missiles.",
+    "history": "The W80-1 arms the ALCM carried by B-52s. The naval version has been retired. A W80-4 is under development for the LRSO missile. Nominal study value: 150 kt, the published upper end."
+  },
+  "w84": {
+    "delivery": "BGM-109G Gryphon, ground-launched cruise missile",
+    "summary": "Related to the W80, variable yield up to about 150 kt. Eliminated under the INF Treaty.",
+    "history": "Deployed in Europe in the 1980s and withdrawn after the 1987 INF Treaty, with dismantlement completed in the early 1990s."
+  },
+  "w85": {
+    "delivery": "Pershing II; later converted into the B61-10",
+    "summary": "Variable yield, often given as up to 80 kt. An intermediate-range missile eliminated by the INF Treaty.",
+    "history": "After the retirement of the Pershing II, many warheads were converted into the B61 mod 10 bomb, itself later retired."
+  },
+  "w87": {
+    "delivery": "Formerly Peacekeeper; now Minuteman III. W87-1 planned for Sentinel",
+    "summary": "300 kt. Created for the Peacekeeper (10 warheads), now on part of the Minuteman III force.",
+    "history": "The 300 kt figure is public. A W87-1, around 475 kt in open previews, is planned for the future Sentinel missile: it is not yet deployed, so the 475 kt upper end should be read as a programme estimate, not as a weapon in service."
+  },
+  "w88": {
+    "delivery": "Trident II",
+    "summary": "455 kt. The most powerful warhead on American submarines today.",
+    "history": "Less numerous than the W76 and more accurate than Poseidon. 455 kt is the standard Nuclear Notebook figure."
+  },
+  "w81": {
+    "delivery": "Project for the Standard Missile, cancelled",
+    "summary": "A warhead project for a naval surface-to-air missile. It did not enter service.",
+    "history": "Included because the programme is documented and was closed before series production. The yield is an estimate from the literature, very uncertain."
+  },
+  "w82": {
+    "delivery": "Planned 155 mm projectile, cancelled",
+    "summary": "Planned replacement for the W48. The programme was cancelled at the end of the Cold War.",
+    "history": "No operational production is recorded. The range below 2 kt reflects open descriptions of the requirement, not a measured weapon."
+  },
+  "w91": {
+    "delivery": "SRAM-T, cancelled programme",
+    "summary": "Warhead planned for the SRAM-T, the tactical variant of the SRAM II missile. Cancelled in September 1991.",
+    "history": "It was not deployed. Open sources give two yields, 10 and 100 kt. The strategic SRAM II would have had another warhead, the W89, cancelled at the same time."
+  },
+  "b90": {
+    "delivery": "Nuclear depth bomb, cancelled",
+    "summary": "Planned replacement for the B57 in the anti-submarine role. Programme closed before deployment.",
+    "history": "The yields suggested in the literature vary widely. Wide interval, nominal 20 kt, all marked as an estimate."
+  },
+  "ivy-mike": {
+    "delivery": "Cryogenic installation, Enewetak, not a weapon",
+    "summary": "1 November 1952. The first true thermonuclear explosion, 10.4 Mt. It was not transportable.",
+    "history": "It used refrigerated liquid deuterium. It demonstrated the Teller-Ulam principle and nothing more: no weapon shape. The fission-to-fusion ratio was high because of the natural uranium tamper. It is in the archive as an experimental ancestor, not as a weapon."
+  },
+  "ivy-king": {
+    "delivery": "Air-dropped test, Enewetak",
+    "summary": "500 kt, the most powerful pure-fission explosion ever conducted by the United States.",
+    "history": "16 November 1952. It is the physical reference for the Mk-18."
+  },
+  "castle-bravo": {
+    "delivery": "Surface, Bikini Atoll",
+    "summary": "1 March 1954. 15 Mt instead of the 6 expected. The worst fallout accident in the history of American testing.",
+    "history": "The surface burst on the atoll produced a crater of about 2 km and a plume that struck inhabited atolls and the fishing boat Daigo Fukuryū Maru. It is the right case study for fallout, not for “maximum power”. The fission fraction is estimated to be high because of fission in the tamper."
+  },
+  "sedan": {
+    "delivery": "Buried at 194 m, Nevada, Plowshare programme",
+    "summary": "104 kt buried in the Nevada desert to study civil excavation. Crater about 390 m wide and about 100 m deep.",
+    "history": "It is the public reference for the effects of a shallow underground burst: a great deal of earth thrown up, significant local fallout, and an air blast reduced compared with a surface burst of equal yield."
+  },
+  "rds1": {
+    "aka": "First Lightning",
+    "delivery": "Tower, Semipalatinsk",
+    "summary": "29 August 1949. First Soviet test, about 22 kt, plutonium implosion.",
+    "history": "It ended the American monopoly four years after Trinity. It was not yet a strategic force: it was proof that the principle worked."
+  },
+  "rds4": {
+    "delivery": "First series-produced Soviet tactical bomb",
+    "summary": "A tactical fission bomb, around 25–30 kt, produced in large numbers in the 1950s.",
+    "history": "Among Soviet free-fall bombs, it is the most solidly attested name for a series-produced weapon rather than just an experiment. The yield comes from the literature."
+  },
+  "rds6s": {
+    "delivery": "Tower, Semipalatinsk",
+    "summary": "12 August 1953. 400 kt. First Soviet test with a fusion contribution, but not yet a true two-stage device.",
+    "history": "The “sloika” alternated layers of fissile and fusion material. It was a dead end compared with the staged design, which arrived two years later with the RDS-37. Fission still supplied most of the energy."
+  },
+  "rds37": {
+    "delivery": "Air drop, Semipalatinsk, reduced height",
+    "summary": "22 November 1955. 1.6 Mt. The first true Soviet two-stage thermonuclear device.",
+    "history": "The test had been reduced in yield from a design of about 3 Mt to limit local damage, yet a collapse caused civilian casualties outside the test site. In physical terms it is the Soviet date equivalent to Ivy Mike, but in a form that could already be carried by aircraft."
+  },
+  "tsar": {
+    "delivery": "Modified Tu-95, Novaya Zemlya, height about 4 km",
+    "summary": "30 October 1961. 50 Mt measured. The 100 Mt design, with a fissile tamper, was not the one detonated.",
+    "history": "It is a political and scientific experiment, not an arsenal weapon: too heavy, too singular. The tested version replaced the uranium tamper with lead, so the fission fraction was low and local fallout much smaller than from a surface burst. The 100 Mt upper end is the design that was not carried out, available here only as an upper limit not to be confused with the measurement."
+  },
+  "t5": {
+    "delivery": "533 mm torpedo",
+    "summary": "The first Soviet nuclear torpedo. An underwater test in 1955 yielded about 3.5 kt.",
+    "history": "The range extends to 10 kt to cover the series-produced versions, which are less well documented than the single test. Nominal 5 kt."
+  },
+  "ss18-single": {
+    "name": "R-36M, single warhead",
+    "delivery": "Heavy ICBM, single-warhead versions",
+    "summary": "The single-warhead version of the SS-18 is estimated at between 18 and 25 Mt.",
+    "history": "There is no official yield for each warhead. 20 Mt is the most frequently cited study value. The launchers have been converted or retired; the Russian heavy role has passed to Sarmat, which is still far from transparent."
+  },
+  "ss18-mirv": {
+    "delivery": "10 warheads, heavy ICBM",
+    "summary": "The 10-warhead version, each warhead estimated at between 500 and 750 kt.",
+    "history": "This, more than the single warhead of tens of megatons, is the operational picture of the SS-18 in the late Cold War. The last version, the R-36M2 of 1988, is still listed as deployed: the Bulletin of the Atomic Scientists estimates 34 launchers in 2025 and 40 in 2026, pending the Sarmat."
+  },
+  "ss19": {
+    "delivery": "6 MIRVs; some launchers later used for Avangard",
+    "summary": "An ICBM with six warheads, about 400–550 kt each in open estimates.",
+    "history": "Some of the launchers have been reused for the Avangard glide vehicle, whose nuclear payload has no published yield."
+  },
+  "ss24": {
+    "delivery": "10 MIRVs, silo and train",
+    "summary": "A rail-mobile and silo-based ICBM, with ten warheads estimated at around 300–550 kt.",
+    "history": "Retired under the reduction treaties. The yield per warhead is not official."
+  },
+  "topol": {
+    "delivery": "Mobile ICBM, single warhead",
+    "summary": "Single warhead estimated at around 800 kt.",
+    "history": "The backbone of the Soviet and then Russian mobile force for thirty years. The last withdrawals from service are recent; the yield remains an estimate from Western sources."
+  },
+  "topol-m": {
+    "delivery": "ICBM, silo and mobile, single warhead",
+    "summary": "Successor to Topol, still in service. Single warhead estimated at 550–1000 kt.",
+    "history": "It is a post-Soviet Russian system. There is no official yield figure: 800 kt is the most common study value."
+  },
+  "yars": {
+    "delivery": "Mobile and silo-based ICBM, 3–6 MIRVs estimated",
+    "summary": "A current system. The number and yield of the warheads are not published; the literature speaks of 100–300 kt each.",
+    "history": "The nominal 150 kt is a starting point within a deliberately wide interval. Changing it is part of the study, not a correction of an established figure."
+  },
+  "sarmat": {
+    "delivery": "Heavy ICBM, MIRVs or glide vehicles, numbers not public",
+    "summary": "Declared successor to the SS-18. Irregular flight tests, with at least two failures; the nuclear payload is not officially described.",
+    "history": "On 13 December 2026 Putin declared that it had been on combat duty for a couple of months, at the Uzhur base in Siberia; there is no independent confirmation, and the status here follows the declaration. The year shown is that of the first full launch. 500 kt per warhead is a placeholder within the range of historical heavy MIRV warheads, not a piece of intelligence presented as fact."
+  },
+  "bulava": {
+    "delivery": "SLBM of the Borei submarines, MIRV",
+    "summary": "A current submarine-launched missile. Warheads estimated at around 100–150 kt.",
+    "history": "The number of warheads carried in operation is not public. What is studied is the single warhead, not an “attack”."
+  },
+  "sineva": {
+    "delivery": "SLBM of the Delta IV submarines",
+    "summary": "A submarine-launched missile of the previous generation, still at sea. Estimates per warhead diverge widely.",
+    "history": "Some sources speak of about 100 kt in a MIRV configuration, others of heavier payloads in a reduced configuration. The range is wide on purpose."
+  },
+  "iskander": {
+    "delivery": "Short-range ballistic missile, attributed nuclear capability",
+    "summary": "A dual-capable system. If a nuclear warhead exists, its yield is not published: 10–50 kt is the analysts' range.",
+    "history": "The conventional version has been used in war; that does not make public the characteristics of any nuclear warhead. This entry is marked as estimated and should not be read as an official data sheet."
+  },
+  "kh102": {
+    "delivery": "Air-launched cruise missile",
+    "summary": "Attributed nuclear version of the Kh-101 cruise missile. Yield estimated at around 250 kt.",
+    "history": "Open surveys distinguish the conventional Kh-101 from the nuclear Kh-102. The yield is an estimate, not a Russian declaration."
+  },
+  "totska": {
+    "name": "OTR-21 Tochka",
+    "delivery": "Tactical missile",
+    "summary": "A Soviet tactical missile with a nuclear option estimated at between 10 and 100 kt.",
+    "history": "Widely exported in its conventional version. The nuclear warhead concerned the Soviet and later Russian forces, and is retired."
+  },
+  "ss20": {
+    "delivery": "Mobile IRBM, three warheads",
+    "summary": "The missile that triggered the Euromissile crisis. Three warheads, about 150 kt each in estimates, eliminated by the INF Treaty.",
+    "history": "Deployed from the mid-1970s, dismantled after the 1987 INF Treaty together with the American Pershing II and ground-launched cruise missiles."
+  },
+  "su-152": {
+    "delivery": "152 mm projectile",
+    "summary": "A Soviet 152 mm nuclear shell. Yield estimated at between 0.5 and 2.5 kt.",
+    "history": "Documented as a category of weapon, not through an official yield data sheet. Useful for comparing nuclear artillery with strategic warheads."
+  },
+  "su-torpedo65": {
+    "delivery": "650 mm heavy torpedo",
+    "summary": "A heavy nuclear torpedo, yield estimated at around 20 kt.",
+    "history": "It belongs to the family of large-diameter Soviet nuclear torpedoes. Figure from the literature."
+  },
+  "blue-danube": {
+    "delivery": "V-bomber",
+    "summary": "The first British nuclear weapon in service. Sources vary between about 10 and 16 kt, with some higher estimates.",
+    "history": "It entered service in 1953, enormous compared with contemporary American bombs, which had already been made lighter. The interval records the disagreement between the design yield and later estimates. Nominal study value 16 kt."
+  },
+  "red-beard": {
+    "delivery": "Tactical, air force and navy",
+    "summary": "A British tactical bomb, about 15–25 kt.",
+    "history": "It replaced Blue Danube in the roles that did not require a megaton yield. Retired on the arrival of the WE.177."
+  },
+  "yellow-sun": {
+    "delivery": "V-bomber; also Blue Steel",
+    "summary": "About 1–1.1 Mt. A British warhead derived from an American design (Red Snow) for Yellow Sun and for the Blue Steel missile.",
+    "history": "The Mk.1, with the interim Green Grass warhead, was less refined and around 400 kt: it has its own entry, Green Grass. Red Snow is the version that defined the British strategic force of the 1960s."
+  },
+  "green-grass": {
+    "delivery": "Interim, on V-bombers",
+    "summary": "An interim pure-fission warhead, about 400 kt, pending Red Snow. Few examples.",
+    "history": "Violet Club was an emergency measure in 1958, dangerous to handle and soon replaced. Yield from the literature."
+  },
+  "we177a": {
+    "delivery": "Tactical and depth bomb",
+    "summary": "Tactical version of the WE.177, about 0.5 and 10 kt.",
+    "history": "Used by the air force and the navy, including in the anti-submarine role. The Navy retired it in 1992. The WE.177 family, withdrawn from service in 1998, is the last British nuclear bomb."
+  },
+  "we177b": {
+    "delivery": "V-bomber and later Tornado",
+    "summary": "Strategic version, about 450 kt. The last British free-fall weapon, retired in 1998.",
+    "history": "Since 1998 the British deterrent has been carried only on submarines."
+  },
+  "we177c": {
+    "delivery": "RAF in Germany: Jaguar, later Tornado",
+    "summary": "Tactical version for the RAF, about 190–200 kt.",
+    "history": "Less often cited than the B. It was assigned only to RAF Germany and retired by 1998."
+  },
+  "holbrook": {
+    "aka": "British Trident warhead",
+    "delivery": "Trident II of the Vanguard submarines",
+    "summary": "A British warhead derived from the W76. The yield is not official: about 100 kt, with a low option often estimated at around 10 kt.",
+    "history": "The United Kingdom does not publish the yield. 100 kt is the standard inference from the original American design; the low end of the range records political statements about a reduced-yield option. The whole entry is estimated."
+  },
+  "chevaline": {
+    "delivery": "British Polaris, two hardened warheads",
+    "summary": "Warhead of the British Polaris in the Chevaline era. Estimated at around 200–225 kt.",
+    "history": "Chevaline was a programme to penetrate the defences of Moscow, made public only in 1980. It should not be confused with the ET.317, the earlier warhead, three of which were carried by each of the first British Polaris missiles. The yield comes from the literature."
+  },
+  "an11": {
+    "delivery": "Mirage IVA",
+    "summary": "The first French nuclear weapon in service, about 60 kt, fission.",
+    "history": "It armed the Mirage IVA after the Gerboise Bleue test (1960, about 70 kt) and the subsequent tests in the Sahara and then in Polynesia."
+  },
+  "an22": {
+    "delivery": "Mirage IVA",
+    "summary": "Successor to the AN-11, about 70 kt; it remained on the Mirage IV until the arrival of the ASMP.",
+    "history": "A figure from the literature, consistent with the French tests of the period."
+  },
+  "an52": {
+    "delivery": "Tactical, Jaguar and Mirage III",
+    "summary": "A tactical bomb with two yields, often given as around 6–8 and 25 kt.",
+    "history": "It was the French airborne tactical component until the early 1990s."
+  },
+  "an51": {
+    "delivery": "Pluton tactical missile",
+    "summary": "10 or 25 kt. A French short-range missile, designed for a European battlefield.",
+    "history": "Replaced by the Hadès programme, itself dismantled before any real lasting deployment."
+  },
+  "mr31": {
+    "delivery": "S2 land-based strategic missile",
+    "summary": "The first warhead of the Plateau d'Albion missiles, about 120 kt, still a fission weapon.",
+    "history": "The Albion site is now a museum. The yield is the one reported by French and international surveys."
+  },
+  "tn61": {
+    "delivery": "M20 SLBM and S3 land-based missile",
+    "summary": "About 1 Mt. Thermonuclear warhead of the Redoutable submarines (M20) and of the S3 missiles.",
+    "history": "It marked the French move to an operational megaton yield. A consolidated estimate, not an official statement of yield warhead by warhead."
+  },
+  "tn71": {
+    "delivery": "M4 SLBM, six MIRVs",
+    "summary": "About 150 kt. MIRV warhead of the French submarines in the 1980s and 1990s.",
+    "history": "The TN-70 was the previous version, very similar. They are combined here to avoid a distinction finer than the public data."
+  },
+  "tn75": {
+    "delivery": "M45 SLBM",
+    "summary": "Warhead of the M45, about 100–150 kt, retired with the move to the M51.",
+    "history": "An estimate from the literature. Its successor is the TNO."
+  },
+  "tn81": {
+    "delivery": "ASMP medium-range air-to-surface missile",
+    "summary": "About 300 kt. Warhead of the ASMP missile on the Mirage IV, Mirage 2000N and Super Étendard.",
+    "history": "Replaced by the TNA on the ASMPA. 300 kt is the most often repeated figure; some sources speak of a range starting from 150."
+  },
+  "tna": {
+    "delivery": "ASMPA on Rafale",
+    "summary": "The current French airborne warhead. Yield not published; estimates range from 100 to 300 kt.",
+    "history": "It is the airborne component of the French deterrent, alongside the submarines. Nominal study value 150 kt, within the range."
+  },
+  "tno": {
+    "delivery": "M51 SLBM",
+    "summary": "The current ocean-based warhead, about 100 kt in estimates, more accurate than the TN-75.",
+    "history": "France does not publish the yield. 100 kt is the order of magnitude used by SIPRI and the Nuclear Notebook."
+  },
+  "hades": {
+    "delivery": "Hadès pre-strategic missile",
+    "summary": "80 kt. A short-range missile produced and then dismantled without any real deployment, by political decision.",
+    "history": "Successor to Pluton. Chirac announced its dismantlement in 1996. It is a clear case of a weapon built and not kept in the line."
+  },
+  "cn596": {
+    "delivery": "Tower, Lop Nur",
+    "summary": "16 October 1964. First Chinese test, 22 kt, uranium.",
+    "history": "China then moved very quickly to thermonuclear weapons: test number 6, in 1967, yielded 3.3 Mt."
+  },
+  "cn-h6": {
+    "name": "Test No. 6",
+    "delivery": "Air drop, Lop Nur",
+    "summary": "17 June 1967. 3.3 Mt. The first Chinese hydrogen bomb, less than three years after the first test.",
+    "history": "It is a measured historical device, not the entry for a current missile. It demonstrates the speed of the programme, not a weapon on a launcher today."
+  },
+  "df5": {
+    "delivery": "Silo-based ICBM; the DF-5B is credited with MIRVs",
+    "summary": "A historic Chinese ICBM. The single-warhead version is estimated at between 1 and 5 Mt; the B may carry several warheads of unknown yield.",
+    "history": "No official yield. 4 Mt is a study value at the centre of the estimates for the single-warhead version. For a MIRV of the B version it is advisable to lower the nominal value: no precise figure exists in public."
+  },
+  "df21": {
+    "delivery": "Mobile IRBM",
+    "summary": "An intermediate-range missile. Warhead estimated at 200–300 kt.",
+    "history": "It exists in conventional anti-ship and nuclear versions. The nuclear yield is a standard Western estimate, not a Chinese figure."
+  },
+  "df26": {
+    "delivery": "Dual-capable IRBM",
+    "summary": "An intermediate-range missile openly declared to be dual-capable. Nuclear yield not published.",
+    "history": "The range mirrors that of the DF-21 for want of a better figure. It is an honest placeholder, not a measurement."
+  },
+  "df31": {
+    "delivery": "Mobile ICBM",
+    "summary": "A mobile ICBM. Yield estimates run from a few hundred kilotons to the order of a megaton.",
+    "history": "A deliberately wide interval. 300 kt is the starting point, not the centre of a measurement."
+  },
+  "df41": {
+    "delivery": "Mobile ICBM, attributed MIRVs",
+    "summary": "The most modern ICBM credited to China. Number of warheads and yield not public.",
+    "history": "Surveys speak of several warheads per missile, with hypothetical yields from tens to a few hundred kilotons. All estimated."
+  },
+  "jl2": {
+    "delivery": "SLBM of the Type 094 submarines",
+    "summary": "A Chinese submarine-launched missile. Yield per warhead estimated, with the same wide interval as the DF-31.",
+    "history": "The JL-3, its successor now being introduced, is even less well documented and has no separate entry, so as not to duplicate an identical uncertainty."
+  },
+  "smiling": {
+    "delivery": "Shaft, Rajasthan",
+    "summary": "18 May 1974. India declared a peaceful experiment of 12 kt. Seismic estimates are often lower, about 6–10 kt.",
+    "history": "It is a device, not a deployed weapon. The interval holds together the declared figure and the dissent of seismologists."
+  },
+  "shakti1": {
+    "delivery": "Shaft, Pokhran-II",
+    "summary": "11 May 1998. Declared as a 45 kt thermonuclear device. Many seismic analyses estimate 15–25 kt and doubt the two-stage yield.",
+    "history": "The disagreement is not a detail: it changes what can be said about later Indian weapons. Both numbers are kept in the archive. The nominal study value, 25 kt, lies in the seismic range, not in the official statement."
+  },
+  "shakti2": {
+    "delivery": "Shaft, Pokhran-II",
+    "summary": "A fission device declared at around 12–15 kt in the same test series. Here too the seismic estimates are more cautious.",
+    "history": "The sub-kiloton tests declared on the same day (0.2–0.6 kt) have no entry of their own and lie outside the range given here: whether they were real in instrumental terms is itself debated."
+  },
+  "agni": {
+    "delivery": "IRBM. Attributed nuclear warhead, yield not published",
+    "summary": "A family of missiles believed to be nuclear. Without a convincing thermonuclear test, the range remains that of a fission or boosted weapon: 15–40 kt, with a hypothetical upper end.",
+    "history": "To set 200 kt as the nominal value would be to present a programme hope as a fact. The nominal value is 40 kt. The upper end exists only to explore the hypothesis, marked as disputed, of a greater yield."
+  },
+  "agni5": {
+    "delivery": "Intercontinental-range missile, attributed warhead",
+    "summary": "A long-range delivery vehicle. The warhead is as opaque as that of the earlier Agni missiles: same range, same caveat.",
+    "history": "Carrying capacity and warhead yield are different things. Only a yield hypothesis is studied here, not the trajectory."
+  },
+  "k15": {
+    "delivery": "Short-range SLBM of the Arihant submarines",
+    "summary": "An Indian submarine-launched missile. Hypothetical yield in the fission range, 12–40 kt.",
+    "history": "The K-4, with a longer range, has no distinct public yield: the same caveat applies."
+  },
+  "chagai1": {
+    "delivery": "Tunnel, Balochistan",
+    "summary": "28 May 1998. Pakistan declared up to about 30–40 kt in total across several detonations. Seismologists often estimate the largest at around 6–12 kt.",
+    "history": "The same pattern as India: the official statement and the seismic signal do not coincide. Nominal study value 10 kt, close to the instrumental reassessments, with the declared upper end retained."
+  },
+  "chagai2": {
+    "delivery": "Tunnel",
+    "summary": "30 May 1998. Second test, declared to be smaller. Seismic estimates often around 4–6 kt.",
+    "history": "It closes the public Pakistani series. No thermonuclear test is recorded."
+  },
+  "nasr": {
+    "delivery": "Battlefield missile, attributed nuclear capability",
+    "summary": "A very-short-range system. If the warhead exists, analysts place it between 0.5 and a few kilotons.",
+    "history": "No official yield. It is the case study of a hypothetical tactical weapon, with all the uncertainty in plain view."
+  },
+  "shaheen2": {
+    "delivery": "IRBM. Attributed nuclear warhead",
+    "summary": "An intermediate-range missile. Hypothetical yield 5–40 kt, fission or boosted, in the absence of a higher test.",
+    "history": "Shaheen-III and Ghauri fall into the same fog of data and are not duplicated with different invented figures."
+  },
+  "babur": {
+    "delivery": "Cruise missile, attributed nuclear capability",
+    "summary": "A Pakistani cruise missile believed to be dual-capable. Unknown yield, fission range.",
+    "history": "The air-launched Ra'ad is in the same situation. A single entry, so as not to multiply identical placeholders."
+  },
+  "jericho": {
+    "name": "Jericho (estimate)",
+    "delivery": "Jericho missiles and, according to open sources, also aircraft and possible sea-based cruise missiles",
+    "summary": "Israel does not declare an arsenal. Surveys (FAS, SIPRI, Cohen's historical work) describe an opaque programme, with suggested yields from tens of kilotons up to higher, unproven hypotheses.",
+    "history": "This entry is a container for estimates, not a data sheet for a model with a public name and a measured yield. 40 kt is a study point within the low-to-intermediate range of the literature. The 200 kt upper end is there so as not to hide the fact that some analysts suggest greater yields: it is not a fact. There are no internal drawings here, because no reliable public sources exist and they would not in any case be the subject of an observatory on effects."
+  },
+  "nk2006": {
+    "name": "2006 test",
+    "delivery": "Tunnel, Punggye-ri",
+    "summary": "9 October 2006. First North Korean test, below 2 kt, probably a partial yield.",
+    "history": "The measurement is seismic, and therefore a range, not a precise official statement. It is the lowest step in the series."
+  },
+  "nk2013": {
+    "name": "2013 test",
+    "delivery": "Tunnel",
+    "summary": "12 February 2013. Seismic estimates roughly between 6 and 16 kt.",
+    "history": "The first North Korean test clearly in the Hiroshima class, with all the uncertainty of a remote measurement."
+  },
+  "nk2016a": {
+    "name": "January 2016 test",
+    "delivery": "Tunnel",
+    "summary": "6 January 2016. Pyongyang declared a hydrogen bomb. The seismic signal, about 7–12 kt, does not support a true two-stage device.",
+    "history": "Classified as disputed: the declaration and the magnitude diverge. More consistent with a boosted fission device."
+  },
+  "nk2017": {
+    "name": "September 2017 test",
+    "delivery": "Tunnel",
+    "summary": "3 September 2017. The highest-yield test: seismic estimates generally fall between 70 and 250 kt. Pyongyang spoke of a thermonuclear device.",
+    "history": "It is the best-measured figure, and it is still a range. 140 kt is a midpoint often used in surveys, not a single reading. It does not in itself prove that an identical, miniaturised warhead exists on a missile."
+  },
+  "hwasong15": {
+    "delivery": "ICBM. Attributable warhead, not demonstrated in flight with a nuclear payload",
+    "summary": "Long-range delivery vehicles flight-tested without a nuclear warhead. The yield they could carry is an inference from the tunnel tests.",
+    "history": "Two study hypotheses lie within the interval: a compact warhead of around 15 kt, and a heavier one close to the 2017 test. The nominal 100 kt is only the centre. The “experimental” status concerns the armed system, not the rocket as a rocket."
+  },
+  "kn23": {
+    "delivery": "Short-range missile, attributed nuclear capability",
+    "summary": "A tactical missile of recent design. A nuclear warhead, if there is one, is estimated in the compact range of 5–20 kt.",
+    "history": "The launches observed are conventional or tests. The nuclear entry is an attribution by analysts, marked as such."
+  },
+  "sa-devices": {
+    "name": "South African devices",
+    "delivery": "Six gun-type devices, uranium, never tested, dismantled",
+    "summary": "South Africa built six gun-type uranium devices and dismantled them in the early 1990s, the only case of a nuclear arsenal built and then abolished in its entirety.",
+    "history": "There was no acknowledged test. The estimated yield, 10–20 kt, comes from accounts of the programme made public after dismantlement and from the IAEA's investigations. The mass of around one tonne is the one reported in historical reconstructions. No assembly details are added here: they are irrelevant to the effects and serve no purpose in a study of the consequences."
+  },
+  "$bibliography": [
+    {
+      "title": "Glasstone & Dolan, The Effects of Nuclear Weapons, 1977",
+      "note": "Public manual of the Department of Defense and ERDA. Basis for the thermal pulse, radiation and fallout."
+    },
+    {
+      "title": "H. L. Brode, Airblast From Nuclear Bursts, PSR, 1986",
+      "note": "Analytical approximation of the overpressure used for the circles on the map."
+    },
+    {
+      "title": "Office of Technology Assessment, The Effects of Nuclear War, 1979",
+      "note": "Humanitarian picture: collapse of health care, fires, shelters. It inspires the probabilities, which remain orders of magnitude."
+    },
+    {
+      "title": "Toon, Robock et al. on regional climate, 2007 and later years",
+      "note": "Scaling, very uncertain, between burnt urban area and soot in the upper atmosphere."
+    },
+    {
+      "title": "Nuclear Weapon Archive, FAS Nuclear Notebook, SIPRI Yearbook",
+      "note": "Yields, service status and gaps. Where they diverge, the entry is marked as disputed or estimated."
+    },
+    {
+      "title": "UNSCEAR and medical reviews of acute effects",
+      "note": "Radiation syndrome, burns, and the reason why a number of deaths without a range is a fiction."
+    },
+    {
+      "title": "GeoNames cities15000 (CC-BY) and Open-Meteo",
+      "note": "Present-day population of cities and weather at the chosen point. These are not 1945 data."
+    },
+    {
+      "title": "Photographs in the public domain and under free licences",
+      "note": "NARA, the US Departments of Defense and Energy, and pictures under CC BY-SA or CC0. Exteriors and delivery vehicles only: no internal sections. The credit appears below each image."
+    }
+  ]
+}

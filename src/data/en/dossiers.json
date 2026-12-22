@@ -1,0 +1,587 @@
+{
+  "trinity": {
+    "facts": [
+      ["When", "16 July 1945, 05:29"],
+      ["Where", "Jornada del Muerto, Alamogordo, New Mexico"],
+      ["Laboratory", "Los Alamos"],
+      ["Height", "30 m tower"],
+      ["Yield", "About 21 kt in the 1945 estimate, later revised towards 25 kt"],
+      ["What it was not", "It was not a deliverable weapon"]
+    ],
+    "more": [
+      "Trinity served to test implosion before Nagasaki. The site now lies within the White Sands range and can be visited only on rare open days. The photograph in this entry shows the tower, not a cross-section of the device.",
+      "The steel container Jumbo, intended in case the reaction failed, was not used in the shot."
+    ]
+  },
+  "little-boy": {
+    "facts": [
+      ["When", "6 August 1945, 08:15 local time"],
+      ["Height", "About 580 m"],
+      ["Aircraft", "B-29 Enola Gay, 509th Composite Group, from Tinian"],
+      ["Commander", "Col. Paul Tibbets"],
+      ["Published dimensions", "About 3 m by 71 cm, around 4.4 tonnes"],
+      ["Declared type", "Uranium gun type. Used once in war"],
+      ["Historical deaths", "Of the order of 70–140 thousand by the end of 1945"]
+    ],
+    "more": [
+      "The Ground Zero map uses the population of Hiroshima today, not that of 1945. The number of deaths in the historical entry and the number calculated for the present-day city should not be read as the same thing.",
+      "It was not built in series. After the war the gun type was judged cumbersome and not very safe to keep armed, and the American arsenal took another path."
+    ]
+  },
+  "fat-man": {
+    "facts": [
+      ["When", "9 August 1945, 11:02 local time"],
+      ["Intended target", "Kokura. Nagasaki was chosen because of cloud over the primary"],
+      ["Height", "About 500 m"],
+      ["Aircraft", "B-29 Bockscar, Major Charles Sweeney"],
+      ["Historical yield", "About 21 kt"],
+      ["Historical deaths", "Of the order of 40–80 thousand by the end of 1945"]
+    ],
+    "more": [
+      "Fat Man is the progenitor of the American post-war implosion bombs (Mk-4, Mk-5, Mk-6). The photograph shows the casing at Tinian, not the interior.",
+      "The terrain of the Urakami valley shielded part of the city compared with a burst over flat ground: this is one of the reasons why the circle model, here, is not the map of 1945."
+    ]
+  },
+  "mk17": {
+    "facts": [
+      ["In service", "1954–1957"],
+      ["Mass", "About 19 tonnes"],
+      ["Length", "About 7.5 m"],
+      ["Published yield", "10–15 Mt"],
+      ["Delivery vehicle", "Only the largest bombers of the time"]
+    ],
+    "more": [
+      "This is the period in which yield was growing faster than miniaturisation. A few years later much lighter weapons covered the same megaton range."
+    ]
+  },
+  "mk18": {
+    "facts": [
+      ["In service", "1953–1956"],
+      ["Yield", "500 kt, pure fission"],
+      ["Reference test", "Ivy King, 16 November 1952, 500 kt"]
+    ],
+    "more": [
+      "It marks the practical ceiling of a pure-fission weapon. Thermonuclear weapons, already demonstrated the year before with Ivy Mike, made that path obsolete for high yields."
+    ]
+  },
+  "b28": {
+    "facts": [
+      ["In service", "1958–1991"],
+      ["Published yields", "From about 70 kt to 1.45 Mt, depending on the version"],
+      ["Uses", "Bombers, fighter-bombers, Hound Dog missile"],
+      ["Known accidents", "Palomares, 1966, four bombs; Thule, 1968, four"]
+    ],
+    "more": [
+      "There is no such thing as “the” B28: the mods cover different roles. The nominal study value, 350 kt, is a point in the middle of the range, chosen in order to compare effects.",
+      "Palomares and Thule are episodes of safety and of contamination after a crash, not of nuclear explosion. At Palomares three bombs fell on land, where the conventional explosive of two went off, and the fourth was recovered from the sea on 7 April 1966. At Thule all four were destroyed: some parts of one were never identified, but a Danish inquiry in 2009 concluded that no bomb is missing."
+    ]
+  },
+  "b39": {
+    "facts": [
+      ["In service", "1957–1966"],
+      ["Estimated yield", "3–4 Mt"],
+      ["Mass", "About 2.9 tonnes"],
+      ["Episode", "Goldsboro, North Carolina, 24 January 1961"]
+    ],
+    "more": [
+      "At Goldsboro a failing B-52 lost two B39s. One went through almost the entire sequence of safety devices without exploding. It is a case from the history of weapon custody, not of their interior."
+    ]
+  },
+  "b41": {
+    "facts": [
+      ["In service", "1960–1976"],
+      ["Design yield", "25 Mt, not a test at that yield"],
+      ["Mass", "About 4.8 tonnes"],
+      ["Delivery vehicle", "B-52"]
+    ],
+    "more": [
+      "It is the most powerful weapon ever actually to enter the American arsenal, well below the Tsar Bomba, which remained a one-off experiment. It was dismantled in the mid-1970s."
+    ]
+  },
+  "b53": {
+    "facts": [
+      ["In service", "1962–1997"],
+      ["Last dismantlement", "2011"],
+      ["Declared yield", "9 Mt"],
+      ["Role", "Very hard targets, through power and not through penetration"],
+      ["Relative", "The W53 warhead of the Titan II"]
+    ],
+    "more": [
+      "The Titan II that carried the W53 was retired in 1987, after the silo accident at Damascus, Arkansas (1980), in which a technician died and the missile exploded without a nuclear detonation."
+    ]
+  },
+  "w53": {
+    "facts": [
+      ["Missile", "LGM-25C Titan II"],
+      ["Yield", "9 Mt"],
+      ["In service", "1962–1987"],
+      ["Deployment", "Silos in Arkansas, Kansas and Arizona"]
+    ],
+    "more": [
+      "The Titan II was hypergolic: it stood in its silo ready for launch, and it was those very propellants that caused the Damascus accident. The warhead did not detonate."
+    ]
+  },
+  "b61": {
+    "facts": [
+      ["In service", "Since 1968, still today"],
+      ["Dimensions", "About 3.6 m by 34 cm, around 320 kg"],
+      ["Published yields", "From fractions of a kt up to about 400 kt, depending on the mod"],
+      ["Versions cited", "Mod 12 in service, mod 13 in production since 2025, mod 11 penetrating; mods 3, 4 and 7 no longer deployed"],
+      ["Europe", "About 100 B61-12s, American, partly under NATO dual-key arrangements"]
+    ],
+    "more": [
+      "The nominal study value of 50 kt is not “the yield of the B61”. It is an intermediate step, useful for reading the circles. The low and high options must be chosen by hand with the slider.",
+      "The photograph shows the external casing as released by the Department of Energy. It does not show how it is made inside."
+    ]
+  },
+  "b83": {
+    "facts": [
+      ["In service", "Since 1983"],
+      ["Declared yield", "1.2 Mt"],
+      ["Role", "Strategic free-fall bomb, including from very low altitude"],
+      ["Historical delivery vehicles", "B-52, B-1, B-2"]
+    ],
+    "more": [
+      "It is the highest-yield American free-fall bomb still in the inventory. Recent discussions about its retirement do not change the effects entry: 1.2 Mt remains the public figure."
+    ]
+  },
+  "w54-davy": {
+    "facts": [
+      ["System", "M28 120 mm or M29 155 mm recoilless gun; M388 projectile"],
+      ["In service", "1961–1971"],
+      ["Yield", "About 10–20 tonnes of TNT"],
+      ["Intended use", "Infantry units in Europe, range of a few kilometres"]
+    ],
+    "more": [
+      "It is the smallest American nuclear weapon ever deployed, and also the most absurd in tactical terms: the lethal radius was not all that far from those firing it. The museum photograph shows launcher and projectile from the outside."
+    ]
+  },
+  "w54-sadm": {
+    "facts": [
+      ["Name", "Special Atomic Demolition Munition"],
+      ["In service", "1960s, retired around 1989"],
+      ["Family", "Same W54 warhead as the Davy Crockett, different use"],
+      ["Published yield", "Between a fraction of a kt and about 1 kt"]
+    ],
+    "more": [
+      "It was a demolition charge for bridges, passes and ports, transportable by a squad. It is not the Davy Crockett: the delivery vehicle changes, not the order of magnitude. There is no separate free photograph in this archive."
+    ]
+  },
+  "w76": {
+    "facts": [
+      ["Yield", "About 100 kt"],
+      ["Missiles", "Trident I (C4), then Trident II (D5)"],
+      ["Platforms", "Ohio-class submarines; the W76-1 is the refurbished version"],
+      ["Since", "1978, still in service"]
+    ],
+    "more": [
+      "It is the most numerous warhead of the American submarine force. The Trident II is also the missile of the British Vanguard submarines, with a different warhead, Holbrook, estimated to be of the same order of yield."
+    ]
+  },
+  "w76-2": {
+    "facts": [
+      ["Deployed", "Since 2019, small numbers"],
+      ["Estimated yield", "5–8 kt"],
+      ["Delivery vehicle", "Trident II"]
+    ],
+    "more": [
+      "The exact yield has not been published. The range is that of the Nuclear Notebook. It is a small warhead on a strategic missile: its effects, at the same burst height, resemble those of a tactical weapon, not of the 100 kt W76."
+    ]
+  },
+  "w78": {
+    "facts": [
+      ["Yield", "335 kt, the standard figure in surveys"],
+      ["Missile", "LGM-30G Minuteman III"],
+      ["Since", "1979"],
+      ["Replacement", "Planned, over time, with the W87"]
+    ],
+    "more": [
+      "The Minuteman III entered service in 1970. It could carry three re-entry vehicles; treaties have reduced many missiles to one warhead. The public range is intercontinental, over 10 thousand km."
+    ]
+  },
+  "w80": {
+    "facts": [
+      ["Variable yield", "5–150 kt"],
+      ["Published mass", "About 130 kg"],
+      ["Today", "W80-1 on the AGM-86 carried by B-52s"],
+      ["Retired", "The naval cruise missile version"],
+      ["In development", "W80-4 for the LRSO missile, not yet deployed"]
+    ],
+    "more": [
+      "The nominal study value is the upper end, 150 kt. An ALCM is not an ICBM: it flies within the atmosphere, it can be shot down, and the burst height is set by the flight profile, not by a parabola."
+    ]
+  },
+  "w84": {
+    "facts": [
+      ["Missile", "BGM-109G Gryphon, ground-launched cruise missile"],
+      ["Deployment", "Western Europe, 1980s"],
+      ["Treaty", "INF, 1987: intermediate-range missiles eliminated"],
+      ["Yield", "Variable, up to about 150 kt, estimate"]
+    ],
+    "more": [
+      "Related to the W80. It was retired and dismantled in the early 1990s. It is a case for the INF archive, together with the Pershing II and the Soviet Pioneer."
+    ]
+  },
+  "w85": {
+    "facts": [
+      ["Missile", "MGM-31 Pershing II"],
+      ["Published range", "About 1,800 km"],
+      ["Estimated yield", "Up to about 80 kt, variable"],
+      ["After the INF Treaty", "Many warheads became the B61 mod 10, later retired"]
+    ],
+    "more": [
+      "The Pershing II, deployed in West Germany from 1983, was the American side of the Euromissile crisis. The launch in the photograph is a test, not a use in action."
+    ]
+  },
+  "w87": {
+    "facts": [
+      ["Yield", "300 kt"],
+      ["Created for", "LGM-118 Peacekeeper, up to 10 warheads"],
+      ["Today", "Part of the Minuteman III force, usually one warhead"],
+      ["Programme", "W87-1 designated for the future Sentinel, not yet in service"]
+    ],
+    "more": [
+      "The Peacekeeper was retired in 2005. The warheads outlived the missile. The 475 kt upper end that appears in the range is a programme estimate for the W87-1, not the weapon in silos today."
+    ]
+  },
+  "w88": {
+    "facts": [
+      ["Yield", "455 kt"],
+      ["Missile", "Trident II D5"],
+      ["Since", "1988"],
+      ["Role", "Less numerous than the W76, more powerful"]
+    ],
+    "more": [
+      "455 kt is the Nuclear Notebook figure, not a measurement from a public test under that name. An Ohio has 24 tubes; how many are armed, and with what W76/W88 mix, depends on the treaties and is not a fixed figure in this entry."
+    ]
+  },
+  "ivy-mike": {
+    "facts": [
+      ["When", "1 November 1952, Enewetak"],
+      ["Measured yield", "10.4 Mt"],
+      ["Mass of the installation", "Tens of tonnes, including cryogenics"],
+      ["What it demonstrated", "The thermonuclear principle. It was not transportable"]
+    ],
+    "more": [
+      "It used refrigerated liquid deuterium. The photograph shows the shot cab, the building housing the shot, not a weapon. The island of Elugelab was erased from the reef."
+    ]
+  },
+  "castle-bravo": {
+    "facts": [
+      ["When", "1 March 1954, Bikini Atoll"],
+      ["Expected", "About 6 Mt"],
+      ["Measured", "15 Mt"],
+      ["Crater", "Diameter of around 2 km"],
+      ["Who was affected", "Inhabited atolls, and the fishing boat Daigo Fukuryū Maru"]
+    ],
+    "more": [
+      "It is the right case for studying the fallout of a surface burst, not “the biggest bomb”. The lithium in the fuel yielded more than expected: the entry records the measured outcome. The photo shows the Shrimp cylinder before the test, seen from the outside."
+    ]
+  },
+  "sedan": {
+    "facts": [
+      ["When", "6 July 1962, Nevada Test Site"],
+      ["Yield", "104 kt"],
+      ["Depth", "194 m"],
+      ["Remaining crater", "About 390 m in diameter and 100 m deep"],
+      ["Programme", "Plowshare, “civil” excavation with nuclear explosives"]
+    ],
+    "more": [
+      "The crater is still in the desert and is the photograph in this entry. A burst this shallow throws up a great deal of earth and leaves fallout: the air blast is smaller than that of a surface burst of the same yield."
+    ]
+  },
+  "rds1": {
+    "facts": [
+      ["When", "29 August 1949, Semipalatinsk"],
+      ["Name", "First Lightning"],
+      ["Yield", "About 22 kt"],
+      ["Type", "Plutonium implosion, first Soviet test"]
+    ],
+    "more": [
+      "It ended the American monopoly four years after Trinity. It was not yet an arsenal: it was proof that the programme existed."
+    ]
+  },
+  "rds37": {
+    "facts": [
+      ["When", "22 November 1955, Semipalatinsk"],
+      ["Measured yield", "1.6 Mt"],
+      ["Design", "Reduced in yield from about 3 Mt"],
+      ["Test delivery", "Dropped from an aircraft"]
+    ],
+    "more": [
+      "It is the Soviet date for a thermonuclear device that could already be carried by aircraft. The test nevertheless caused civilian casualties outside the test site, through the collapse of a shelter. The range up to 3 Mt is the design that was not carried out that day."
+    ]
+  },
+  "tsar": {
+    "facts": [
+      ["When", "30 October 1961, Novaya Zemlya"],
+      ["Measured yield", "50 Mt"],
+      ["Design not carried out", "About 100 Mt, with a different tamper"],
+      ["Mass", "About 27 tonnes, 8 m in length"],
+      ["Height", "About 4 km"],
+      ["Aircraft", "Modified Tu-95V, with a Tu-16 as observer"]
+    ],
+    "more": [
+      "It did not enter the arsenal: too heavy, too singular. The version detonated limited fission, and the burst was in the air, so local fallout was very different from Bravo. The blast wave broke windows hundreds of kilometres away, as far as Scandinavia.",
+      "The photograph shows a Tu-95, the family of the delivery aircraft, not the modified example of 1961 and not the bomb."
+    ]
+  },
+  "ss18-single": {
+    "facts": [
+      ["Missile", "R-36M, SS-18 Satan in the West. “Voevoda” is the name of the later R-36M2"],
+      ["Basing", "Silo"],
+      ["Version", "Single-warhead, estimates between 18 and 25 Mt"],
+      ["Status", "Retired, around 2020"]
+    ],
+    "more": [
+      "The yields of the heavy versions have never been an official Russian figure. 20 Mt is the order of magnitude given by Western surveys for the single-warhead version, not a measurement."
+    ]
+  },
+  "ss20": {
+    "facts": [
+      ["Missile", "RSD-10 Pioneer, SS-20 Saber"],
+      ["Basing", "Mobile launcher"],
+      ["Warheads", "Up to three, estimated at around 150 kt each"],
+      ["Treaty", "INF: dismantled, launchers included"]
+    ],
+    "more": [
+      "It was the system that, with the Pershing II and the Gryphon, defined the Euromissile crisis. The photograph shows the delivery vehicle, a museum or parade piece, not a warhead."
+    ]
+  },
+  "topol": {
+    "facts": [
+      ["Missile", "RT-2PM Topol, SS-25"],
+      ["Basing", "Road-mobile TEL"],
+      ["Warhead", "Single, estimated at around 800 kt"],
+      ["Service", "1985–about 2024"]
+    ],
+    "more": [
+      "For thirty years it was the mobile backbone of the Soviet and then Russian force. The yield is not official. It should not be confused with the Topol-M, which has another entry and another photograph."
+    ]
+  },
+  "topol-m": {
+    "facts": [
+      ["Missile", "RT-2PM2 Topol-M, SS-27"],
+      ["Basing", "Silo and mobile launcher"],
+      ["Warhead", "Single, estimated at 550 kt–1 Mt"],
+      ["Since", "1997, still in service"]
+    ],
+    "more": [
+      "It is a post-Soviet Russian system. 800 kt, the nominal study value, is the figure most often repeated by open surveys. The photo shows a launcher at a parade rehearsal, not an operational launch."
+    ]
+  },
+  "yars": {
+    "facts": [
+      ["Missile", "RS-24 Yars"],
+      ["Since", "About 2010, in service"],
+      ["Warheads", "MIRV, often given as three, unit yield estimated at around 150 kt"],
+      ["Basing", "Silo and mobile"]
+    ],
+    "more": [
+      "It is replacing the Topol in the Russian strategic force. The number of warheads and the yield are not official figures: the entry remains a broad estimate."
+    ]
+  },
+  "iskander": {
+    "facts": [
+      ["System", "9K720 Iskander-M"],
+      ["Declared range", "About 500 km"],
+      ["Basing", "Road-mobile launcher, two missiles"],
+      ["Yield of the nuclear version", "Not official, often estimated at between 10 and 50 kt"]
+    ],
+    "more": [
+      "The conventional version is the one seen in recent wars. The nuclear version is credited by surveys, without a yield published by the state. There is no free photograph of the missile in the archive: what remains is the open data on the delivery vehicle."
+    ]
+  },
+  "blue-danube": {
+    "facts": [
+      ["In service", "1953–1962"],
+      ["Delivery vehicles", "V-bombers: Valiant, Victor, Vulcan"],
+      ["Mass", "About 4.5 tonnes"],
+      ["Yield", "Disputed, between about 10 and 16 kt, with higher estimates"]
+    ],
+    "more": [
+      "The first British series-produced weapon, still enormous compared with the American bombs, which had already been made lighter. The photograph shows the exterior on display. The disagreement over the yield is the reason for the “disputed” label."
+    ]
+  },
+  "yellow-sun": {
+    "facts": [
+      ["In service", "1961–1972"],
+      ["Estimated yield", "About 1–1.1 Mt"],
+      ["Warhead", "Red Snow, of adapted American origin"],
+      ["Also on", "Blue Steel stand-off missile"]
+    ],
+    "more": [
+      "It defined the strategic force of the V-bombers in the 1960s, together with Blue Steel. The interim Mk.1, with Green Grass, is another entry: about 400 kt, not this megaton."
+    ]
+  },
+  "green-grass": {
+    "facts": [
+      ["Period", "1958–1962, interim"],
+      ["Estimated yield", "About 400 kt, pure fission"],
+      ["Where it was used", "Violet Club and Yellow Sun Mk.1"]
+    ],
+    "more": [
+      "It served to avoid leaving the V-bombers without a megaton-class weapon while Red Snow was not ready. It was considered cumbersome and impractical, and it left service as soon as Yellow Sun Mk.2 arrived."
+    ]
+  },
+  "we177a": {
+    "facts": [
+      ["In service", "1969–1992 with the Navy"],
+      ["Role", "Tactical, also a depth charge"],
+      ["Estimated yield", "0.5 kt and about 10 kt"]
+    ],
+    "more": [
+      "The WE.177 family was the last British bomb. The A is the tactical version; the B, strategic, about 450 kt, and the C, about 200 kt, have their own entries. The United Kingdom did not publish the yields."
+    ]
+  },
+  "holbrook": {
+    "facts": [
+      ["Platform", "Vanguard-class submarines"],
+      ["Missile", "Trident II, pooled with the United States"],
+      ["Estimated yield", "About 100 kt, with a low option often cited as around 10 kt"],
+      ["Design origin", "Derived from the W76"]
+    ],
+    "more": [
+      "London does not publish the yield. 100 kt is the inference from the American design, not a British measurement. The submarines are the Vanguards, not the Ohios: the photo of the missile is the D5, that of the American vessel is not theirs."
+    ]
+  },
+  "chevaline": {
+    "facts": [
+      ["System", "Modified British Polaris"],
+      ["In service", "1982–1996"],
+      ["Warheads", "Two, hardened, estimated at around 200–225 kt"],
+      ["Made public", "Only in 1980, years after it began"]
+    ],
+    "more": [
+      "It was a programme to penetrate the defences of Moscow, not a new missile. The yield comes from the literature."
+    ]
+  },
+  "an11": {
+    "facts": [
+      ["In service", "1964–1973"],
+      ["Estimated yield", "About 60 kt, fission"],
+      ["Delivery vehicle", "Mirage IVA"],
+      ["Test that opened the way", "Gerboise Bleue, 13 February 1960, about 70 kt, Sahara"]
+    ],
+    "more": [
+      "The first weapon of the French deterrent force. The photograph shows the bomber, not the bomb: there is no free picture of the latter that can be used here."
+    ]
+  },
+  "an22": {
+    "facts": [
+      ["In service", "1967–1988"],
+      ["Estimated yield", "About 70 kt"],
+      ["Delivery vehicle", "Mirage IVA, until the arrival of the ASMP"]
+    ],
+    "more": [
+      "It lightened the Mirage IV's load and made it more practicable. The yield remains an estimate from surveys, not an official statement."
+    ]
+  },
+  "tno": {
+    "facts": [
+      ["Missile", "M51, Le Triomphant-class submarines"],
+      ["Since", "Around 2010"],
+      ["Estimated yield", "About 100 kt per warhead"],
+      ["Payload", "Several re-entry vehicles, exact number not published"]
+    ],
+    "more": [
+      "It is the current French ocean-based warhead, successor to the TN-75. Paris does not publish the yield: 100 kt is the order of magnitude given by SIPRI and the Nuclear Notebook."
+    ]
+  },
+  "cn596": {
+    "facts": [
+      ["When", "16 October 1964, Lop Nur"],
+      ["Yield", "22 kt"],
+      ["Type", "Uranium, first Chinese test"],
+      ["Western code name", "CHIC-1, device 596"]
+    ],
+    "more": [
+      "Less than three years later, test number 6 reached 3.3 Mt. This entry is that first explosion, not a missile of today."
+    ]
+  },
+  "cn-h6": {
+    "facts": [
+      ["When", "17 June 1967, Lop Nur"],
+      ["Measured yield", "3.3 Mt"],
+      ["Test delivery", "Dropped from an H-6"]
+    ],
+    "more": [
+      "The first Chinese thermonuclear explosion. It is a measured historical device: it should not be read as the yield of a DF-5 or a DF-41, which remain separate estimates."
+    ]
+  },
+  "df5": {
+    "facts": [
+      ["Missile", "DF-5, silo-based ICBM"],
+      ["In service", "Since the early 1980s"],
+      ["Single-warhead version", "Estimates between 1 and 5 Mt"],
+      ["DF-5B", "Credited with several warheads, unit yield unknown"]
+    ],
+    "more": [
+      "No official figure. 4 Mt is a central study value for the single-warhead version. For a MIRV of the B version the nominal value should be lowered: there is no public figure."
+    ]
+  },
+  "df41": {
+    "facts": [
+      ["Missile", "DF-41"],
+      ["Class", "Mobile ICBM, also silo-based in surveys"],
+      ["Warheads", "Credited with MIRVs, unit yields not published"],
+      ["Nominal study value", "150 kt, an order of magnitude, not a measurement"]
+    ],
+    "more": [
+      "It is among the most opaque Chinese systems. Narrowing the range would be fiction. The entry serves to put a modern ICBM on the map with an honest label."
+    ]
+  },
+  "smiling": {
+    "facts": [
+      ["When", "18 May 1974, Pokhran"],
+      ["Name", "Smiling Buddha, an experiment described as peaceful"],
+      ["Yield", "Claimed at around 12 kt, external estimates lower, often about 8"]
+    ],
+    "more": [
+      "It is the first Indian test. The “disputed” label or the wide range, where present, holds together the official statement and the remote measurements. It did not immediately become a deployed arsenal."
+    ]
+  },
+  "jericho": {
+    "facts": [
+      ["Status", "Israel neither confirms nor denies the arsenal"],
+      ["Credited delivery vehicles", "Jericho missiles, and jet aircraft"],
+      ["Study yield", "40 kt, a point within a very wide range"]
+    ],
+    "more": [
+      "There is no official data sheet from which to copy mass, yield or photograph. Any narrower figure would be invented. The entry is in the archive because surveys treat the programme as known, not because its details are known."
+    ]
+  },
+  "nk2017": {
+    "facts": [
+      ["When", "3 September 2017, Punggye-ri"],
+      ["Yield", "Estimates between about 70 and 250 kt; nominal study value 140"],
+      ["Claim", "Thermonuclear test. Remote measurements do not establish the design"]
+    ],
+    "more": [
+      "It is by far the most powerful North Korean test. According to open analyses, the Punggye-ri site was damaged by it. The range is kept wide on purpose."
+    ]
+  },
+  "hwasong15": {
+    "facts": [
+      ["Missiles", "Hwasong-15 and, later, Hwasong-17"],
+      ["Class", "ICBM, in development and testing"],
+      ["Warhead", "There is no official yield for the payload"],
+      ["Nominal study value", "100 kt, an order of magnitude"]
+    ],
+    "more": [
+      "The launches demonstrate range and delivery vehicle, not the yield of a deployed warhead. Keeping 100 kt is a study choice, marked as an estimate."
+    ]
+  },
+  "sa-devices": {
+    "facts": [
+      ["Built", "Six devices"],
+      ["Type declared after dismantlement", "Uranium gun type"],
+      ["Reconstructed mass", "Around one tonne"],
+      ["Estimated yield", "10–20 kt"],
+      ["End", "Dismantled in 1989–1991, IAEA verification"]
+    ],
+    "more": [
+      "The only arsenal built and then abolished in its entirety. There was no acknowledged test. The Vela flash of 1979 remains a disputed episode and is not counted here as evidence of these six devices. No assembly details: they are not needed to read the effects."
+    ]
+  }
+}

@@ -1,12 +1,11 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
 import "@/styles.css";
-import { App } from "@/App";
-import { startRouter } from "@/state/router";
+import { loadLanguage } from "@/i18n";
 
-startRouter();
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// the texts of the chosen language first: the modules read them while they load
+loadLanguage()
+  .catch(() => undefined)
+  .then(() => import("@/start"))
+  .then((m) => m.start());
+
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  window.addEventListener("load", () => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined));

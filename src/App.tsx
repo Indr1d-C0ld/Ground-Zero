@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { BookOpen, Check, Images, Library, Link2, Map as MapIcon, Moon, ScrollText, Sun } from "lucide-react";
-import { SimulationProvider } from "@/hooks/useSimulation";
+import { BookOpen, Check, FileText, GraduationCap, Images, Library, Link2, Map as MapIcon, Moon, ScrollText, Sun } from "lucide-react";
+import { LANG, loadTexts, setLanguage } from "@/i18n";
+import { PinnedEngine, SimulationProvider } from "@/hooks/useSimulation";
 import { useWeather } from "@/hooks/useWeather";
 import { currentScenario, encodeScenario, redo, setTheme, undo, useStore, type View } from "@/state/store";
 import { Simulator } from "@/components/sim/Simulator";
@@ -9,13 +10,13 @@ import { showShared } from "@/state/router";
 import { cx } from "@/components/ui";
 
 // The simulator opens first; the reading sections load when they are opened.
-const Encyclopedia = lazy(() => import("@/components/views/Encyclopedia").then((m) => ({ default: m.Encyclopedia })));
-const Archive = lazy(() => import("@/components/views/Archive").then((m) => ({ default: m.Archive })));
-const History = lazy(() => import("@/components/views/History").then((m) => ({ default: m.History })));
+const Encyclopedia = lazy(() => loadTexts().then(() => import("@/components/views/Encyclopedia")).then((m) => ({ default: m.Encyclopedia })));
+const Archive = lazy(() => loadTexts().then(() => import("@/components/views/Archive")).then((m) => ({ default: m.Archive })));
+const History = lazy(() => loadTexts().then(() => import("@/components/views/History")).then((m) => ({ default: m.History })));
+const Report = lazy(() => import("@/components/views/Report").then((m) => ({ default: m.Report })));
 const Gallery = lazy(() => import("@/components/views/Gallery").then((m) => ({ default: m.Gallery })));
 
 const VIEWS: { id: View; label: string; icon: typeof MapIcon }[] = [
-  { id: "sim", label: "Simulatore", icon: MapIcon },
   { id: "enciclopedia", label: "Enciclopedia", icon: BookOpen },
   { id: "archivio", label: "Archivio armi", icon: Library },
   { id: "storia", label: "Storia e dati", icon: ScrollText },
@@ -27,6 +28,7 @@ export function App() {
   const view = useStore((s) => s.view);
   const set = useStore((s) => s.set);
   const theme = useStore((s) => s.theme);
+  const lesson = useStore((s) => s.lesson);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
@@ -51,29 +53,33 @@ export function App() {
   }, []);
   return (
     <SimulationProvider>
-      <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
-        <header className="no-print flex shrink-0 items-center gap-2 border-b sm:gap-4 border-line px-4 py-2">
+      <PinnedEngine />
+      <div className="app-shell flex h-dvh flex-col overflow-hidden bg-bg text-fg">
+        <header className="no-print flex shrink-0 items-center gap-2 border-b border-line px-4 py-2 max-sm:gap-0.5 max-sm:px-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Logo />
+            <span className="max-sm:hidden">
+              <Logo />
+            </span>
             <div className="min-w-0 max-sm:hidden">
               <p className="font-serif text-[21px] leading-none tracking-tight">Ground Zero</p>
               <p className="hidden truncate text-[11px] text-muted md:block">Osservatorio sugli effetti delle armi nucleari · stime educative, non previsioni</p>
             </div>
           </div>
           <nav className="ml-auto flex min-w-0 gap-0.5 overflow-x-auto">
+            <NavBtn icon={MapIcon} label="Simulatore" on={view === "sim" && !lesson} onClick={() => (lesson && view === "sim" ? useStore.getState().closeLesson() : set({ view: "sim" }))} />
+            <NavBtn icon={GraduationCap} label="Lezioni" on={view === "sim" && !!lesson} onClick={() => (lesson ? set({ view: "sim" }) : useStore.getState().startLesson(null))} />
             {VIEWS.map((v) => (
-              <button
-                key={v.id}
-                onClick={() => set({ view: v.id })}
-                className={cx("flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px]", view === v.id ? "bg-surface-2 text-fg ring-1 ring-line-strong" : "text-muted hover:text-fg")}
-              >
-                <v.icon className={cx("size-4", view === v.id && "text-ember")} />
-                <span className="max-md:hidden">{v.label}</span>
-              </button>
+              <NavBtn key={v.id} icon={v.icon} label={v.label} on={view === v.id} onClick={() => set({ view: v.id })} />
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1">
+            <IconBtn title="Rapporto: stampa, PDF, CSV" active={view === "rapporto"} onClick={() => set({ view: "rapporto" })}>
+              <FileText className="size-4" />
+            </IconBtn>
             <ShareButton />
+            <button title={LANG === "it" ? "Read this site in English" : "Leggi il sito in italiano"} lang={LANG === "it" ? "en" : "it"} onClick={() => setLanguage(LANG === "it" ? "en" : "it")} className="num grid size-9 place-items-center rounded-lg text-[12px] text-muted hover:bg-surface-2 hover:text-fg max-sm:size-8">
+              {LANG === "it" ? "EN" : "IT"}
+            </button>
             <IconBtn title={theme === "dark" ? "Tema chiaro" : "Tema scuro"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </IconBtn>
@@ -88,6 +94,7 @@ export function App() {
             {view === "archivio" && <Archive />}
             {view === "storia" && <History />}
             {view === "galleria" && <Gallery />}
+            {view === "rapporto" && <Report />}
           </Suspense>
         </main>
       </div>
@@ -95,9 +102,18 @@ export function App() {
   );
 }
 
-function IconBtn({ children, title, onClick }: { children: ReactNode; title: string; onClick: () => void }) {
+function NavBtn({ icon: Icon, label, on, onClick }: { icon: typeof MapIcon; label: string; on: boolean; onClick: () => void }) {
   return (
-    <button title={title} onClick={onClick} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg">
+    <button title={label} aria-current={on ? "page" : undefined} onClick={onClick} className={cx("flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] max-sm:px-1.5", on ? "bg-surface-2 text-fg ring-1 ring-line-strong" : "text-muted hover:text-fg")}>
+      <Icon className={cx("size-4", on && "text-ember")} />
+      <span className="max-lg:hidden">{label}</span>
+    </button>
+  );
+}
+
+function IconBtn({ children, title, onClick, active }: { children: ReactNode; title: string; onClick: () => void; active?: boolean }) {
+  return (
+    <button title={title} onClick={onClick} className={cx("grid size-9 place-items-center rounded-lg hover:bg-surface-2 hover:text-fg max-sm:size-8", active ? "text-ember" : "text-muted")}>
       {children}
     </button>
   );

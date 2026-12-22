@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { t as tr } from "@/i18n";
 import { ARSENALS, TESTS, TIMELINE } from "@/data/encyclopedia";
 import { useStore, type HistoryTab } from "@/state/store";
 import { useTitle } from "@/hooks/useTitle";
@@ -186,7 +187,10 @@ function Tests() {
   const yr = (d: string) => Number(d.slice(0, 4)) + Number(d.slice(5, 7) || 6) / 12;
   const sx = (y: number) => m.l + ((y - 1944) / (2020 - 1944)) * (W - m.l - m.r);
   const sy = (kt: number) => H - m.b - ((Math.log10(Math.max(kt, 0.001)) + 1) / 6) * (H - m.t - m.b);
-  const colorOf = (c: string) => COUNTRIES.find((x) => c.startsWith(x.label.split(" ")[0]) || x.label.includes(c))?.color ?? "var(--muted)";
+  const colorOf = (c: string) => {
+    const name = tr(c);
+    return COUNTRIES.find((x) => x.label.split(" / ").includes(name))?.color ?? "var(--muted)";
+  };
   const [hover, setHover] = useState<string | null>(null);
   return (
     <div>
@@ -261,7 +265,7 @@ function Tests() {
                   <span className="mr-1.5 inline-block size-2 rounded-full" style={{ background: colorOf(t.country) }} />
                   {t.country}
                 </td>
-                <td className="pr-3 text-muted">{t.type}</td>
+                <td className="pr-3 text-muted">{tr(t.type)}</td>
                 <td className="num text-right whitespace-nowrap">{formatYield(t.yieldKt)}</td>
                 <td className="pl-3">
                   <button

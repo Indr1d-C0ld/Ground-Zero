@@ -1,0 +1,17 @@
+{
+  "name": "Ground Zero",
+  "short_name": "Ground Zero",
+  "description": "Osservatorio educativo sugli effetti delle armi nucleari: simulatore, scena 3D, enciclopedia e archivio.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "categories": ["education", "reference"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

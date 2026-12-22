@@ -1,3 +1,4 @@
+import type { WindLevel } from "@/lib/physics/wind";
 import type { Soil } from "@/lib/physics/core";
 
 export type BurstKind = "air-opt" | "air" | "surface" | "subsurface" | "underwater" | "high";
@@ -30,12 +31,15 @@ export type WeatherSnap = {
   windFromDeg: number | null;
   visibilityM: number | null;
   elevationM: number | null;
+  /** Winds up to the stratosphere, sorted by height. */
+  aloft?: WindLevel[];
   /** When it was read (ISO), kept with saved and shared scenarios. */
   at?: string;
 };
 
 export type Environment = {
-  windMode: "meteo" | "manual";
+  /** quota = effective wind through the cloud; meteo = wind at 10 m. */
+  windMode: "quota" | "meteo" | "manual";
   windMs: number;
   windFrom: number;
   atmoMode: "meteo" | "manual";
@@ -103,4 +107,6 @@ export type ResolvedAtmo = {
   windMs: number;
   windFromDeg: number;
   downwindDeg: number;
+  /** Fanning of the plume by wind shear, degrees; only with winds aloft. */
+  shearDeg?: number;
 };

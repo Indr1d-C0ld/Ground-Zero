@@ -1,0 +1,137 @@
+<div align="center">
+
+# Ground Zero
+
+**An educational observatory on the effects of nuclear weapons**
+
+Map simulator · 3D scene · Encyclopedia · Historical archive · Data
+
+*Order-of-magnitude estimates, for study. Not a prediction, not a planning tool.*
+
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![Test](https://github.com/Indr1d-C0ld/Ground-Zero/actions/workflows/test.yml/badge.svg)](https://github.com/Indr1d-C0ld/Ground-Zero/actions/workflows/test.yml)
+![Languages: Italian, English](https://img.shields.io/badge/languages-italiano%20%7C%20English-009246)
+![three.js](https://img.shields.io/badge/three.js-3D%20scene-black)
+
+[Italiano](README.md) · **English** · [Open the site](https://timrouter.dns.army/ground-zero/?lang=en)
+
+![Castle Bravo in the three-dimensional scene](docs/screenshots/13-scena-3d-bravo.jpg)
+
+</div>
+
+---
+
+## What it is
+
+Ground Zero puts on a map the orders of magnitude published in half a century of open literature on the effects of nuclear weapons: the Glasstone and Dolan manual, Brode's approximations, the 1979 report of the Office of Technology Assessment, the dosimetry of Hiroshima and Nagasaki, the climate studies by Robock, Toon and Xia.
+
+It is made for study: to understand **why** an air burst and a surface burst have such different consequences, why the radius grows only with the cube root of the yield, why fallout depends on the wind more than on the bomb, and why a shelter changes survival so much. Every panel links to the encyclopedia chapter that explains the physics behind it.
+
+Each section has its own address: `#/simulatore/bravo`, `#/simulatore/bravo/3d`, `#/lezioni/vento`, `#/rapporto`, `#/enciclopedia/fallout`, `#/archivio/tsar`, `#/storia/arsenali`, `#/immagini/nube`.
+
+The application runs entirely in the browser. External requests are only for maps and weather: tiles and satellite imagery (Esri), relief (AWS Terrain Tiles) and buildings (OpenFreeMap) for the 3D scene, weather and winds (Open-Meteo). The city catalogue, weapons, texts and photographs travel with the page.
+
+It grew out of an earlier study made with Grok, then called “Atlante”, kept untouched in [`pre_asssets/grok-workspace/`](pre_asssets/grok-workspace/).
+
+## The simulator
+
+![The simulator in English, on the Nagasaki case](docs/screenshots/16-english.jpg)
+
+- **Scenarios**: one or more detonations, with a weapon from the archive or any yield from 1 t to 100 Mt, fission fraction and delay; six types of burst; eleven documented cases, from Hiroshima to Starfish Prime; 34,000 cities; undo and redo; scenarios saved in the browser or shared with a link.
+- **Environment**: current weather at the point or manual values. The fallout wind is Glasstone's “effective wind” (§9.84), computed from winds between the ground and 24 km. Historic cases never use today's weather.
+- **People**: split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
+- **Results**: deaths with an uncertainty range, injured, homeless, people to evacuate; a point probe with the sequence of what arrives and the chance of survival; radial profiles; timeline; cities; limits of the model.
+- **Map**: seven base maps, labelled rings, fallout by dose or rate, casualty map, animated timeline, light and dark themes, a layout made for phones too.
+
+## The three-dimensional scene
+
+![Hiroshima in the three-dimensional scene, 45 seconds after the burst](docs/screenshots/12-scena-3d-hiroshima.jpg)
+
+The **3D** button rebuilds the real place, with relief, satellite imagery and buildings, and puts the computed effects in it:
+
+- flash, fireball, blast wave racing over the ground, fires, stem and mushroom cloud, fallout downwind, each with the size and timing given by the model (the rise of the cloud follows Glasstone fig. 2.12);
+- a volumetric cloud computed in real time on the graphics card, with an exposure that closes at the flash as a film camera would;
+- an automatic director or a free camera, with views from the ground, from above, near ground zero, wide, and from the probe;
+- day, sunset and night, three quality levels, rings and fallout laid on the terrain, image export.
+
+It needs a browser with WebGL 2. It is a scale representation of the computed quantities, not a fluid dynamics simulation: buildings do not collapse and relief does not shield the wave.
+
+## Lessons, comparison, report
+
+![A guided lesson with two scenarios side by side](docs/screenshots/14-lezioni-confronto.jpg)
+
+- **Guided lessons**: six short paths. Each step sets up the simulator and says what to look at, with questions and explanations; on leaving, your own scenario comes back.
+- **Comparison**: set a scenario aside and compare it with the next, number by number, with two maps at the same scale.
+- **Report**: an A4 page with map, parameters, zones, cloud, casualties, cities, limits and sources, to print or save as PDF; all the results in CSV; the scenario in a JSON file that can be reopened.
+
+![The printable report](docs/screenshots/15-rapporto.jpg)
+
+## Encyclopedia, history, archive
+
+- **Encyclopedia**: 22 chapters with tables, formulas, sources and figures; a glossary of 79 entries; text search.
+- **History and data**: about a hundred events from 1896 to December 2026; arsenals by country 1945–2026 (FAS series); 61 notable detonations.
+- **Archive**: 134 weapon entries from open sources, each with the reliability of its figures.
+- **Images**: 101 photographs and documents in the public domain or under a free licence, with author, licence and source.
+
+The material covers effects, history, politics and medicine. **It contains no information on the design, materials or assembly of weapons**; no image shows injured people or victims.
+
+## The model
+
+All formulas are approximations of published curves.
+
+| Effect | Model | Reference |
+|---|---|---|
+| Overpressure | Brode's analytic approximation, ±10% on Glasstone's curves; Sachs scaling | Brode 1986 |
+| Dynamic pressure, wind, front speed | Rankine–Hugoniot relations, γ = 1.4 | Glasstone ch. 3 |
+| Fireball | R ≈ 55 m · Y^0.4 (air), ≈ 70 m · Y^0.4 (surface) | Glasstone §2.05 |
+| Heat | Q = f · Y · τ / 4πR², with visibility, humidity and clouds; burn thresholds that grow with pulse length | Glasstone ch. 7 |
+| Prompt radiation | Gamma plus neutrons with exponential attenuation in air | Glasstone fig. 8.33 |
+| Fallout | Idealised curves for eight H+1 rates; decay t^−1.2; dose over a time window | Glasstone table 9.93, §9.94–9.98 |
+| Effective wind | Mean of the average wind below the cloud base and below its top | Glasstone §9.84 |
+| Craters | Curves for dry and wet soil, coral reef fitted to Ivy Mike and Castle Bravo | Glasstone fig. 6.72 |
+| Mushroom cloud | Top, base, diameter and rise as a function of yield | Glasstone fig. 2.12, 2.16, 9.96 |
+| EMP (high altitude) | Line-of-sight horizon R ≈ √(2 · Rₑ · h) | Glasstone ch. 11 |
+
+Casualties combine probit curves for each shelter condition, fitted to the OTA 1979 bands for blast, to Glasstone for burns and to the Hiroshima and Nagasaki dosimetry for radiation. The central estimate always comes with a range from ×0.4 to ×2.5.
+
+| Case | Ground Zero | Reference |
+|---|---|---|
+| 15 kt at 580 m, 5 psi radius | 1.61 km | ≈ 1.6 km (Hiroshima) |
+| 1 Mt at optimum height, 5 psi radius | 6.7 km | ≈ 7 km (Glasstone) |
+| Hiroshima, civilian deaths | ≈ 86,000 | 68,000 in early estimates; 90,000–140,000 by December 1945, military and workers included |
+| Nagasaki, civilian deaths | ≈ 39,000 | 38,000 in early estimates; 60,000–80,000 by December 1945 |
+| Sedan, crater | 390 × 111 m | 390 × 98 m |
+| OTA Detroit, 1 Mt air burst | ≈ 370,000 | ≈ 470,000 (OTA 1979) |
+| OTA Leningrad, 1 Mt air burst | ≈ 1.4 million | ≈ 890,000 (OTA 1979) |
+
+The two OTA studies use today's population. The full table is in the [Italian README](README.md#verifiche-sui-casi-storici).
+
+**Limits.** Flat terrain; a single wind, so with strong wind shear the real plume fans out; today's population with no difference between day and night. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+
+## Languages, installation, offline use
+
+- **Italian and English**, long texts included: the site follows the browser's language, the button at the top changes it, `?lang=en` or `?lang=it` in the address fixes it.
+- **Installable** as an application from Chrome, Edge, Safari and Android.
+- **Offline** you still have the simulator, lessons, encyclopedia and archive, with coastlines in place of the map and the photographs already seen. The 3D scene and the weather need the network.
+
+The code is written in Italian: at build time `tools/i18n.mjs` recognises the sentences listed in `src/data/en/ui.json` and links them to their translation. `node tools/i18n.mjs` lists those still to translate, and a test fails if one is missing.
+
+## Running it
+
+Requires Node.js 20 or later.
+
+```bash
+git clone https://github.com/Indr1d-C0ld/Ground-Zero.git
+cd Ground-Zero
+npm install
+npm run dev        # http://127.0.0.1:5187
+npm test           # the model against Glasstone's tables and the historic cases
+npm run build      # static site in dist/
+```
+
+## Licences and credits
+
+- **Code and texts**: © the authors of Ground Zero, [GNU General Public License v3.0 or later](LICENSE).
+- **Images** (`public/media/`): not covered by the GPL. Each keeps its own licence, shown under every image and in [`src/data/gallery.json`](src/data/gallery.json).
+- **Data**: Natural Earth (public domain); GeoNames cities15000 and Open-Meteo (CC BY 4.0); map tiles and satellite imagery © Esri and suppliers, under Esri's terms; relief from Terrain Tiles on AWS; buildings © OpenStreetMap, OpenMapTiles, OpenFreeMap.
+- **three.js**: MIT. **Fonts**: Outfit, Newsreader, JetBrains Mono, SIL Open Font License.

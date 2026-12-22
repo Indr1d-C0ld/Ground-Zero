@@ -1,3 +1,4 @@
+import { EN } from "@/i18n";
 import { asset } from "@/lib/asset";
 
 export type PhotoKind = "dispositivo" | "vettore" | "prova";
@@ -211,7 +212,10 @@ export const PHOTOS: Record<string, ArchivePhoto> = {
 };
 
 // Public files are served under the deploy base path.
-for (const p of Object.values(PHOTOS)) p.src = asset(p.src);
+for (const p of Object.values(PHOTOS)) {
+  p.src = asset(p.src);
+  Object.assign(p, EN.images?.photos[p.id]);
+}
 
 export function photosById(ids: string[] | undefined): ArchivePhoto[] {
   if (!ids) return [];

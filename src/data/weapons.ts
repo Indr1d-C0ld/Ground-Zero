@@ -1,3 +1,5 @@
+import { EN, t } from "@/i18n";
+
 export type Origin =
   | "US"
   | "SU"
@@ -64,6 +66,8 @@ export const ORIGIN_LABEL: Record<Origin, string> = {
   KP: "Corea del Nord",
   ZA: "Sudafrica",
 };
+
+for (const k of Object.keys(ORIGIN_LABEL) as Origin[]) ORIGIN_LABEL[k] = t(ORIGIN_LABEL[k]);
 
 const W: Weapon[] = [
   {
@@ -224,7 +228,7 @@ const W: Weapon[] = [
     status: "ritirato",
     year: 1951,
     retired: 1957,
-    yMin: 15,
+    yMin: 25,
     yNom: 25,
     yMax: 30,
     confidence: "stimata",
@@ -283,9 +287,9 @@ const W: Weapon[] = [
     status: "ritirato",
     year: 1954,
     retired: 1954,
-    yMin: 5,
-    yNom: 6.9,
-    yMax: 7,
+    yMin: 5000,
+    yNom: 6900,
+    yMax: 7000,
     confidence: "stimata",
     fission: 0.5,
     massKg: 14000,
@@ -376,7 +380,7 @@ const W: Weapon[] = [
     form: "bomb",
     summary: "Famiglia longeva: da circa 70 kt fino a 1,45 Mt, usata su bombardieri e in versioni missile.",
     history:
-      "Le mod (mod 0, 1, 2…) coprono impieghi diversi, incluso il missile Hound Dog e alcuni impieghi NATO. Il nominale di studio, 350 kt, è un valore intermedio, non «la» B28. Due esemplari andarono perduti a Palomares (1966) e uno a Thule (1968).",
+      "Le mod (mod 0, 1, 2…) coprono impieghi diversi, incluso il missile Hound Dog e alcuni impieghi NATO. Il nominale di studio, 350 kt, è un valore intermedio, non «la» B28. Quattro esemplari caddero a Palomares (1966), tutti ritrovati, e quattro andarono distrutti a Thule (1968).",
   },
   {
     id: "mk36",
@@ -523,7 +527,7 @@ const W: Weapon[] = [
     year: 1968,
     yMin: 0.3,
     yNom: 50,
-    yMax: 340,
+    yMax: 400,
     confidence: "dichiarata",
     fission: 0.5,
     massKg: 320,
@@ -531,9 +535,9 @@ const W: Weapon[] = [
     diameterM: 0.34,
     delivery: "Aerei tattici e strategici; versioni di penetrazione",
     form: "thin",
-    summary: "La bomba nucleare americana ancora in servizio. Resa variabile da 0,3 kt fino a circa 340 kt secondo la mod.",
+    summary: "La bomba nucleare americana ancora in servizio. Resa variabile da 0,3 kt fino a circa 400 kt secondo la mod.",
     history:
-      "Le mod 3 e 4 sono tattiche (fino a circa 170 kt nelle rassegne FAS). La mod 7 arriva più in alto, intorno a 340 kt. La mod 11 è una versione di penetrazione. La mod 12, in ingresso, concentra il rendimento sulle opzioni basse, spesso citate fino a 50 kt. Alcune B61 sono schierate in Europa sotto doppia chiave NATO: restano armi statunitensi. Il nominale di studio, 50 kt, è una scelta intermedia, non un valore unico dell'arma.",
+      "La mod 12, completata nel dicembre 2024, ha rese fino a circa 50 kt e sostituisce le mod 3 e 4, tattiche (fino a circa 170 e 50 kt), e la mod 7, strategica (circa 340–360 kt): secondo la FAS nel 2026 queste non sono più schierate e ne restano pochi esemplari. La mod 13, in produzione dal maggio 2025, torna a circa 360 kt. La mod 11 è la versione di penetrazione, stimata intorno a 400 kt. Circa 100 B61-12 sono in Europa, in parte destinate ad aerei di paesi NATO: restano armi statunitensi. Il nominale di studio, 50 kt, è una scelta intermedia, non un valore unico dell'arma.",
   },
   {
     id: "b83",
@@ -782,11 +786,11 @@ const W: Weapon[] = [
     confidence: "dichiarata",
     fission: 1,
     massKg: 23,
-    delivery: "Lanciatore senza rinculo M388",
+    delivery: "Cannoni senza rinculo M28 e M29, proiettile M388",
     form: "device",
     summary: "10–20 tonnellate. L'arma nucleare più piccola mai schierata, un proiettile da fanteria.",
     history:
-      "Il Davy Crockett aveva un raggio d'azione di pochi chilometri: l'equipaggio era vicino agli effetti. È l'esempio didattico in cui la radiazione pronta domina sull'onda d'urto. La massa spesso citata del proiettile è circa 23 kg.",
+      "Il Davy Crockett aveva un raggio d'azione di pochi chilometri: l'equipaggio era vicino agli effetti. È l'esempio didattico in cui la radiazione pronta domina sull'onda d'urto. La sola testata W54 pesava circa 23 kg, il proiettile M388 completo circa 34.",
   },
   {
     id: "w54-sadm",
@@ -961,7 +965,7 @@ const W: Weapon[] = [
     delivery: "Missile aria-superficie AGM-69 SRAM",
     form: "cruise",
     summary: "Circa 170–200 kt. Missile da bombardamento a corto raggio lanciato dai B-52 e dagli FB-111.",
-    history: "Pensato per aprire corridoi nelle difese e colpire obiettivi tattici strategici. Ritirato nel 1990.",
+    history: "Pensato per aprire corridoi nelle difese e colpire obiettivi tattici e strategici. Ritirato nel 1990.",
   },
   {
     id: "w70",
@@ -1207,14 +1211,14 @@ const W: Weapon[] = [
     status: "mai schierato",
     year: 1991,
     yMin: 10,
-    yNom: 300,
-    yMax: 300,
+    yNom: 100,
+    yMax: 100,
     confidence: "stimata",
     fission: 0.5,
-    delivery: "SRAM II / SICBM, programmi cancellati",
+    delivery: "SRAM-T, programma cancellato",
     form: "rv",
-    summary: "Testata prevista per il SRAM II e discussa per altri vettori. Cancellata nel 1991.",
-    history: "Non fu schierata. 300 kt è l'ordine di grandezza citato per il requisito SRAM II; la fascia bassa registra l'incertezza.",
+    summary: "Testata prevista per lo SRAM-T, la variante tattica del missile SRAM II. Cancellata nel settembre 1991.",
+    history: "Non fu schierata. Le fonti aperte indicano due rese, 10 e 100 kt. Lo SRAM II strategico avrebbe avuto un'altra testata, la W89, cancellata insieme.",
   },
   {
     id: "b90",
@@ -1230,7 +1234,7 @@ const W: Weapon[] = [
     fission: 0.5,
     delivery: "Bomba nucleare di profondità, cancellata",
     form: "bomb",
-    summary: "Sostituto previsto della B57 nel ruolo antisommergibile. Programma chiuso prima del schieramento.",
+    summary: "Sostituto previsto della B57 nel ruolo antisommergibile. Programma chiuso prima dello schieramento.",
     history: "Le rese ipotizzate in letteratura variano molto. Intervallo largo, nominale 20 kt, tutto marcato come stima.",
   },
   {
@@ -1446,9 +1450,8 @@ const W: Weapon[] = [
     aka: "SS-18 mod 4/5",
     origin: "SU",
     kind: "missile",
-    status: "ritirato",
+    status: "in servizio",
     year: 1979,
-    retired: 2020,
     yMin: 500,
     yNom: 550,
     yMax: 750,
@@ -1457,7 +1460,7 @@ const W: Weapon[] = [
     delivery: "10 testate, ICBM pesante",
     form: "rv",
     summary: "Versione a 10 testate, ciascuna stimata fra 500 e 750 kt.",
-    history: "È questa, più della monotestata da decine di megaton, l'immagine operativa dell'SS-18 nella tarda guerra fredda.",
+    history: "È questa, più della monotestata da decine di megaton, l'immagine operativa dell'SS-18 nella tarda guerra fredda. L'ultima versione, l'R-36M2 del 1988, risulta ancora schierata: il Bulletin of the Atomic Scientists stima 34 lanciatori nel 2025 e 40 nel 2026, in attesa del Sarmat.",
   },
   {
     id: "ss19",
@@ -1769,7 +1772,7 @@ const W: Weapon[] = [
     form: "bomb",
     summary: "Circa 1–1,1 Mt. Testata britannica derivata da progetto americano (Red Snow) per Yellow Sun e per il missile Blue Steel.",
     history:
-      "La Mk.1, con la testata interim Green Grass, era meno raffinata e intorno a 400 kt: è raccolta qui come contesto, non come voce separata. Red Snow è la versione che definì la forza strategica britannica degli anni Sessanta.",
+      "La Mk.1, con la testata interim Green Grass, era meno raffinata e intorno a 400 kt: ha una scheda a parte, Green Grass. Red Snow è la versione che definì la forza strategica britannica degli anni Sessanta.",
   },
   {
     id: "green-grass",
@@ -1807,7 +1810,7 @@ const W: Weapon[] = [
     delivery: "Bomba tattica e di profondità",
     form: "bomb",
     summary: "Versione tattica della WE.177, circa 0,5 e 10 kt.",
-    history: "Usata da aeronautica e marina, anche nel ruolo antisommergibile. È l'ultima bomba nucleare britannica.",
+    history: "Usata da aeronautica e marina, anche nel ruolo antisommergibile. La Marina la ritirò nel 1992. La famiglia WE.177, uscita di servizio nel 1998, è l'ultima bomba nucleare britannica.",
   },
   {
     id: "we177b",
@@ -1835,16 +1838,16 @@ const W: Weapon[] = [
     kind: "gravità",
     status: "ritirato",
     year: 1973,
-    retired: 1992,
+    retired: 1998,
     yMin: 190,
     yNom: 200,
     yMax: 200,
     confidence: "stimata",
     fission: 0.5,
-    delivery: "Marina, Buccaneer",
+    delivery: "RAF in Germania: Jaguar, poi Tornado",
     form: "bomb",
-    summary: "Versione navale, circa 200 kt.",
-    history: "Meno citata della B. Ritirata nei primi anni Novanta.",
+    summary: "Versione tattica della RAF, circa 190–200 kt.",
+    history: "Meno citata della B. Fu assegnata alla sola RAF Germany e ritirata entro il 1998.",
   },
   {
     id: "holbrook",
@@ -1868,7 +1871,7 @@ const W: Weapon[] = [
   {
     id: "chevaline",
     name: "Chevaline",
-    aka: "ET.317",
+    aka: "Polaris A3TK",
     origin: "UK",
     kind: "slbm",
     status: "ritirato",
@@ -1876,13 +1879,13 @@ const W: Weapon[] = [
     retired: 1996,
     yMin: 150,
     yNom: 200,
-    yMax: 200,
+    yMax: 225,
     confidence: "stimata",
     fission: 0.5,
     delivery: "Polaris britannico, due testate indurite",
     form: "rv",
-    summary: "Testata del Polaris britannico nell'era Chevaline. Stima intorno a 200 kt.",
-    history: "Chevaline era un programma di penetrazione delle difese di Mosca, reso pubblico solo nel 1980. Il rendimento è di letteratura.",
+    summary: "Testata del Polaris britannico nell'era Chevaline. Stime intorno a 200–225 kt.",
+    history: "Chevaline era un programma di penetrazione delle difese di Mosca, reso pubblico solo nel 1980. Non va confusa con la ET.317, la testata precedente, montata in tre esemplari sui primi Polaris britannici. Il rendimento è di letteratura.",
   },
   {
     id: "an11",
@@ -2292,7 +2295,7 @@ const W: Weapon[] = [
     delivery: "Pozzo, Pokhran-II",
     form: "device",
     summary: "Dispositivo a fissione dichiarato intorno a 12–15 kt nello stesso ciclo di test. Anche qui le stime sismiche sono più caute.",
-    history: "I test sub-kiloton dichiarati lo stesso giorno (0,2–0,6 kt) sono raccolti nella fascia bassa della voce, non come armi distinte: la loro realtà strumentale è essa stessa discussa.",
+    history: "I test sub-kiloton dichiarati lo stesso giorno (0,2–0,6 kt) non hanno una voce propria e restano fuori dalla fascia indicata qui: la loro realtà strumentale è essa stessa discussa.",
   },
   {
     id: "agni",
@@ -2580,13 +2583,13 @@ const W: Weapon[] = [
   },
 ];
 
-export const weapons: Weapon[] = W;
+export const weapons: Weapon[] = EN.weapons ? W.map((w) => ({ ...w, ...EN.weapons![w.id] })) : W;
 
 export function weaponById(id: string) {
   return weapons.find((w) => w.id === id);
 }
 
-export const BIBLIOGRAPHY: { title: string; note: string }[] = [
+export const BIBLIOGRAPHY: { title: string; note: string }[] = EN.bibliography ?? [
   {
     title: "Glasstone & Dolan, The Effects of Nuclear Weapons, 1977",
     note: "Manuale pubblico del Dipartimento della Difesa e dell'ERDA. Base di onda termica, radiazione e fallout.",

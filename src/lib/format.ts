@@ -1,10 +1,11 @@
+import { LANG, LOCALE } from "@/i18n";
 import type { Units } from "@/lib/model/types";
 
 // Building an Intl formatter is slow: one per number of decimals. "always" writes 4.700 like 47.000.
 const formatters = new Map<number, Intl.NumberFormat>();
 function nf(d = 0): Intl.NumberFormat {
   let f = formatters.get(d);
-  if (!f) formatters.set(d, (f = new Intl.NumberFormat("it-IT", { maximumFractionDigits: d, minimumFractionDigits: 0, useGrouping: "always" })));
+  if (!f) formatters.set(d, (f = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: 0, useGrouping: "always" })));
   return f;
 }
 
@@ -76,10 +77,11 @@ export function sig(n: number, figs: number) {
 }
 export const sigFigs = sig;
 
+const DIRS = (LANG === "en" ? "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW" : "N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO").split(" ");
+
 export function formatDeg(deg: number) {
-  const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
   const i = Math.round((((deg % 360) + 360) % 360) / 22.5) % 16;
-  return `${dirs[i]} ${Math.round(deg)}°`;
+  return `${DIRS[i]} ${Math.round(deg)}°`;
 }
 
 export function formatTime(s: number): string {
@@ -104,3 +106,5 @@ export function formatFluence(q: number): string {
   if (q <= 0) return "0";
   return `${nf(q < 1 ? 2 : q < 100 ? 1 : 0).format(q)} cal/cm²`;
 }
+
+export const formatWind = (ms: number) => nf(1).format(ms);

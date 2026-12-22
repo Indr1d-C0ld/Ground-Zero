@@ -1,3 +1,4 @@
+import { EN } from "@/i18n";
 import { PHOTOS } from "@/data/photos";
 import sizes from "@/data/images.json";
 import { asset } from "@/lib/asset";
@@ -22,7 +23,7 @@ export type GalleryItem = {
 
 // gallery.json is produced by the image research pass; tolerate its absence.
 const mods = import.meta.glob<{ default: Omit<GalleryItem, "mini">[] }>("./gallery.json", { eager: true });
-const extra: GalleryItem[] = Object.values(mods).flatMap((m) => (m.default ?? []).map((g) => ({ ...g, src: asset(g.src), ...imageInfo(asset(g.src)) })));
+const extra: GalleryItem[] = Object.values(mods).flatMap((m) => (m.default ?? []).map((g) => ({ ...g, ...EN.images?.gallery[g.id], src: asset(g.src), ...imageInfo(asset(g.src)) })));
 
 const PHOTO_TOPICS: Record<string, string[]> = {
   "little-boy": ["hiroshima", "manhattan"],
@@ -48,7 +49,7 @@ const legacy: GalleryItem[] = Object.values(PHOTOS).map((p) => ({
   kind: p.kind === "prova" ? "documento" : "foto",
   credit: p.credit,
   ...imageInfo(p.src),
-  license: /pubblico/i.test(p.credit) ? "Pubblico dominio" : "Licenza libera (vedi credito)",
+  license: /pubblico|public domain/i.test(p.credit) ? "Pubblico dominio" : "Licenza libera (vedi credito)",
 }));
 
 /** Thumbnail and size of an image, from its published path. Made by tools/miniature.py. */

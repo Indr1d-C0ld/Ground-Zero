@@ -1,12 +1,15 @@
 import { create } from "zustand";
+import { LESSONS, type Case } from "@/data/lessons";
 import { PRESETS } from "@/data/presets";
 import { weaponById } from "@/data/weapons";
 import { weatherKey } from "@/lib/weatherKey";
+import { formatYield } from "@/lib/format";
 import type { Detonation, Environment, LayerKey, Population, Thresholds, Units, WeatherSnap } from "@/lib/model/types";
 
 export type MapMode = "pan" | "move" | "add" | "probe";
-export type View = "sim" | "enciclopedia" | "archivio" | "storia" | "galleria";
+export type View = "sim" | "rapporto" | "enciclopedia" | "archivio" | "storia" | "galleria";
 export type HistoryTab = "cronologia" | "arsenali" | "test";
+export type ResultsTab = "sintesi" | "confronto" | "sonda" | "profili" | "nube" | "tempo" | "citta" | "note";
 export type MapStyleId = "buio" | "chiaro" | "atlas" | "strade" | "terreno" | "satellite" | "rilievo";
 
 export type Scenario = {
@@ -40,6 +43,22 @@ type State = Omit<Scenario, "weather"> & {
   encyclopediaChapter: string | null;
   archiveWeapon: string | null;
   historyTab: HistoryTab;
+  /** Scenario set aside to be compared with the one being edited. */
+  pinned: { label: string; scenario: Scenario } | null;
+  /** Guided lessons in the left panel: null = closed, id null = list. */
+  lesson: { id: string | null; step: number } | null;
+  /** Two maps side by side (needs a pinned scenario). */
+  split: boolean;
+  /** Side panels of the simulator, on wide screens. */
+  panelL: boolean;
+  panelR: boolean;
+  /** Playback: "compressa" squeezes two days into half a minute, the others are multiples of real time. */
+  speed: "compressa" | "1" | "10";
+  resultsTab: ResultsTab;
+  /** Map or 3D scene in the middle of the simulator. */
+  stage: "2d" | "3d";
+  daylight: "giorno" | "tramonto" | "notte";
+  quality3d: "alta" | "media" | "leggera";
   galleryTopic: string;
 
   set: (p: Partial<State>) => void;
@@ -54,7 +73,12 @@ type State = Omit<Scenario, "weather"> & {
   applyPreset: (id: string) => void;
   toggleLayer: (k: LayerKey) => void;
   fit: () => void;
+  pin: () => void;
+  swapPinned: () => void;
   openChapter: (id: string) => void;
+  startLesson: (id: string | null) => void;
+  goToStep: (step: number) => void;
+  closeLesson: () => void;
   saveScenario: (name: string) => void;
   loadScenario: (s: Scenario) => void;
   deleteSaved: (name: string) => void;
@@ -64,7 +88,7 @@ let counter = 1;
 export const newId = () => `d${Date.now().toString(36)}${(counter++).toString(36)}`;
 
 export const DEFAULT_ENV: Environment = {
-  windMode: "meteo",
+  windMode: "quota",
   windMs: 6,
   windFrom: 270,
   atmoMode: "meteo",
@@ -174,21 +198,56 @@ export function encodeScenario(s: Scenario): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+const finite = (v: unknown, a: number, b: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
+const BURSTS: Detonation["burst"][] = ["air-opt", "air", "surface", "subsurface", "underwater", "high"];
+
+/** Turns whatever came from a link or a file into a scenario the model can run, or null. */
+export function normaliseScenario(raw: unknown): Scenario | null {
+  const s = raw as Partial<Scenario> | null;
+  if (!s || typeof s !== "object" || !Array.isArray(s.dets)) return null;
+  const dets = s.dets
+    .filter((d) => d && typeof d === "object" && Number.isFinite(d.lat) && Number.isFinite(d.lon))
+    .slice(0, 60)
+    .map((d): Detonation => ({
+      id: String(d.id ?? newId()),
+      lat: finite(d.lat, -89, 89, 0),
+      lon: finite(d.lon, -180, 180, 0),
+      place: String(d.place ?? "").slice(0, 120),
+      weaponId: String(d.weaponId ?? ""),
+      yieldKt: finite(d.yieldKt, 0.001, 100_000, 15),
+      fission: finite(d.fission, 0, 1, 0.5),
+      burst: BURSTS.includes(d.burst) ? d.burst : "air-opt",
+      hobM: finite(d.hobM, 0, 600_000, 500),
+      burialM: finite(d.burialM, 0, 5000, 50),
+      waterDepthM: finite(d.waterDepthM, 0, 11_000, 30),
+      soil: d.soil === "umido" || d.soil === "corallo" ? d.soil : "secco",
+      delayS: finite(d.delayS, 0, 1e6, 0),
+    }));
+  if (!dets.length) return null;
+  return {
+    dets,
+    activeId: dets.some((d) => d.id === s.activeId) ? s.activeId! : dets[0].id,
+    env: { ...DEFAULT_ENV, ...s.env },
+    pop: { ...DEFAULT_POP, ...s.pop, mix: { ...DEFAULT_POP.mix, ...s.pop?.mix } },
+    weather: s.weather,
+    thr: { ...DEFAULT_THR, ...s.thr, thermal: { ...DEFAULT_THR.thermal, ...s.thr?.thermal } },
+  };
+}
+
 export function decodeScenario(hash: string): Scenario | null {
   try {
-    const b64 = hash.replace(/-/g, "+").replace(/_/g, "/");
-    const bin = atob(b64);
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    const s = JSON.parse(new TextDecoder().decode(bytes)) as Scenario;
-    if (!Array.isArray(s.dets) || s.dets.length === 0) return null;
-    return {
-      dets: s.dets.map((d) => ({ ...d, delayS: d.delayS ?? 0, soil: d.soil ?? "secco" })),
-      activeId: s.activeId ?? s.dets[0].id,
-      env: { ...DEFAULT_ENV, ...s.env },
-      pop: { ...DEFAULT_POP, ...s.pop, mix: { ...DEFAULT_POP.mix, ...s.pop?.mix } },
-      weather: s.weather,
-      thr: { ...DEFAULT_THR, ...s.thr, thermal: { ...DEFAULT_THR.thermal, ...s.thr?.thermal } },
-    };
+    const bin = atob(hash.replace(/-/g, "+").replace(/_/g, "/"));
+    return normaliseScenario(JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))));
+  } catch {
+    return null;
+  }
+}
+
+/** Reads a file written by "Esporta scenario". */
+export function readScenarioFile(text: string): Scenario | null {
+  try {
+    const j = JSON.parse(text) as { scenario?: unknown };
+    return normaliseScenario(j.scenario ?? j);
   } catch {
     return null;
   }
@@ -206,7 +265,7 @@ function initialScenario(): { scenario: Scenario; presetId: string | null } {
 export function currentScenario(): Scenario {
   const s = useStore.getState();
   const weather: Record<string, WeatherSnap> = {};
-  if (s.env.windMode === "meteo" || s.env.atmoMode === "meteo")
+  if (s.env.windMode !== "manual" || s.env.atmoMode === "meteo")
     for (const d of s.dets) {
       const key = weatherKey(d.lat, d.lon);
       const w = s.weather[key];
@@ -215,8 +274,16 @@ export function currentScenario(): Scenario {
   return { dets: s.dets, activeId: s.activeId, env: s.env, pop: s.pop, thr: s.thr, ...(Object.keys(weather).length ? { weather } : {}) };
 }
 
+let beforeLesson: { scenario: Scenario; presetId: string | null } | null = null;
+
+function caseScenario(c: Case): Scenario {
+  const s = presetScenario(c.preset);
+  return { ...s, dets: [{ ...s.dets[0], ...c.det }], env: { ...s.env, ...c.env }, pop: { ...s.pop, ...c.pop } };
+}
+
 const init = initialScenario();
 const prefs = loadPrefs();
+const matchMediaSafe = (q: string) => typeof matchMedia === "function" && matchMedia(q).matches;
 
 export const useStore = create<State>((set, get) => ({
   ...init.scenario,
@@ -238,6 +305,16 @@ export const useStore = create<State>((set, get) => ({
   encyclopediaChapter: null,
   archiveWeapon: null,
   historyTab: "cronologia",
+  pinned: null,
+  split: false,
+  lesson: null,
+  panelL: true,
+  panelR: true,
+  speed: "compressa",
+  resultsTab: "sintesi",
+  stage: "2d",
+  daylight: prefs.daylight ?? "giorno",
+  quality3d: prefs.quality3d ?? (matchMediaSafe("(pointer: coarse)") ? "leggera" : "alta"),
   galleryTopic: "",
 
   set: (p) => set(p),
@@ -278,6 +355,54 @@ export const useStore = create<State>((set, get) => ({
   },
   toggleLayer: (k) => set((s) => ({ layers: { ...s.layers, [k]: !s.layers[k] } })),
   fit: () => set((s) => ({ fitToken: s.fitToken + 1 })),
+  pin: () => {
+    const s = get();
+    const d = activeDet(s);
+    const label = [PRESETS.find((p) => p.id === s.presetId)?.label ?? d.place.split(",")[0], formatYield(d.yieldKt)].filter(Boolean).join(" · ");
+    set({ pinned: { label, scenario: currentScenario() }, resultsTab: "confronto" });
+  },
+  swapPinned: () => {
+    const s = get();
+    if (!s.pinned) return;
+    const back = s.pinned.scenario;
+    s.pin();
+    s.loadScenario(back);
+  },
+  startLesson: (id) => {
+    const s = get();
+    if (!s.lesson) beforeLesson = { scenario: currentScenario(), presetId: s.presetId };
+    set({ view: "sim", panelL: true, lesson: { id, step: 0 } });
+    if (id) get().goToStep(0);
+  },
+  goToStep: (step) => {
+    const s = get();
+    const st = LESSONS.find((l) => l.id === s.lesson?.id)?.steps[step];
+    if (!s.lesson || !st) return;
+    const a = caseScenario(st.a);
+    set({
+      ...a,
+      presetId: null,
+      lesson: { ...s.lesson, step },
+      pinned: st.b ? { label: st.b.label, scenario: caseScenario(st.b) } : null,
+      split: st.stage === "split",
+      stage: st.stage === "3d" ? "3d" : "2d",
+      resultsTab: st.tab ?? "sintesi",
+      timeS: st.time === "play" ? 1e-4 : (st.time ?? null),
+      playing: st.time === "play",
+      probe: null,
+      mapMode: "pan",
+      fitToken: s.fitToken + 1,
+    });
+  },
+  closeLesson: () => {
+    const back = beforeLesson;
+    beforeLesson = null;
+    set({ lesson: null, pinned: null, split: false, timeS: null, playing: false });
+    if (back) {
+      get().loadScenario(back.scenario);
+      set({ presetId: back.presetId });
+    }
+  },
   openChapter: (id) => set({ view: "enciclopedia", encyclopediaChapter: id }),
   saveScenario: (name) => {
     const s = get();
@@ -341,9 +466,9 @@ export function setTheme(theme: "dark" | "light") {
 
 // persist display preferences
 useStore.subscribe((s, prev) => {
-  if (s.layers !== prev.layers || s.styleId !== prev.styleId || s.units !== prev.units || s.theme !== prev.theme) {
+  if (s.layers !== prev.layers || s.styleId !== prev.styleId || s.units !== prev.units || s.theme !== prev.theme || s.daylight !== prev.daylight || s.quality3d !== prev.quality3d) {
     try {
-      localStorage.setItem("groundzero:prefs", JSON.stringify({ layers: s.layers, styleId: s.styleId, units: s.units, theme: s.theme }));
+      localStorage.setItem("groundzero:prefs", JSON.stringify({ layers: s.layers, styleId: s.styleId, units: s.units, theme: s.theme, daylight: s.daylight, quality3d: s.quality3d }));
     } catch {
       /* ignore */
     }
@@ -351,3 +476,6 @@ useStore.subscribe((s, prev) => {
 });
 
 export const activeDet = (s: Pick<State, "dets" | "activeId">) => s.dets.find((d) => d.id === s.activeId) ?? s.dets[0];
+
+// lets the capture and check scripts drive the page during development
+if (import.meta.env?.DEV && typeof window !== "undefined") (window as unknown as { store: typeof useStore }).store = useStore;

@@ -1,18 +1,19 @@
 import { useMemo, useState } from "react";
+import { LOCALE, LANG, t } from "@/i18n";
 import { ArrowLeft } from "lucide-react";
 import { BIBLIOGRAPHY, ORIGIN_LABEL, weapons, type Confidence, type Kind, type Origin, type Status, type Weapon } from "@/data/weapons";
 import { dossierBlob, dossierFor } from "@/data/dossiers";
 import { photosById } from "@/data/photos";
 import { imageInfo, type GalleryItem } from "@/data/gallery";
 import { radiusForPsi, optimumHobM } from "@/lib/physics/core";
-import { formatDist, formatYield } from "@/lib/format";
+import { formatDist, formatInt, formatWind, formatYield } from "@/lib/format";
 import { useStore } from "@/state/store";
 import { Silhouette } from "@/components/views/Silhouette";
 import { Figure, Lightbox, useLightbox } from "@/components/Lightbox";
 import { cx, Segmented } from "@/components/ui";
 import { useTitle } from "@/hooks/useTitle";
 
-const ORIGINS = Object.entries(ORIGIN_LABEL) as [Origin, string][];
+const ORIGINS = (Object.entries(ORIGIN_LABEL) as [Origin, string][]).map(([k, v]): [Origin, string] => [k, t(v)]);
 const KINDS: Kind[] = ["gravità", "missile", "slbm", "crociera", "artiglieria", "siluro", "demolizione", "antimissile", "antiaerea", "dispositivo", "profondità"];
 const STATUSES: Status[] = ["in servizio", "ritirato", "sperimentale", "smantellato", "mai schierato"];
 const CONFIDENCE: Record<Confidence, string> = {
@@ -41,9 +42,9 @@ export function Archive() {
       if (kind && w.kind !== kind) return false;
       if (status && w.status !== status) return false;
       if (!query) return true;
-      return `${w.name} ${w.aka ?? ""} ${w.summary} ${w.history} ${ORIGIN_LABEL[w.origin]} ${w.kind} ${w.delivery} ${dossierBlob(w.id)}`.toLowerCase().includes(query);
+      return `${w.name} ${w.aka ?? ""} ${w.summary} ${w.history} ${t(ORIGIN_LABEL[w.origin])} ${t(w.kind)} ${w.delivery} ${dossierBlob(w.id)}`.toLowerCase().includes(query);
     });
-    rows.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name, "it") : sort === "yield" ? b.yNom - a.yNom : a.year - b.year || a.name.localeCompare(b.name, "it")));
+    rows.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name, LANG) : sort === "yield" ? b.yNom - a.yNom : a.year - b.year || a.name.localeCompare(b.name, LANG)));
     return rows;
   }, [q, origin, kind, status, sort]);
   const weapon = weapons.find((w) => w.id === open) ?? list[0];
@@ -63,8 +64,8 @@ export function Archive() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca nome, paese, storia" className="min-h-9 rounded-md border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-ember" />
             <div className="grid grid-cols-2 gap-2">
               <Sel label="Paese" value={origin} onChange={(v) => setOrigin(v as Origin | "")} options={[["", "Tutti"], ...ORIGINS]} />
-              <Sel label="Tipo" value={kind} onChange={(v) => setKind(v as Kind | "")} options={[["", "Tutti"], ...KINDS.map((k) => [k, k] as [string, string])]} />
-              <Sel label="Stato" value={status} onChange={(v) => setStatus(v as Status | "")} options={[["", "Tutti"], ...STATUSES.map((s) => [s, s] as [string, string])]} />
+              <Sel label="Tipo" value={kind} onChange={(v) => setKind(v as Kind | "")} options={[["", "Tutti"], ...KINDS.map((k) => [k, t(k)] as [string, string])]} />
+              <Sel label="Stato" value={status} onChange={(v) => setStatus(v as Status | "")} options={[["", "Tutti"], ...STATUSES.map((s) => [s, t(s)] as [string, string])]} />
               <Sel label="Ordine" value={sort} onChange={(v) => setSort(v as typeof sort)} options={[["year", "Anno"], ["yield", "Potenza"], ["name", "Nome"]]} />
             </div>
             <p className="text-[11.5px] text-faint">{list.length} schede in vista</p>
@@ -75,7 +76,7 @@ export function Archive() {
                     <span>
                       {w.name}
                       <span className="block text-[11.5px] text-muted">
-                        {ORIGIN_LABEL[w.origin]} · {w.year} · {w.status}
+                        {t(ORIGIN_LABEL[w.origin])} · {w.year} · {t(w.status)}
                       </span>
                     </span>
                     <span className="num shrink-0">{formatYield(w.yNom)}</span>
@@ -87,15 +88,15 @@ export function Archive() {
         ) : (
           <ul className="space-y-4">
             {BIBLIOGRAPHY.map((b) => (
-              <li key={b.title}>
-                <p className="text-[13px]">{b.title}</p>
-                <p className="text-[12px] text-muted">{b.note}</p>
+              <li key={t(b.title)}>
+                <p className="text-[13px]">{t(b.title)}</p>
+                <p className="text-[12px] text-muted">{t(b.note)}</p>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div className={cx("min-h-0 w-full overflow-y-auto bg-paper p-5 text-ink lg:p-10", !reading && "max-lg:hidden")}>
+      <div className={cx("min-h-0 w-full overflow-y-auto bg-surface p-5 lg:p-10", !reading && "max-lg:hidden")}>
         <button onClick={() => set({ archiveWeapon: null })} className="mb-3 flex items-center gap-1 text-[13px] underline lg:hidden">
           <ArrowLeft className="size-4" /> Elenco
         </button>
@@ -125,11 +126,11 @@ function Sheet({ weapon }: { weapon: Weapon }) {
   const hiro = radiusForPsi(15, 5, optimumHobM(15));
   return (
     <article className="mx-auto max-w-2xl">
-      <p className="kicker !text-ink/60">
-        {ORIGIN_LABEL[weapon.origin]} · {weapon.kind} · {weapon.status}
+      <p className="kicker !text-muted">
+        {t(ORIGIN_LABEL[weapon.origin])} · {t(weapon.kind)} · {t(weapon.status)}
       </p>
       <h2 className="mt-1 font-serif text-5xl leading-tight">{weapon.name}</h2>
-      {weapon.aka && <p className="text-lg text-ink/70">{weapon.aka}</p>}
+      {weapon.aka && <p className="text-lg text-muted">{weapon.aka}</p>}
       <Figure items={photos} onOpen={(i) => lb.open(photos, i)} />
       <div className="mt-4 text-[#8a5a2c]">
         <Silhouette form={weapon.form} lengthM={weapon.lengthM} diameterM={weapon.diameterM} />
@@ -137,33 +138,33 @@ function Sheet({ weapon }: { weapon: Weapon }) {
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-4 text-[13.5px]">
         <Item k="Potenza" v={`${formatYield(weapon.yMin)} – ${formatYield(weapon.yMax)}`} sub={`nominale di studio ${formatYield(weapon.yNom)}`} />
-        <Item k="Anni" v={`${weapon.year}${weapon.retired ? ` – ${weapon.retired}` : " –"}`} />
+        <Item k="Anni" v={weapon.retired && weapon.retired !== weapon.year ? `${weapon.year} – ${weapon.retired}` : weapon.status === "in servizio" ? `${weapon.year} –` : String(weapon.year)} />
         <Item k="Vettore" v={weapon.delivery} />
         <Item k="Frazione di fissione usata" v={`${Math.round(weapon.fission * 100)}%`} />
-        {weapon.massKg != null && <Item k="Massa pubblicata" v={`${weapon.massKg.toLocaleString("it-IT")} kg`} />}
+        {weapon.massKg != null && <Item k="Massa pubblicata" v={`${weapon.massKg.toLocaleString(LOCALE)} kg`} />}
         {weapon.lengthM != null && <Item k="Ingombro esterno" v={`${weapon.lengthM} m${weapon.diameterM ? ` × ${weapon.diameterM} m` : ""}`} />}
       </dl>
-      <div className="mt-5 rounded-lg bg-ink/5 p-4">
-        <p className="text-[12px] text-ink/60">Raggio dei 5 psi alla quota ottimale</p>
+      <div className="mt-5 rounded-lg bg-surface-2 p-4">
+        <p className="text-[12px] text-muted">Raggio dei 5 psi alla quota ottimale</p>
         <p className="num text-2xl">{formatDist(r5)}</p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
-          <div className="h-full bg-[#b8601f]" style={{ width: `${Math.min(100, (r5 / Math.max(r5, hiro * 10)) * 100)}%` }} />
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-3">
+          <div className="h-full rounded-full bg-ember" style={{ width: `${Math.min(100, (r5 / Math.max(r5, hiro * 10)) * 100)}%` }} />
         </div>
-        <p className="mt-1 text-[12px] text-ink/60">
-          {r5 > hiro ? `${(r5 / hiro).toFixed(1)} volte il raggio di Hiroshima; area ${((r5 / hiro) ** 2).toFixed(0)} volte più grande.` : "Meno del raggio di Hiroshima."} Potenza {(weapon.yNom / 15).toFixed(weapon.yNom < 15 ? 2 : 0)}× Hiroshima.
+        <p className="mt-1 text-[12px] text-muted">
+          {r5 > hiro ? `${formatWind(r5 / hiro)} volte il raggio di Hiroshima; area ${formatInt((r5 / hiro) ** 2)} volte più grande.` : r5 === hiro ? "Lo stesso raggio di Hiroshima." : "Meno del raggio di Hiroshima."} Potenza {weapon.yNom < 15 ? (weapon.yNom / 15).toLocaleString(LOCALE, { maximumFractionDigits: 2 }) : formatInt(weapon.yNom / 15)}× Hiroshima.
         </p>
       </div>
       {dossier && dossier.facts.length > 0 && (
-        <dl className="mt-5 grid gap-2 border-t border-ink/15 pt-4 text-[13.5px]">
+        <dl className="mt-5 grid gap-2 border-t border-line pt-4 text-[13.5px]">
           {dossier.facts.map(([k, v]) => (
             <div key={k} className="grid grid-cols-[9rem_minmax(0,1fr)] gap-3">
-              <dt className="text-ink/60">{k}</dt>
+              <dt className="text-muted">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
         </dl>
       )}
-      <p className="mt-4 text-[13px] text-ink/70">{CONFIDENCE[weapon.confidence]}</p>
+      <p className="mt-4 text-[13px] text-muted">{CONFIDENCE[weapon.confidence]}</p>
       <p className="mt-4 font-serif text-xl leading-snug">{weapon.summary}</p>
       <p className="mt-3 leading-relaxed">{weapon.history}</p>
       {dossier?.more.map((p) => (
@@ -171,7 +172,7 @@ function Sheet({ weapon }: { weapon: Weapon }) {
           {p}
         </p>
       ))}
-      <button onClick={() => chooseWeapon(weapon.id)} className="mt-6 min-h-10 rounded-md bg-ink px-4 text-paper">
+      <button onClick={() => chooseWeapon(weapon.id)} className="mt-6 min-h-10 rounded-lg bg-ember px-4 font-medium text-on-ember hover:brightness-110">
         Studiarla sulla mappa
       </button>
       <Lightbox state={lb.state} onClose={lb.close} onIndex={(i) => lb.set((s) => (s ? { ...s, i } : s))} />
@@ -182,10 +183,10 @@ function Sheet({ weapon }: { weapon: Weapon }) {
 function Item({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return (
     <div>
-      <dt className="text-ink/60">{k}</dt>
+      <dt className="text-muted">{k}</dt>
       <dd>
         {v}
-        {sub && <span className="block text-ink/60">{sub}</span>}
+        {sub && <span className="block text-muted">{sub}</span>}
       </dd>
     </div>
   );

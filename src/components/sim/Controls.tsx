@@ -1,4 +1,5 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
+import { LANG, LOCALE, t } from "@/i18n";
 import { Copy, Crosshair, Plus, Search, Trash2, X } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { byTopic } from "@/data/gallery";
@@ -6,8 +7,9 @@ import { Lightbox, useLightbox } from "@/components/Lightbox";
 import { HISTORIC } from "@/data/historic";
 import { ORIGIN_LABEL, weaponById, weapons } from "@/data/weapons";
 import { loadPlaces, searchPlaces } from "@/data/places";
-import { optimumHobM } from "@/lib/physics/core";
-import { formatDeg, formatDist, formatYield } from "@/lib/format";
+import { cloudDims, optimumHobM } from "@/lib/physics/core";
+import { effectiveWind, shearDeg, type WindLevel } from "@/lib/physics/wind";
+import { formatDeg, formatDist, formatYield, formatWind } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
 import { activeDet, useStore } from "@/state/store";
 import { weatherKey } from "@/lib/weatherKey";
@@ -25,11 +27,12 @@ const BURSTS: { id: BurstKind; label: string; hint: string }[] = [
 
 type Tab = "scenario" | "ambiente" | "popolazione" | "soglie";
 
-export function Controls() {
+export function Controls({ tool }: { tool?: ReactNode }) {
   const [tab, setTab] = useState<Tab>("scenario");
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 border-b border-line px-3 pt-3 pb-2">
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-line p-2.5">
+        <div className="min-w-0 flex-1">
         <Segmented
           size="sm"
           value={tab}
@@ -41,6 +44,8 @@ export function Controls() {
             { id: "soglie", label: "Soglie" },
           ]}
         />
+        </div>
+        {tool}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {tab === "scenario" && <ScenarioTab />}
@@ -185,7 +190,7 @@ function DetonationEditor() {
     const s = q.trim().toLowerCase();
     if (!s) return [];
     return weapons
-      .filter((w) => `${w.name} ${w.aka ?? ""} ${ORIGIN_LABEL[w.origin]} ${w.kind} ${w.delivery}`.toLowerCase().includes(s))
+      .filter((w) => `${w.name} ${w.aka ?? ""} ${t(ORIGIN_LABEL[w.origin])} ${t(w.kind)} ${w.delivery}`.toLowerCase().includes(s))
       .slice(0, 10);
   }, [q]);
 
@@ -252,7 +257,7 @@ function DetonationEditor() {
                   }}
                 >
                   <span>
-                    {w.name} <span className="text-faint">· {ORIGIN_LABEL[w.origin]} · {w.year}</span>
+                    {w.name} <span className="text-faint">· {t(ORIGIN_LABEL[w.origin])} · {w.year}</span>
                   </span>
                   <span className="num shrink-0 text-muted">{formatYield(w.yNom)}</span>
                 </button>
@@ -270,7 +275,7 @@ function DetonationEditor() {
             </button>
           </div>
           <p className="text-faint">
-            {ORIGIN_LABEL[weapon.origin]} · {weapon.kind} · {weapon.year} · resa {formatYield(weapon.yMin)}–{formatYield(weapon.yMax)} ({weapon.confidence})
+            {t(ORIGIN_LABEL[weapon.origin])} · {t(weapon.kind)} · {weapon.year} · resa {formatYield(weapon.yMin)}–{formatYield(weapon.yMax)} ({t(weapon.confidence)})
           </p>
         </div>
       )}
@@ -400,7 +405,7 @@ const ScenarioIO = memo(function ScenarioIO() {
             <button className="min-w-0 flex-1 text-left" onClick={() => load(s.scenario)}>
               <span className="block truncate text-[12.5px]">{s.name}</span>
               <span className="block text-[11px] text-faint">
-                {s.scenario.dets.length} detonazioni · {new Date(s.savedAt).toLocaleString("it-IT")}
+                {s.scenario.dets.length} detonazioni · {new Date(s.savedAt).toLocaleString(LOCALE)}
               </span>
             </button>
             <button className="p-1 text-faint pointer-coarse:p-3 hover:text-blast" onClick={() => del(s.name)}>
@@ -434,7 +439,7 @@ function EnvironmentTab() {
             <Mini k="Visibilità" v={w.visibilityM != null ? `${Math.round(w.visibilityM / 1000)} km` : "—"} />
             <Mini k="Pressione" v={w.pressureHpa != null ? `${Math.round(w.pressureHpa)} hPa` : "—"} />
             <Mini k="Quota suolo" v={w.elevationM != null ? `${Math.round(w.elevationM)} m` : "—"} />
-            <Mini k="Vento" v={w.windMs != null ? `${w.windMs.toFixed(1)} m/s` : "—"} />
+            <Mini k="Vento" v={w.windMs != null ? `${formatWind(w.windMs)} m/s` : "—"} />
             <Mini k="Da" v={w.windFromDeg != null ? formatDeg(w.windFromDeg) : "—"} />
             <Mini k="Pioggia" v={w.precipMm != null ? `${w.precipMm} mm` : "—"} />
           </dl>
@@ -444,7 +449,7 @@ function EnvironmentTab() {
         ) : (
           w && (
             <p className="text-[11.5px] leading-snug text-faint">
-              {w.at ? `Letto il ${new Date(w.at).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Resta salvato con lo scenario e nei link condivisi.{" "}
+              {w.at ? `Letto il ${new Date(w.at).toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Resta salvato con lo scenario e nei link condivisi.{" "}
               <button className="text-ember underline" onClick={() => useStore.setState((s) => ({ weather: Object.fromEntries(Object.entries(s.weather).filter(([k]) => k !== weatherKey(det.lat, det.lon))), dets: [...s.dets] }))}>
                 Rileggi
               </button>
@@ -453,15 +458,16 @@ function EnvironmentTab() {
         )}
       </Section>
       <Section title="Vento per il fallout" kicker="Direzione e velocità del trasporto" chapter="fallout">
-        <Segmented value={env.windMode} onChange={(v) => patch({ windMode: v })} options={[{ id: "meteo", label: "Meteo attuale" }, { id: "manual", label: "Manuale" }]} />
+        <Segmented value={env.windMode} onChange={(v) => patch({ windMode: v })} options={[{ id: "quota", label: "In quota", title: "Vento efficace fra il suolo e la nube, dai venti attuali fino a 24 km" }, { id: "meteo", label: "Al suolo", title: "Vento attuale a 10 metri" }, { id: "manual", label: "Manuale" }]} />
+        {env.windMode === "quota" && (w?.aloft ? <WindProfile levels={w.aloft} yieldKt={det.yieldKt} /> : w && <Callout tone="warn">Venti in quota non disponibili in questo punto: si usa quello al suolo.</Callout>)}
         {env.windMode === "manual" && (
           <>
-            <Slider label="Velocità" min={0.5} max={40} step={0.5} value={env.windMs} onChange={(v) => patch({ windMs: v })} display={`${env.windMs.toFixed(1)} m/s · ${Math.round(env.windMs * 3.6)} km/h`} />
+            <Slider label="Velocità" min={0.5} max={40} step={0.5} value={env.windMs} onChange={(v) => patch({ windMs: v })} display={`${formatWind(env.windMs)} m/s · ${Math.round(env.windMs * 3.6)} km/h`} />
             <WindRose from={env.windFrom} onChange={(v) => patch({ windFrom: v })} />
           </>
         )}
         <p className="text-[11.5px] leading-snug text-faint">
-          Il vento usato è uno solo per tutta la colonna. Nella realtà il vento cambia con la quota e la nube a fungo, alta 10–40 km, viene stirata in direzioni diverse.
+          Il fallout cade per ore attraverso venti diversi. Glasstone lo riassume in un solo «vento efficace»: la media fra il vento medio sotto la base della nube e quello sotto la sommità (§9.84). Se i venti cambiano direzione con la quota, il pennacchio reale è più largo e più corto di quello disegnato.
         </p>
       </Section>
       <Section title="Atmosfera" kicker="Trasmissione del calore e onda d'urto" chapter="termico">
@@ -477,6 +483,48 @@ function EnvironmentTab() {
         )}
       </Section>
     </>
+  );
+}
+
+/** Winds from the ground to the top of the cloud: speed as length, direction as heading (hodograph). */
+function WindProfile({ levels, yieldKt }: { levels: WindLevel[]; yieldKt: number }) {
+  const c = cloudDims(yieldKt);
+  const eff = effectiveWind(levels, c.baseM, c.topM);
+  const shear = shearDeg(levels, c.baseM, c.topM);
+  const top = Math.max(c.topM * 1.12, 12_000);
+  const used = levels.filter((l) => l.h <= top);
+  const max = Math.max(...used.map((l) => l.ms), 5);
+  const H = 190;
+  const y = (h: number) => H - 16 - (h / top) * (H - 28);
+  return (
+    <div className="rounded-xl border border-line bg-surface-2/50 p-3">
+      <svg viewBox={`0 0 290 ${H}`} className="w-full" role="img" aria-label="Vento alle diverse quote">
+        <rect x="34" y={y(c.topM)} width="246" height={Math.max(2, y(c.baseM) - y(c.topM))} rx="6" fill="var(--ember)" opacity="0.13" />
+        <text x="276" y={y(c.topM) + 11} textAnchor="end" fontSize="9" fill="var(--ember)">nube</text>
+        {[0, 5, 10, 15, 20, 25, 30, 40].filter((k) => k * 1000 <= top).map((k) => (
+          <g key={k}>
+            <line x1="34" x2="280" y1={y(k * 1000)} y2={y(k * 1000)} stroke="var(--line)" />
+            <text x="29" y={y(k * 1000) + 3} textAnchor="end" fontSize="8.5" fill="var(--faint)" className="num">{k} km</text>
+          </g>
+        ))}
+        <path d={used.map((l, i) => `${i ? "L" : "M"}${(40 + (l.ms / max) * 170).toFixed(1)},${y(l.h).toFixed(1)}`).join("")} fill="none" stroke="var(--emp)" strokeWidth="1.6" />
+        {used.map((l) => {
+          const x = 40 + (l.ms / max) * 170;
+          return (
+            <g key={l.h} transform={`translate(${x.toFixed(1)} ${y(l.h).toFixed(1)}) rotate(${l.from + 180})`}>
+              <title>{`${(l.h / 1000).toFixed(1)} km: ${l.ms.toFixed(0)} m/s da ${formatDeg(l.from)}`}</title>
+              <path d="M0 -7 L3.6 5 L0 2.6 L-3.6 5 Z" fill="var(--fg)" />
+            </g>
+          );
+        })}
+        <text x="40" y={H - 3} fontSize="8.5" fill="var(--faint)">0</text>
+        <text x="210" y={H - 3} textAnchor="middle" fontSize="8.5" fill="var(--faint)" className="num">{max.toFixed(0)} m/s</text>
+      </svg>
+      <p className="mt-1 text-[12px]">
+        Vento efficace <span className="num text-ember">{formatWind(eff.ms)} m/s</span> da {formatDeg(eff.from)}
+        {shear > 25 && <span className="block text-[11.5px] text-muted">Base e sommità della nube derivano in direzioni diverse di {Math.round(shear)}°: il pennacchio reale si apre a ventaglio.</span>}
+      </p>
+    </div>
   );
 }
 
@@ -524,7 +572,7 @@ function WindRose({ from, onChange }: { from: number; onChange: (v: number) => v
           const r1 = i % 4 === 0 ? c - 14 : c - 9;
           return <line key={i} x1={c + Math.cos(t) * r1} y1={c + Math.sin(t) * r1} x2={c + Math.cos(t) * (c - 5)} y2={c + Math.sin(t) * (c - 5)} stroke="var(--faint)" />;
         })}
-        {["N", "E", "S", "O"].map((l, i) => {
+        {["N", "E", "S", LANG === "en" ? "W" : "O"].map((l, i) => {
           const t = ((i * 90 - 90) * Math.PI) / 180;
           return (
             <text key={l} x={c + Math.cos(t) * (c - 22)} y={c + Math.sin(t) * (c - 22) + 4} textAnchor="middle" fontSize="10" fill="var(--muted)">

@@ -1,0 +1,413 @@
+{
+ "gallery": {
+  "k25-aerea-1945": {
+   "title": "The K-25 plant at Oak Ridge",
+   "caption": "Aerial view of the K-25 plant at Oak Ridge, Tennessee, in 1945. The U-shaped building housed gaseous diffusion to enrich the uranium destined for Little Boy; at the time it was among the largest buildings in the world."
+  },
+  "calutron-y12": {
+   "title": "Calutron operators at Y-12",
+   "caption": "Oak Ridge, Y-12 plant, 1944. Young women operators watch over the control panels of the calutrons, the electromagnetic separators that produced much of the enriched uranium used at Hiroshima. Almost none of them knew what their work was for."
+  },
+  "hanford-b-1944": {
+   "title": "The Hanford B Reactor under construction",
+   "caption": "Hanford, Washington State, 2 June 1944. The 100-B area with the B Reactor in the centre and the Columbia River water treatment plant. It was the first industrial-scale plutonium production reactor."
+  },
+  "los-alamos-sed": {
+   "title": "The Special Engineer Detachment at Los Alamos",
+   "caption": "Los Alamos, New Mexico, 1945. Members of the Special Engineer Detachment, soldiers with technical or scientific training assigned to the Manhattan Project laboratories."
+  },
+  "stagg-field": {
+   "title": "The CP-1 pile under Stagg Field",
+   "caption": "Drawing by Melvin A. Miller of the CP-1 pile, built in 1942 under the west stands of Stagg Field, University of Chicago: a stack of graphite and uranium blocks. The first self-sustaining chain reaction was achieved there on 2 December 1942."
+  },
+  "fermi-ritratto": {
+   "title": "Enrico Fermi",
+   "caption": "The Roman physicist Enrico Fermi, 1938 Nobel laureate, in a portrait from the years 1943–1949. He led the construction of CP-1 in Chicago and was among the principal consultants at Los Alamos."
+  },
+  "oppenheimer-groves-trinity": {
+   "title": "Oppenheimer and Groves at Trinity ground zero",
+   "caption": "September 1945. J. Robert Oppenheimer and General Leslie Groves examine the remains of one of the steel footings of the Trinity tower, during a visit arranged for the press."
+  },
+  "trinity-16ms": {
+   "title": "Trinity, 0.016 seconds",
+   "caption": "The Trinity fireball 16 milliseconds after detonation, 16 July 1945, Alamogordo. The highest point of the luminous hemisphere is about 200 metres above the ground; the silhouettes of desert shrubs can be seen at the bottom."
+  },
+  "trinity-cratere": {
+   "title": "The Trinity site after the test",
+   "caption": "Aerial view of the Trinity site 28 hours after the test of 16 July 1945. In the centre is the blackened area of the crater; the small crater to the south-east is from the 100-ton TNT trial of 7 May 1945."
+  },
+  "tumbler-snapper-rope-tricks": {
+   "title": "Rapatronic: the “rope tricks”",
+   "caption": "A fireball from the Tumbler-Snapper series (Nevada, 1952) photographed with a Rapatronic camera using an exposure of a few microseconds. The spikes at the bottom are the tower's guy wires, vaporised by thermal radiation before the fire front reached them."
+  },
+  "ivy-mike-nube": {
+   "title": "Ivy Mike, the cloud",
+   "caption": "Enewetak, 1 November 1952 (31 October in Washington). The cloud from the Mike test of Operation Ivy, the first multi-stage thermonuclear device, with a yield of about 10.4 megatons."
+  },
+  "castle-romeo": {
+   "title": "Castle Romeo",
+   "caption": "Bikini, 27 March 1954. The Romeo test of Operation Castle, about 11 megatons, was the first to be fired from a barge, moored in the crater left by Castle Bravo."
+  },
+  "castle-bravo-nube": {
+   "title": "Castle Bravo",
+   "caption": "Bikini, 1 March 1954. The Castle Bravo cloud, 15 megatons against the 6 predicted: the most powerful American test. Its radioactive fallout contaminated the atolls of Rongelap and Utirik and a Japanese fishing boat."
+  },
+  "redwing-apache": {
+   "title": "Redwing Apache",
+   "caption": "Enewetak, 8 July 1956. The Apache test of Operation Redwing, 1.85 megatons, fired from a barge in the crater of the earlier Ivy Mike test."
+  },
+  "upshot-grable": {
+   "title": "Upshot-Knothole Grable",
+   "caption": "Nevada Test Site, 25 May 1953. The cloud from the Grable test, about 15 kilotons: the only nuclear shell ever fired by an American cannon, the 280 mm M65 visible at bottom right."
+  },
+  "plumbbob-hood": {
+   "title": "Plumbbob Hood",
+   "caption": "Yucca Flat, Nevada, 5 July 1957. The cloud from Hood, about 74 kilotons suspended from a balloon: the most powerful atmospheric test carried out on continental United States territory. The thermal pulse set fire to vegetation on nearby hills."
+  },
+  "dominic-frigate-bird": {
+   "title": "Frigate Bird seen through the periscope",
+   "caption": "Pacific, 6 May 1962. The cloud from the Frigate Bird test filmed through the periscope of the submarine USS Carbonero: it is the only complete American test of a ballistic missile with a live warhead, launched by the submarine USS Ethan Allen."
+  },
+  "buster-jangle-truppe": {
+   "title": "Military personnel watch a Buster-Jangle test",
+   "caption": "Nevada, autumn 1951. Military personnel watch one of the explosions of the Buster-Jangle series, during which the first Desert Rock troop exercises were held."
+  },
+  "dominic-arkansas": {
+   "title": "Dominic Arkansas",
+   "caption": "Christmas Island (Kiritimati) area, 2 May 1962. The cloud from the Arkansas test, an air drop with a yield in the megaton range; in the foreground, a B-57 Canberra bomber."
+  },
+  "doorstep-casa-1": {
+   "title": "House No. 1, before the blast wave",
+   "caption": "Nevada, 17 March 1953, Annie test (Operation Doorstep). House No. 1, about 1,070 m from ground zero, lit by the flash: the front darkens and smokes from the thermal pulse before the blast wave arrives."
+  },
+  "doorstep-casa-2": {
+   "title": "House No. 1, the blast wave arrives",
+   "caption": "The same film of the Annie test, 17 March 1953. The blast wave hits the house: the roof and front begin to break apart. 2.33 seconds pass between the first and last frames of the sequence."
+  },
+  "doorstep-casa-3": {
+   "title": "House No. 1, the destruction",
+   "caption": "Final moments of the Annie test sequence, 17 March 1953. The two-storey wooden house is reduced to debris carried away by the blast wind."
+  },
+  "annie-case-prima": {
+   "title": "The houses of the Annie test",
+   "caption": "Nevada Test Site, Area 3, 1953. The dwellings built for the Annie test shortly before detonation, used to study the resistance of American residential buildings."
+  },
+  "apple2-casa-legno": {
+   "title": "An Apple-2 house",
+   "caption": "Nevada Test Site, Area 1. A wooden house built for the Operation Cue civil defence exercise, during the Teapot Apple-2 test of 5 May 1955 (29 kilotons)."
+  },
+  "cue-soggiorno": {
+   "title": "A living room after the explosion",
+   "caption": "Operation Cue, 5 May 1955. The living room of one of the test houses after the Apple-2 test: overturned furniture and debris, with mannequins in place of people. Photograph by the Federal Civil Defense Administration."
+  },
+  "nts-ponti-ferroviari": {
+   "title": "The bent railway bridge",
+   "caption": "Nevada Test Site. One of the four steel railway trestles built for Operation Plumbbob (1957); the only one remaining shows its I-beams conspicuously bent by the blast wave."
+  },
+  "hiroshima-ombra-scala": {
+   "title": "The shadow of a ladder on the gasholder",
+   "caption": "Hiroshima, Minami-machi, 15 October 1945. The thermal flash bleached the paint of the gasholder except where the ladder shielded it, leaving its shadow imprinted."
+  },
+  "hiroshima-ombra-gradini": {
+   "title": "The shadow on the bank steps",
+   "caption": "Hiroshima, 1946. The granite steps of the Sumitomo Bank branch: the dark area is the surface not bleached by the flash, probably because it was covered by a person sitting there at the moment of the explosion.",
+   "credit": "US military (frame from the film “Flash Burn and Shadow Detail”)"
+  },
+  "hiroshima-arancia": {
+   "title": "A bitter orange burnt by the flash",
+   "caption": "Hiroshima, mid-October 1945. A bitter orange burnt on the tree by the heat rays of the flash, one of the many objects collected to document the thermal pulse."
+  },
+  "cue-manichini-termici": {
+   "title": "Mannequins for the thermal test",
+   "caption": "Operation Cue, 5 May 1955. A row of clothed mannequins placed about 2,100 m from ground zero to study the effect of thermal radiation on fabrics, photographed after the explosion."
+  },
+  "hiroshima-ottobre-1945": {
+   "title": "Hiroshima, October 1945",
+   "caption": "The centre of Hiroshima two months after the bombing of 6 August 1945. Only the skeletons of reinforced concrete buildings remain standing."
+  },
+  "hiroshima-panorama": {
+   "title": "Panorama of destroyed Hiroshima",
+   "caption": "Panoramic view of Hiroshima in October 1945, taken from the roof of one of the buildings left standing. The wooden houses have vanished over a radius of kilometres."
+  },
+  "genbaku-1952": {
+   "title": "The city of the Dome, 1952",
+   "caption": "Hiroshima, 1952. The Industrial Promotion Hall, now the Atomic Bomb Dome, among the houses of the reconstruction."
+  },
+  "genbaku-oggi": {
+   "title": "The Atomic Bomb Dome today",
+   "caption": "Hiroshima, November 2018. The Atomic Bomb Dome (Genbaku Dome), about 160 m from the hypocentre, is preserved as it was after 6 August 1945 and has been a UNESCO World Heritage Site since 1996."
+  },
+  "hiroshima-mappa-danni": {
+   "title": "Hiroshima, damage map",
+   "caption": "Map from the U.S. Strategic Bombing Survey (1946) showing the extent of the fires and the limits of blast damage at Hiroshima, with distance circles from ground zero."
+  },
+  "nagasaki-prima-dopo": {
+   "title": "Nagasaki before and after",
+   "caption": "Aerial photographs of the Urakami valley, Nagasaki, before and after the bombing of 9 August 1945, aligned to the same scale."
+  },
+  "urakami-1946": {
+   "title": "The ruins of Urakami Cathedral",
+   "caption": "Nagasaki, spring 1946. The remains of the Catholic cathedral of Urakami, about 500 m from the hypocentre, then considered the largest Catholic church in East Asia."
+  },
+  "nagasaki-tempio": {
+   "title": "Statues on a hill in Nagasaki",
+   "caption": "Nagasaki, 24 September 1945, six weeks after the bombing. Damaged religious statues on a height overlooking the destroyed valley."
+  },
+  "dosimetri-tascabili": {
+   "title": "Pocket dosimeters",
+   "caption": "Ionisation-chamber pen dosimeters used by personnel during American atmospheric tests. Illustration from the Defense Nuclear Agency report “Radiac Instruments and Film Badges Used at Atmospheric Nuclear Tests” (1985)."
+  },
+  "film-badge": {
+   "title": "Film badge holder",
+   "caption": "The holder of a film badge dosimeter: the photographic film, darkened in proportion to the dose, was covered by different metal filters to estimate the type of radiation. From the 1985 DNA report."
+  },
+  "cd-v-700": {
+   "title": "CD V-700 survey meter",
+   "caption": "CD V-700 Geiger-Müller counter of American civil defence (about 1962), designed to search for contamination at low radiation levels."
+  },
+  "monitoraggio-aria": {
+   "title": "Air monitoring near Nevada",
+   "caption": "Late 1950s. Two technicians from the Public Health Service's Division of Radiological Health sample the air outside the Nevada test site to measure the radioactivity carried by the wind."
+  },
+  "bravo-fallout-mappa": {
+   "title": "The Castle Bravo fallout",
+   "caption": "Estimated contours of the accumulated dose from the radioactive fallout of Castle Bravo (1 March 1954), extending for hundreds of kilometres east of Bikini beyond the atolls of Rongelap, Rongerik and Utirik."
+  },
+  "bravo-fallout-rand": {
+   "title": "Bravo: the RAND calculation",
+   "caption": "Diagram of the Castle Bravo fallout in terms of gamma dose rate at ground level, from RAND report RM-1855 of January 1957 on models for calculating fallout."
+  },
+  "daigo-fukuryu-maru": {
+   "title": "The Daigo Fukuryū Maru",
+   "caption": "Tokyo, 2007. The bow of the fishing boat Daigo Fukuryū Maru, now preserved in a museum at Yumenoshima. The 23 crew members were contaminated by the Castle Bravo fallout; the radio operator Kuboyama Aikichi died in September 1954."
+  },
+  "rifugio-cartello": {
+   "title": "Fallout shelter sign",
+   "caption": "Madison, Minnesota, 2025. A yellow and black “Fallout Shelter” sign, introduced in the United States in 1961 to mark buildings with rooms suitable for protection from fallout."
+  },
+  "teller-1958": {
+   "title": "Edward Teller",
+   "caption": "Edward Teller in 1958, as director of Lawrence Livermore National Laboratory. With Stanislaw Ulam he is considered the originator of the first multi-stage thermonuclear weapon."
+  },
+  "ulam-fermiac": {
+   "title": "Stanislaw Ulam with the FERMIAC",
+   "caption": "The mathematician Stanislaw Ulam, at Los Alamos, with the FERMIAC, an analogue computer for Monte Carlo simulations of neutron transport. Ulam contributed with Teller to the idea of the hydrogen bomb."
+  },
+  "tsar-involucro-sarov": {
+   "title": "The Tsar Bomba-type casing at Sarov",
+   "caption": "Museum of nuclear weapons in Sarov, Russia. Casing of the RDS-202, similar to that of the AN602 “Tsar Bomba” detonated at Novaya Zemlya on 30 October 1961 with about 50 megatons; about 8 m long, it weighed 26 tonnes.",
+   "credit": "Croquant, with modifications by Hex"
+  },
+  "nts-crateri-subsidenza": {
+   "title": "Subsidence craters in Nevada",
+   "caption": "USGS aerial image (1 m per pixel) of the southern part of Yucca Flat. Each circle is a subsidence crater: the ground collapsed into the cavity left by an underground test."
+  },
+  "yucca-flat-aerea": {
+   "title": "Yucca Flat from above",
+   "caption": "Nevada Test Site, aerial view of Yucca Flat looking south. In the foreground, the Sedan crater (1962); further on, the plain dotted with the craters of underground tests."
+  },
+  "crossroads-baker": {
+   "title": "Crossroads Baker",
+   "caption": "Bikini, 25 July 1946. The Baker underwater test, 23 kilotons at a depth of 27 m: the water column lifts millions of tonnes of water from the lagoon. The wider cloud is a condensation cloud (Wilson cloud)."
+  },
+  "hardtack-umbrella": {
+   "title": "Hardtack Umbrella",
+   "caption": "Enewetak, 8 June 1958. The Umbrella underwater test, 8 kilotons on the floor of the lagoon at a depth of about 46 m, raises a dome of water."
+  },
+  "wigwam-1955": {
+   "title": "Operation Wigwam",
+   "caption": "Pacific Ocean, south-west of San Diego, 14 May 1955. The Wigwam test, a nuclear depth charge of about 30 kilotons detonated at a depth of 610 m to study its effects on submarines."
+  },
+  "starfish-aurora": {
+   "title": "Starfish Prime seen from Honolulu",
+   "caption": "Honolulu, 8 July 1962, 23:00 local time (9 July in universal time). The sky lit by the Starfish Prime explosion, 1.4 megatons at an altitude of 400 km above Johnston Atoll, seen through clouds about 1,400 km away. The electromagnetic pulse also caused faults in Hawaii."
+  },
+  "hardtack-teak": {
+   "title": "Hardtack Teak",
+   "caption": "Johnston Atoll, 1 August 1958. The Teak test, 3.8 megatons at an altitude of about 77 km, launched by a Redstone missile: the fireball and the artificial aurora were visible as far as Hawaii."
+  },
+  "runit-dome": {
+   "title": "The Runit Dome",
+   "caption": "Runit, Enewetak Atoll, around 1980. The concrete dome built between 1977 and 1980 over the crater of the Cactus test to bury about 84,000 m³ of contaminated soil."
+  },
+  "cactus-cratere": {
+   "title": "The Cactus crater",
+   "caption": "Runit, Enewetak. The crater left by the Cactus test of 5 May 1958 (18 kilotons at the surface): about 105 m in diameter and 11 m deep. It later became the Runit Dome."
+  },
+  "peacekeeper-rv": {
+   "title": "Peacekeeper re-entry vehicles",
+   "caption": "Kwajalein, 1984. Long exposure showing the trails of the inert re-entry vehicles of an LGM-118A Peacekeeper missile during a test flight: a single missile carried up to ten independent warheads (MIRV)."
+  },
+  "titan-ii-silo": {
+   "title": "Titan II in its silo",
+   "caption": "Titan Missile Museum, Arizona, 2012. A decommissioned Titan II intercontinental ballistic missile in its silo. The Titan II carried the 9-megaton W53 warhead."
+  },
+  "survival-atomic-attack": {
+   "title": "“Survival Under Atomic Attack”",
+   "caption": "Cover of the booklet “Survival Under Atomic Attack”, published in 1950 by the US government's civil defence office and distributed in millions of copies."
+  },
+  "bert-the-turtle": {
+   "title": "Bert the Turtle",
+   "caption": "Frame from the film “Duck and Cover” (1951–1952) by the Federal Civil Defense Administration: Bert the Turtle taught children to drop to the ground and cover themselves at the flash of an explosion."
+  },
+  "conelrad-radio": {
+   "title": "The CONELRAD frequencies",
+   "caption": "Dial of a 1950s medium-wave radio with the CONELRAD triangles on the frequencies 640 and 1240 kHz, those to tune to in the event of an air raid alert."
+  },
+  "ptbt-firma-casa-bianca": {
+   "title": "Kennedy signs the Partial Test Ban Treaty",
+   "caption": "White House, 7 October 1963. John F. Kennedy signs the ratification of the Partial Nuclear Test Ban Treaty, which banned explosions in the atmosphere, in space and under water, in the presence of senators from both parties."
+  },
+  "ptbt-kennedy": {
+   "title": "Ratification of the 1963 Treaty",
+   "caption": "Treaty Room of the White House, 7 October 1963. Kennedy with, among others, W. Averell Harriman, who negotiated the treaty in Moscow, and Senators Mansfield and Pastore."
+  },
+  "inf-firma": {
+   "title": "Signing the INF Treaty",
+   "caption": "East Room of the White House, 8 December 1987. Ronald Reagan and Mikhail Gorbachev sign the Intermediate-Range Nuclear Forces Treaty, which eliminated an entire class of missiles with ranges between 500 and 5,500 km."
+  },
+  "start-firma": {
+   "title": "Signing START",
+   "caption": "The Kremlin, Moscow, 31 July 1991. George H. W. Bush and Mikhail Gorbachev sign the START Treaty, the first to impose real reductions in strategic weapons."
+  },
+  "npt-bozza-1968": {
+   "title": "The draft Non-Proliferation Treaty",
+   "caption": "First page of the draft Treaty on the Non-Proliferation of Nuclear Weapons discussed by the National Security Council on 27 March 1968. The NPT was opened for signature on 1 July 1968."
+  },
+  "abcc-1955": {
+   "title": "The ABCC premises in 1955",
+   "caption": "Hiroshima, 1955. The buildings of the Atomic Bomb Casualty Commission on Hijiyama hill, where the long-term effects of radiation on survivors were studied from 1947."
+  },
+  "rerf-hiroshima": {
+   "title": "The Radiation Effects Research Foundation",
+   "caption": "Hiroshima, 2011. The headquarters of RERF, established in 1975 from the ABCC as a joint Japanese-American foundation. Its Life Span Study, which follows about 120,000 people, is the basis for estimates of cancer risk from radiation."
+  },
+  "test-nel-mondo": {
+   "title": "Nuclear tests worldwide, 1945–2018",
+   "caption": "Number of nuclear explosions per year and per country from 1945 to 2018, excluding Hiroshima and Nagasaki (labels in English). The peak falls in 1962, the year before the Partial Test Ban Treaty; after 1998 only the North Korean tests remain.",
+   "credit": "Hairy Dude, Furfur, Fastfission (Oklahoma Geological Survey data)"
+  },
+  "nube-a-fungo-schema": {
+   "title": "How the mushroom cloud forms",
+   "caption": "Diagram of the formation of a mushroom cloud: the ball of hot gas rises, draws in cold air and dust along the stem, and a toroidal circulation forms inside it. Based on fig. 2.07a of Glasstone and Dolan, “The Effects of Nuclear Weapons” (1977)."
+  },
+  "proliferazione-mappa": {
+   "title": "Arsenals over time",
+   "caption": "Number of nuclear warheads by country from 1945 to 2014 (coloured areas) and number of nuclear-armed states (black line). The peak of about 64,000 warheads falls in the mid-1980s; almost all belonged to the United States and the USSR/Russia."
+  }
+ },
+ "photos": {
+  "little-boy": {
+   "caption": "Little Boy at Tinian, August 1945. The outer casing, before use.",
+   "credit": "Public domain. Manhattan Engineer District, NARA."
+  },
+  "fat-man": {
+   "caption": "Fat Man assembled at Tinian, 1945.",
+   "credit": "Public domain. War Department, NARA."
+  },
+  "enola": {
+   "caption": "The B-29 Enola Gay with its crew. Delivery aircraft of Little Boy.",
+   "credit": "Public domain. US Army Air Forces."
+  },
+  "bockscar": {
+   "caption": "The B-29 Bockscar, delivery aircraft of Fat Man at Nagasaki.",
+   "credit": "Public domain. National Museum of the US Air Force."
+  },
+  "tower": {
+   "caption": "The Trinity tower, 30 metres high, in the Alamogordo desert.",
+   "credit": "Public domain. United States Government."
+  },
+  "mk17": {
+   "caption": "Mk-17, one of the first stockpiled thermonuclear bombs. External bulk.",
+   "credit": "Public domain. United States Government."
+  },
+  "b61": {
+   "caption": "B61, outer casing. It is still the benchmark American air-dropped bomb.",
+   "credit": "Public domain. US Department of Energy."
+  },
+  "b83": {
+   "caption": "B83, the most powerful American strategic bomb still in the inventory. Exterior.",
+   "credit": "Public domain. United States Government."
+  },
+  "b28": {
+   "caption": "B28 on display, casing. Many versions existed: tactical, strategic, penetrating.",
+   "credit": "CC BY 3.0. byteboy, via Wikimedia Commons."
+  },
+  "mk39": {
+   "caption": "B39, a strategic bomb of the 1950s. Exterior.",
+   "credit": "Public domain. National Museum of the US Air Force."
+  },
+  "davy": {
+   "caption": "Davy Crockett at the Albuquerque museum: the launcher and the W54 projectile, seen from outside.",
+   "credit": "CC BY-SA 3.0. Grendelkhan, via Wikimedia Commons."
+  },
+  "b52": {
+   "caption": "B-52H Stratofortress. For decades the carrier of American strategic bombs and cruise missiles.",
+   "credit": "Public domain. US Air Force."
+  },
+  "minuteman": {
+   "caption": "Test launch of a Minuteman III, the American silo-based intercontinental ballistic missile.",
+   "credit": "Public domain. US Air Force."
+  },
+  "alcm": {
+   "caption": "AGM-86 ALCM, air-launched cruise missile. The nuclear version carried the W80.",
+   "credit": "CC BY 2.0. Cliff, via Wikimedia Commons."
+  },
+  "trident": {
+   "caption": "Trident II (D5), the missile carried by American and British submarines.",
+   "credit": "Public domain. US Navy."
+  },
+  "ohio": {
+   "caption": "USS Ohio, lead ship of the class of ballistic missile submarines that carry Trident. Shown here in a later configuration.",
+   "credit": "Public domain. US Navy. PH1 Harold Gerwien."
+  },
+  "yellow-sun": {
+   "caption": "Yellow Sun, the British thermonuclear bomb of the V-bombers. Exterior.",
+   "credit": "CC BY-SA 4.0. Arjun Sarup, via Wikimedia Commons."
+  },
+  "danube": {
+   "caption": "Blue Danube, the first British production atomic bomb. Exterior.",
+   "credit": "CC BY-SA 2.0. Hugh Llewelyn, via Wikimedia Commons."
+  },
+  "ivy": {
+   "caption": "The shot cab of Ivy Mike, Enewetak, 1952. It was not a weapon: it was a cryogenic installation for testing fusion.",
+   "credit": "Public domain. United States Government."
+  },
+  "shrimp": {
+   "caption": "The Shrimp device of Castle Bravo, in the shot building at Bikini. Exterior of the cylinder, before the 1954 test.",
+   "credit": "Public domain. United States Government."
+  },
+  "sedan": {
+   "caption": "The Storax Sedan crater, Nevada, still visible. A 104 kt underground burst of the Plowshare programme.",
+   "credit": "Public domain. United States Government."
+  },
+  "pershing": {
+   "caption": "Test launch of a Pershing II. The stockpile warhead was the W85.",
+   "credit": "Public domain. US Army."
+  },
+  "pioneer": {
+   "caption": "RSD-10 Pioneer, the intermediate-range mobile missile eliminated by the INF agreement.",
+   "credit": "Public domain. George Chernilevsky."
+  },
+  "topol": {
+   "caption": "Mobile launcher of a Topol-M at rehearsals for the Moscow parade, 2012.",
+   "credit": "CC BY-SA 4.0. Vitaly V. Kuzmin, via Wikimedia Commons."
+  },
+  "tu95": {
+   "caption": "Tu-95. A modified version, the Tu-95V, dropped the AN602; the Tu-95MS carry cruise missiles.",
+   "credit": "CC BY-SA 4.0. Roman Dergunov, via Wikimedia Commons."
+  },
+  "mirage": {
+   "caption": "Mirage IV, the bomber of the French deterrent force in the 1960s and 1970s.",
+   "credit": "CC BY-SA 4.0. Barbaracgeorge, via Wikimedia Commons."
+  },
+  "hiroshima": {
+   "caption": "The cloud over Hiroshima, 6 August 1945, photographed from one of the B-29s on the mission. A record of the use, not a model.",
+   "credit": "Public domain. George R. Caron, US Army Air Forces, 6 August 1945."
+  },
+  "nagasaki": {
+   "caption": "The cloud over Nagasaki, 9 August 1945.",
+   "credit": "Public domain. Charles Levy, US Army Air Forces, 9 August 1945."
+  }
+ }
+}

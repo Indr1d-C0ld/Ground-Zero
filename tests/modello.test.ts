@@ -257,11 +257,13 @@ test("numeri scritti per intero: gli zeri delle migliaia non spariscono", () => 
 });
 
 describe("indirizzi delle sezioni", () => {
-  const base = { view: "sim" as const, encyclopediaChapter: null, archiveWeapon: null, historyTab: "cronologia" as const, galleryTopic: "", presetId: null };
+  const base = { view: "sim" as const, encyclopediaChapter: null, archiveWeapon: null, historyTab: "cronologia" as const, galleryTopic: "", presetId: null, stage: "2d" as const, lesson: null };
   test("andata e ritorno", () => {
     for (const s of [
       base,
       { ...base, presetId: "bravo" },
+      { ...base, presetId: "bravo", stage: "3d" as const },
+      { ...base, stage: "3d" as const },
       { ...base, view: "enciclopedia" as const, encyclopediaChapter: "fallout" },
       { ...base, view: "archivio" as const, archiveWeapon: "tsar" },
       { ...base, view: "storia" as const, historyTab: "arsenali" as const },
@@ -271,6 +273,6 @@ describe("indirizzi delle sezioni", () => {
   });
   test("indirizzi sconosciuti", () => {
     assert.equal(parseRoute("#/altro"), null);
-    assert.deepEqual(parseRoute("#/simulatore/inventato"), { view: "sim" });
+    assert.deepEqual(parseRoute("#/simulatore/inventato"), { view: "sim", stage: "2d" });
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { LANG } from "@/i18n";
 import { CHAPTERS, GLOSSARY, type Block, type Chapter } from "@/data/encyclopedia";
 import { byTopic, type GalleryItem } from "@/data/gallery";
 import { useStore } from "@/state/store";
@@ -168,7 +169,7 @@ function ChapterView({ c, onSim }: { c: Chapter; onSim: () => void }) {
         <div className="relative h-56 overflow-hidden sm:h-72">
           <img src={hero.src} alt={hero.title} className="h-full w-full object-cover opacity-70" />
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-transparent" />
-          <p className="absolute right-3 bottom-2 max-w-sm text-right text-[10.5px] text-muted">
+          <p className="absolute top-2 right-3 max-w-[70%] rounded bg-bg/75 px-2 py-0.5 text-right text-[10.5px] text-muted">
             {hero.title} · {hero.credit}
           </p>
         </div>
@@ -271,7 +272,7 @@ function BlockView({ b, figures, onOpen }: { b: Block; figures?: GalleryItem[]; 
 
 function Glossary() {
   const groups = useMemo(() => {
-    const sorted = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term, "it"));
+    const sorted = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term, LANG));
     const m = new Map<string, typeof GLOSSARY>();
     for (const g of sorted) {
       const k = g.term[0].toUpperCase();

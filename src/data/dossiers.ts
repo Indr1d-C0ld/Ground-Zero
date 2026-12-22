@@ -1,3 +1,5 @@
+import { EN } from "@/i18n";
+
 export type Dossier = {
   photos?: string[];
   facts: [string, string][];
@@ -81,11 +83,11 @@ const D: Record<string, Dossier> = {
       ["In servizio", "1958–1991"],
       ["Rese pubblicate", "Da circa 70 kt a 1,45 Mt, secondo la versione"],
       ["Impieghi", "Bombardieri, caccia-bombardieri, missile Hound Dog"],
-      ["Incidenti noti", "Palomares, 1966, due bombe; Thule, 1968, una"],
+      ["Incidenti noti", "Palomares, 1966, quattro bombe; Thule, 1968, quattro"],
     ],
     more: [
       "Non esiste «la» B28: le mod coprono ruoli diversi. Il nominale di studio, 350 kt, è un punto in mezzo alla fascia, scelto per confrontare gli effetti.",
-      "Palomares e Thule sono episodi di sicurezza e di contaminazione dopo una caduta, non di scoppio nucleare. Le bombe non detonate restano, in quelle storie, ordigni dispersi.",
+      "Palomares e Thule sono episodi di sicurezza e di contaminazione dopo una caduta, non di scoppio nucleare. A Palomares tre bombe caddero a terra, dove l'esplosivo convenzionale di due scoppiò, e la quarta fu ripescata dal mare il 7 aprile 1966. A Thule le quattro andarono distrutte: alcune parti di una non furono mai identificate, ma un'inchiesta danese del 2009 ha concluso che non manca nessuna bomba.",
     ],
   },
   b39: {
@@ -141,9 +143,9 @@ const D: Record<string, Dossier> = {
     facts: [
       ["In servizio", "Dal 1968, ancora oggi"],
       ["Ingombro", "Circa 3,6 m per 34 cm, intorno a 320 kg"],
-      ["Rese pubblicate", "Da frazioni di kt fino a circa 340 kt, secondo la mod"],
-      ["Versioni citate", "Mod 3 e 4 tattiche, mod 7 più alta, mod 11 di penetrazione, mod 12 in ingresso"],
-      ["Europa", "Alcune restano americane, sotto doppia chiave NATO"],
+      ["Rese pubblicate", "Da frazioni di kt fino a circa 400 kt, secondo la mod"],
+      ["Versioni citate", "Mod 12 in servizio, mod 13 in produzione dal 2025, mod 11 di penetrazione; mod 3, 4 e 7 non più schierate"],
+      ["Europa", "Circa 100 B61-12, americane, in parte sotto doppia chiave NATO"],
     ],
     more: [
       "Il nominale di studio di 50 kt non è «la potenza della B61». È un gradino intermedio, utile per leggere i cerchi. Le opzioni basse e alte vanno scelte a mano nel cursore.",
@@ -165,9 +167,9 @@ const D: Record<string, Dossier> = {
   "w54-davy": {
     photos: ["davy"],
     facts: [
-      ["Sistema", "M388 Davy Crockett, cannone senza rinculo da 120 o 155 mm"],
+      ["Sistema", "Cannone senza rinculo M28 da 120 mm o M29 da 155 mm; proiettile M388"],
       ["In servizio", "1961–1971"],
-      ["Resa", "Decine di tonnellate, spesso citate intorno a 20 t"],
+      ["Resa", "Circa 10–20 tonnellate di tritolo"],
       ["Impiego previsto", "Reparti di fanteria in Europa, gittata di pochi chilometri"],
     ],
     more: [
@@ -357,9 +359,9 @@ const D: Record<string, Dossier> = {
   },
   "ss18-single": {
     facts: [
-      ["Missile", "R-36M Voevoda, in Occidente SS-18 Satan"],
+      ["Missile", "R-36M, in Occidente SS-18 Satan. «Voevoda» è il nome della successiva R-36M2"],
       ["Base", "Silo"],
-      ["Versione", "Monotestata, stime fino a circa 20 Mt"],
+      ["Versione", "Monotestata, stime fra 18 e 25 Mt"],
       ["Stato", "Ritirata, intorno al 2020"],
     ],
     more: [
@@ -459,12 +461,12 @@ const D: Record<string, Dossier> = {
   },
   we177a: {
     facts: [
-      ["In servizio", "1969–1992"],
+      ["In servizio", "1969–1992 in Marina"],
       ["Ruolo", "Tattica, anche carica di profondità"],
       ["Resa stimata", "0,5 kt e circa 10 kt"],
     ],
     more: [
-      "La famiglia WE.177 fu l'ultima bomba britannica. La A è la versione tattica; la B, megatonica, e la C, intermedia, hanno schede proprie. Il Regno Unito non pubblicò le rese.",
+      "La famiglia WE.177 fu l'ultima bomba britannica. La A è la versione tattica; la B, strategica, circa 450 kt, e la C, circa 200 kt, hanno schede proprie. Il Regno Unito non pubblicò le rese.",
     ],
   },
   holbrook: {
@@ -483,7 +485,7 @@ const D: Record<string, Dossier> = {
     facts: [
       ["Sistema", "Polaris britannico modificato"],
       ["In servizio", "1982–1996"],
-      ["Testate", "Due, indurite, stima intorno a 200 kt"],
+      ["Testate", "Due, indurite, stime intorno a 200–225 kt"],
       ["Reso pubblico", "Solo nel 1980, anni dopo l'avvio"],
     ],
     more: [
@@ -590,7 +592,7 @@ const D: Record<string, Dossier> = {
   nk2017: {
     facts: [
       ["Quando", "3 settembre 2017, Punggye-ri"],
-      ["Resa", "Stime fra circa 100 e 250 kt; nominale di studio 140"],
+      ["Resa", "Stime fra circa 70 e 250 kt; nominale di studio 140"],
       ["Rivendicazione", "Test termonucleare. Le misure a distanza non fissano il progetto"],
     ],
     more: [
@@ -600,7 +602,7 @@ const D: Record<string, Dossier> = {
   hwasong15: {
     facts: [
       ["Missili", "Hwasong-15 e, dopo, Hwasong-17"],
-      ["Classe", "IRBM / ICBM in sviluppo e prova"],
+      ["Classe", "ICBM, in sviluppo e prova"],
       ["Testata", "Non c'è una resa ufficiale del carico"],
       ["Nominale di studio", "100 kt, ordine di grandezza"],
     ],
@@ -623,11 +625,11 @@ const D: Record<string, Dossier> = {
 };
 
 export function dossierFor(id: string): Dossier | undefined {
-  return D[id];
+  return EN.dossiers?.[id] ?? D[id];
 }
 
 export function dossierBlob(id: string): string {
-  const dossier = D[id];
+  const dossier = dossierFor(id);
   if (!dossier) return "";
   return `${dossier.more.join(" ")} ${dossier.facts.map((pair) => pair.join(" ")).join(" ")}`;
 }

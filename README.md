@@ -13,9 +13,12 @@ Simulatore su mappa · Enciclopedia · Archivio storico · Dati
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff)
 [![Test](https://github.com/Indr1d-C0ld/Ground-Zero/actions/workflows/test.yml/badge.svg)](https://github.com/Indr1d-C0ld/Ground-Zero/actions/workflows/test.yml)
-![Lingua: italiano](https://img.shields.io/badge/lingua-italiano-009246)
+![Lingue: italiano, inglese](https://img.shields.io/badge/lingue-italiano%20%7C%20English-009246)
+![three.js](https://img.shields.io/badge/three.js-scena%203D-black)
 
-![Il simulatore sul caso di Hiroshima](docs/screenshots/01-simulatore-hiroshima.jpg)
+**Italiano** · [English](README.en.md)
+
+![Castle Bravo nella scena tridimensionale](docs/screenshots/13-scena-3d-bravo.jpg)
 
 </div>
 
@@ -25,11 +28,14 @@ Simulatore su mappa · Enciclopedia · Archivio storico · Dati
 
 - [Che cos'è](#che-cosè)
 - [Il simulatore](#il-simulatore)
+- [La scena tridimensionale](#la-scena-tridimensionale)
+- [Lezioni, confronto, rapporto](#lezioni-confronto-rapporto)
 - [Enciclopedia, storia, archivio](#enciclopedia-storia-archivio)
 - [Il modello fisico](#il-modello-fisico)
 - [Il modello delle conseguenze](#il-modello-delle-conseguenze)
 - [Verifiche sui casi storici](#verifiche-sui-casi-storici)
 - [Limiti](#limiti)
+- [Lingue, installazione, uso senza rete](#lingue-installazione-uso-senza-rete)
 - [Avvio](#avvio)
 - [Struttura del codice](#struttura-del-codice)
 - [Fonti](#fonti)
@@ -46,16 +52,21 @@ Ogni sezione ha il suo indirizzo, quindi si possono citare direttamente un caso,
 | Sezione | Esempio |
 |---|---|
 | Caso di studio | `#/simulatore/bravo` |
+| Caso nella scena 3D | `#/simulatore/bravo/3d` |
+| Lezione guidata | `#/lezioni/vento` |
+| Rapporto dello scenario | `#/rapporto` |
 | Capitolo dell'enciclopedia | `#/enciclopedia/fallout` |
 | Scheda di un ordigno | `#/archivio/tsar` |
 | Grafico degli arsenali | `#/storia/arsenali` |
 | Immagini per tema | `#/immagini/nube` |
 
-L'applicazione gira interamente nel browser. Le uniche chiamate in rete sono le tessere della mappa (Esri) e il meteo del punto (Open-Meteo); catalogo delle città, ordigni, testi e immagini viaggiano con la pagina.
+L'applicazione gira interamente nel browser. Le chiamate in rete verso l'esterno servono solo a mappe e tempo: tessere e immagini satellitari (Esri), rilievo (AWS Terrain Tiles) ed edifici (OpenFreeMap) per la scena 3D, meteo e venti del punto (Open-Meteo). Catalogo delle città, ordigni, testi e fotografie viaggiano con la pagina.
 
 Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, allora chiamato «Atlante», conservato intatto in [`pre_asssets/grok-workspace/`](pre_asssets/grok-workspace/).
 
 ## Il simulatore
+
+![Il simulatore sul caso di Hiroshima](docs/screenshots/01-simulatore-hiroshima.jpg)
 
 | | |
 |---|---|
@@ -73,6 +84,8 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 **Ambiente**
 - Meteo attuale nel punto (Open-Meteo) o valori manuali: vento con rosa dei venti, visibilità, umidità, nuvolosità, pressione, pioggia; tipo di terreno per i crateri. I casi storici non usano mai il meteo di oggi.
 
+- **Venti in quota**: il vento per il fallout è quello «efficace» di Glasstone (§9.84), ricavato dai venti fra il suolo e 24 km; un grafico mostra il profilo e di quanto divergono base e sommità della nube. In alternativa, vento a 10 metri o manuale.
+
 **Popolazione e ipotesi**
 - Ripartizione fra persone all'aperto, in edifici ordinari, in rifugi sostanziali, con preimpostazioni (notte, giorno senza allarme, allarme di 10 minuti, protezione civile piena).
 - Distribuzione urbana a dischi uniformi o a profilo esponenziale di Clark; scala della popolazione; densità rurale.
@@ -87,11 +100,35 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 
 **Mappa**
 - Sette basi cartografiche, anelli etichettati, curve di fallout (rateo a H+1 o dose accumulata), orizzonte EMP, mappa di calore delle vittime, cronologia animata del fronte d'urto e della ricaduta.
+- Pulsanti di zoom e scala grafica; cronologia in tempo compresso, reale o dieci volte più veloce.
 - Unità metriche o anglosassoni, psi o kPa, Gy o rad; tema scuro e chiaro, mappa compresa; interfaccia pensata anche per il telefono, con comandi a misura di dito.
 
 ![Tema chiaro, con la mappa e gli anelli adattati](docs/screenshots/11-tema-chiaro.jpg)
 
 <p align="center"><img src="docs/screenshots/10-mobile.jpg" alt="Ground Zero su telefono" width="300"></p>
+
+## La scena tridimensionale
+
+![Hiroshima nella scena tridimensionale, 45 secondi dopo lo scoppio](docs/screenshots/12-scena-3d-hiroshima.jpg)
+
+Il pulsante **3D** ricostruisce il luogo vero, con rilievo, immagini satellitari ed edifici, e vi mette dentro gli effetti calcolati dal modello:
+
+- lampo, palla di fuoco, onda d'urto che corre sul terreno, incendi, gambo e fungo, ricaduta sottovento, ciascuno con le dimensioni e i tempi del modello (la salita della nube segue la fig. 2.12 di Glasstone);
+- nube volumetrica calcolata in tempo reale sulla scheda grafica, con l'esposizione che si chiude al lampo come farebbe una cinepresa;
+- regia automatica oppure camera libera, con viste da terra, dall'alto, dal punto zero, panoramica e dal punto della sonda;
+- giorno, tramonto e notte, tre livelli di qualità, anelli e fallout stesi sul terreno, salvataggio dell'immagine.
+
+Serve un browser con WebGL 2. È una rappresentazione in scala delle grandezze calcolate, non una simulazione fluidodinamica: gli edifici non crollano e il rilievo non scherma l'onda.
+
+## Lezioni, confronto, rapporto
+
+![Una lezione guidata con due scenari affiancati](docs/screenshots/14-lezioni-confronto.jpg)
+
+- **Lezioni guidate**: sei percorsi di pochi minuti (aria o suolo, il vento, i ripari, la regola del 7 e 10, la radice cubica, la quota e l'EMP). Ogni passo prepara il simulatore e dice che cosa guardare, con domande e spiegazioni; all'uscita si ritrova il proprio scenario.
+- **Confronto**: si mette da parte uno scenario e lo si confronta con il successivo, numero per numero, con due mappe affiancate alla stessa scala.
+- **Rapporto**: una pagina A4 con mappa, parametri, zone, nube, vittime, città, limiti e fonti, da stampare o salvare in PDF; tutti i risultati in CSV; lo scenario in un file JSON da riaprire.
+
+![Il rapporto stampabile, qui in inglese](docs/screenshots/15-rapporto.jpg)
 
 ## Enciclopedia, storia, archivio
 
@@ -122,7 +159,8 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 | Fallout | Curve idealizzate per otto ratei a H+1: lunghezza a · W^0,45, larghezza b · W^n, larghezza al punto zero; vento con il fattore F; ratei proporzionali alla frazione di fissione; arrivo dopo (x − raggio della nube) / v; decadimento t^-1,2; dose in una finestra D = 5 · R₁ · (t_a^-0,2 − t_b^-0,2) | Glasstone tab. 9.93, §9.94–9.98 |
 | Crateri e scoppi sepolti | Raggio e profondità letti dalle curve per suolo asciutto e umido, scala W^0,3; barriera corallina adattata a Ivy Mike e Castle Bravo; contenimento oltre 120 m · Y^⅓; base surge subacquea | Glasstone fig. 6.72a–b |
 | Scoppi bassi | Fallout locale solo sotto 55 m · W^0,4 (180 piedi) | Glasstone eq. 2.128.1 |
-| Nube a fungo | Sommità, base e diametro interpolati in funzione della potenza | Glasstone fig. 2.16, 9.96 |
+| Nube a fungo | Sommità, base e diametro interpolati in funzione della potenza; salita nel tempo | Glasstone fig. 2.12, 2.16, 9.96 |
+| Vento efficace | Media fra il vento medio sotto la base della nube e quello sotto la sommità | Glasstone §9.84 |
 | Magnitudo sismica | mb ≈ 4,45 + 0,75 · log₁₀(Y), con accoppiamento secondo la geometria | letteratura sismologica dei test |
 | EMP (alta quota) | Orizzonte in vista diretta R ≈ √(2 · Rₜ · h) | Glasstone cap. 11 |
 
@@ -163,9 +201,17 @@ I test girano anche su GitHub a ogni modifica e prima di ogni pubblicazione.
 ## Limiti
 
 - Terreno piatto: colline, edifici e strade non schermano né canalizzano onda e calore.
-- Fallout con un solo vento per tutta la colonna; nessun profilo verticale, orografia o granulometria.
+- Fallout con un solo vento, quello efficace: se i venti girano con la quota il pennacchio vero si apre a ventaglio. Niente orografia né granulometria.
 - Popolazione di oggi, senza differenze fra giorno e notte né pendolarismo; le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
+
+## Lingue, installazione, uso senza rete
+
+- **Italiano e inglese**, testi lunghi compresi: il sito segue la lingua del browser, il pulsante in alto la cambia, `?lang=en` o `?lang=it` nell'indirizzo la fissa.
+- **Installabile** come applicazione da Chrome, Edge, Safari e Android.
+- **Senza rete** restano disponibili simulatore, lezioni, enciclopedia e archivio, con le sole coste al posto della mappa; le fotografie sono quelle già viste. Scena 3D e meteo hanno bisogno della rete.
+
+Il codice è scritto in italiano: durante la compilazione `tools/i18n.mjs` riconosce le frasi presenti in `src/data/en/ui.json` e le collega alla traduzione. `node tools/i18n.mjs` elenca quelle ancora da tradurre, e un test fallisce se ne manca una.
 
 ## Avvio
 
@@ -193,6 +239,8 @@ La build è un sito statico: può essere pubblicata su qualunque hosting di file
 src/
 ├── lib/
 │   ├── physics/core.ts      onda d'urto, calore, radiazione, nube, crateri, EMP
+│   ├── physics/wind.ts      venti in quota e vento efficace
+│   ├── scene/state.ts       che cosa si vede a ogni istante, per la scena 3D
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda
 │   ├── model/harm.ts        griglia di popolazione e mortalità
@@ -202,10 +250,14 @@ src/
 ├── workers/harm.worker.ts   calcolo delle vittime fuori dal thread principale
 ├── hooks/                   simulazione, meteo
 ├── state/store.ts           stato (zustand), scenari, link condivisibili
+├── i18n.ts                  lingua dell'interfaccia
+├── data/en/                 testi inglesi
 ├── data/                    ordigni, dossier, città, casi, enciclopedia, galleria
 └── components/
-    ├── sim/                 mappa, controlli, risultati, cronologia, nube
-    └── views/               enciclopedia, archivio, storia, galleria
+    ├── sim3d/               motore della scena 3D, terreno, edifici, shader
+    ├── sim/                 lezioni, confronto, mappa, controlli, risultati, cronologia, nube
+    └── views/               enciclopedia, archivio, storia, galleria, rapporto
+tools/i18n.mjs               traduzione in fase di compilazione
 ```
 
 ## Fonti
@@ -228,7 +280,9 @@ L'elenco completo, capitolo per capitolo, è nell'enciclopedia dell'applicazione
 - **Coste e laghi**: [Natural Earth](https://www.naturalearthdata.com/), pubblico dominio.
 - **Città**: [GeoNames](https://www.geonames.org/) cities15000, CC BY 4.0.
 - **Meteo e quota**: [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
-- **Tessere cartografiche**: © Esri e fornitori; uso soggetto ai termini di servizio Esri.
+- **Tessere cartografiche e immagini satellitari**: © Esri e fornitori; uso soggetto ai termini di servizio Esri.
+- **Rilievo**: Terrain Tiles su AWS (Mapzen/Tilezen e fonti nazionali). **Edifici**: © OpenStreetMap, OpenMapTiles, [OpenFreeMap](https://openfreemap.org/).
+- **three.js**: licenza MIT.
 - **Font**: Outfit, Newsreader, JetBrains Mono, SIL Open Font License.
 
 ## Dove gira

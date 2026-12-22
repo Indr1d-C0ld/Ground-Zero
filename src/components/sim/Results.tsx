@@ -1,9 +1,11 @@
-import { memo, useMemo, useState } from "react";
-import { Crosshair, Loader2 } from "lucide-react";
+import { memo, useMemo, useState, type ReactNode } from "react";
+import { t } from "@/i18n";
+import { Building2, ChartSpline, Clock, CloudFog, Crosshair, Gauge, Info, Loader2, Pin, Scale } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { ORIGIN_LABEL, weaponById } from "@/data/weapons";
 import { useSim } from "@/hooks/useSimulation";
-import { useStore } from "@/state/store";
+import { useStore, type ResultsTab } from "@/state/store";
+import { Compare } from "@/components/sim/Compare";
 import { immediateRates, falloutRates } from "@/lib/model/harm";
 import { probePoint, psiMeta, ringRadius, type Effects } from "@/lib/model/effects";
 import {
@@ -20,58 +22,51 @@ import {
   fluenceCal,
 } from "@/lib/physics/core";
 import { plumeAxisProfile, windowDose } from "@/lib/physics/fallout";
-import {
-  formatArea,
-  formatDeg,
-  formatDist,
-  formatDose,
-  formatFluence,
-  formatHours,
-  formatInt,
-  formatPeople,
-  formatPressure,
-  formatRad,
-  formatSpeed,
-  formatTime,
-  formatYield,
-} from "@/lib/format";
+import { formatArea, formatDeg, formatDist, formatDose, formatFluence, formatHours, formatInt, formatPeople, formatPressure, formatRad, formatSpeed, formatTime, formatYield, formatWind } from "@/lib/format";
 import { ringColor } from "@/lib/palette";
 import { BarRows, Chart } from "@/components/charts";
 import { Callout, ChapterLink, Section, Segmented, Stat, cx, Button } from "@/components/ui";
 import { CloudDiagram } from "@/components/sim/CloudDiagram";
 
-type Tab = "sintesi" | "sonda" | "profili" | "nube" | "tempo" | "citta" | "note";
-
-export function Results() {
-  const [tab, setTab] = useState<Tab>("sintesi");
+export function Results({ tool }: { tool?: ReactNode }) {
+  const tab = useStore((s) => s.resultsTab);
+  const set = useStore((s) => s.set);
   const probe = useStore((s) => s.probe);
+  const pinned = useStore((s) => s.pinned);
+  const tabs: { id: ResultsTab; label: string; tip?: string; icon: typeof Crosshair; dot?: boolean }[] = [
+    { id: "sintesi", label: "Sintesi", icon: Gauge },
+    { id: "confronto", label: "A e B", tip: "Confronto fra due scenari", icon: Scale, dot: !!pinned },
+    { id: "sonda", label: "Sonda", icon: Crosshair, dot: !!probe },
+    { id: "profili", label: "Profili", icon: ChartSpline },
+    { id: "nube", label: "Nube", icon: CloudFog },
+    { id: "tempo", label: "Tempi", icon: Clock },
+    { id: "citta", label: "Città", icon: Building2 },
+    { id: "note", label: "Limiti", icon: Info },
+  ];
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="shrink-0 overflow-x-auto border-b border-line px-2 pt-2">
-        <div className="flex gap-0.5">
-          {(
-            [
-              ["sintesi", "Sintesi"],
-              ["sonda", probe ? "Sonda •" : "Sonda"],
-              ["profili", "Profili"],
-              ["nube", "Nube"],
-              ["tempo", "Tempi"],
-              ["citta", "Città"],
-              ["note", "Limiti"],
-            ] as const
-          ).map(([id, l]) => (
+      <div className="flex shrink-0 items-center gap-1 border-b border-line p-1.5">
+        <div className="grid min-w-0 flex-1 grid-cols-8" role="tablist">
+          {tabs.map((t) => (
             <button
-              key={id}
-              onClick={() => setTab(id)}
-              className={cx("shrink-0 border-b-2 px-2.5 pb-2 text-[12.5px] pointer-coarse:min-h-11 pointer-coarse:px-3", tab === id ? "border-ember text-fg" : "border-transparent text-muted hover:text-fg")}
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              title={t.tip ?? t.label}
+              onClick={() => set({ resultsTab: t.id })}
+              className={cx("relative flex min-w-0 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[9.5px] pointer-coarse:min-h-12 pointer-coarse:justify-center", tab === t.id ? "bg-surface-3 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg")}
             >
-              {l}
+              <t.icon className={cx("size-4", tab === t.id && "text-ember")} />
+              <span className="max-w-full truncate">{t.label}</span>
+              {t.dot && <span className="absolute top-1 right-1/4 size-1.5 rounded-full bg-ember" />}
             </button>
           ))}
         </div>
+        {tool}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {tab === "sintesi" && <Summary />}
+        {tab === "confronto" && <Compare />}
         {tab === "sonda" && <Probe />}
         {tab === "profili" && <Profiles />}
         {tab === "nube" && <CloudTab />}
@@ -108,24 +103,39 @@ function Header({ e }: { e: Effects }) {
   );
 }
 
-const ZoneRow = memo(function ZoneRow({ color, label, detail, dist, area, when }: { color: string; label: string; detail: string; dist: string; area: string; when: string }) {
+/** Radii drawn as bars on one scale: how far each effect goes is read at a glance. */
+const ZoneRow = memo(function ZoneRow({ color, label, detail, dist, area, when, share }: { color: string; label: string; detail: string; dist: string; area: string; when: string; share: number }) {
+  const [open, setOpen] = useState(false);
   return (
-    <li className="grid grid-cols-[4.8rem_minmax(0,1fr)] gap-3 py-2">
-      <span>
-        <span className="num block text-[13px]">{dist}</span>
-        <span className="num block text-[10.5px] text-faint">{area}</span>
-      </span>
-      <span className="text-[12px]">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
-          <span className="font-medium">{label}</span>
-          {when && <span className="num text-[10.5px] text-faint">{when}</span>}
+    <li>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="group w-full rounded-lg px-2 py-1.5 text-left hover:bg-surface-2">
+        <span className="flex items-baseline gap-2 text-[12.5px]">
+          <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+          <span className="num text-[13px]">{dist}</span>
         </span>
-        <span className="text-muted">{detail}</span>
-      </span>
+        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-3">
+          <span className="block h-full rounded-full" style={{ width: `${Math.max(1.5, share * 100)}%`, background: `linear-gradient(90deg, color-mix(in srgb, ${color} 35%, transparent), ${color})` }} />
+        </span>
+        {open && (
+          <span className="mt-1.5 block text-[12px] leading-snug text-muted">
+            {detail} <span className="num text-[11px] text-faint">{area}{when && ` ${when}`}</span>
+          </span>
+        )}
+      </button>
     </li>
   );
 });
+
+/** Plausible range on a logarithmic bar, with the central estimate. */
+function BandScale({ low, mid, high }: { low: number; mid: number; high: number }) {
+  if (!(high > 0) || !(low > 0) || high <= low) return null;
+  const pos = ((Math.log(Math.max(mid, low)) - Math.log(low)) / (Math.log(high) - Math.log(low))) * 100;
+  return (
+    <div className="relative mt-3 h-1.5 rounded-full" style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--ember) 18%, transparent), color-mix(in srgb, var(--ember) 75%, transparent) 50%, color-mix(in srgb, var(--ember) 18%, transparent))" }}>
+      <span className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-fg" style={{ left: `${pos}%` }} />
+    </div>
+  );
+}
 
 function Summary() {
   const { active: e, harm, computing, effects, error } = useSim();
@@ -134,7 +144,8 @@ function Summary() {
   const theme = useStore((s) => s.theme);
   const preset = PRESETS.find((p) => p.id === presetId);
   const totalKt = effects.reduce((a, x) => a + x.yieldKt, 0);
-  const visibleRings = e.rings.filter((r) => r.radiusM > 0);
+  const visibleRings = e.rings.filter((r) => r.radiusM > 0).sort((a, b) => b.radiusM - a.radiusM);
+  const pin = useStore((s) => s.pin);
   const energyJ = totalKt * 4.184e12;
   const thermalShare = e.thermalFraction;
   const blastShare = e.det.burst === "high" && e.hobM > 30_000 ? 0.05 : 0.5;
@@ -142,7 +153,12 @@ function Summary() {
   const otherShare = Math.max(0, 1 - thermalShare - blastShare - nuclearShare);
   return (
     <div>
-      <Header e={e} />
+      <div className="flex items-start justify-between gap-2">
+        <Header e={e} />
+        <Button variant="outline" className="mt-4 mr-4 shrink-0" title="Metti da parte questo scenario e confrontalo con il prossimo" onClick={pin}>
+          <Pin className="size-3.5" /> Confronta
+        </Button>
+      </div>
       {preset?.reference && (
         <div className="px-4 pb-3">
           <Callout tone="warn">
@@ -153,10 +169,12 @@ function Summary() {
       <Section title="Persone" kicker={effects.length > 1 ? `Tutte le ${effects.length} detonazioni` : "Stima per ordine di grandezza"} chapter="sanita" right={computing ? <Loader2 className="size-3.5 animate-spin text-faint" /> : null}>
         {harm ? (
           <>
-            <div>
-              <p className="num text-[34px] leading-none text-ember">{formatPeople(harm.deaths + harm.falloutDeaths)}</p>
-              <p className="mt-1 text-[12px] text-muted">
-                morti stimati (immediati e da fallout acuto). Fascia plausibile {formatPeople(harm.band[0])} – {formatPeople(harm.band[1])}: è un ordine di grandezza, non un conteggio.
+            <div className="hero">
+              <p className="num text-[40px] leading-none font-medium tracking-tight text-ember">{formatPeople(harm.deaths + harm.falloutDeaths)}</p>
+              <p className="mt-1.5 text-[12.5px]">morti stimati, immediati e da fallout acuto</p>
+              <BandScale low={harm.band[0]} mid={harm.deaths + harm.falloutDeaths} high={harm.band[1]} />
+              <p className="mt-1 text-[11.5px] text-muted">
+                Fascia plausibile {formatPeople(harm.band[0])} – {formatPeople(harm.band[1])}: è un ordine di grandezza, non un conteggio.
               </p>
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
@@ -167,18 +185,17 @@ function Summary() {
               <Stat k="Senza casa" v={formatPeople(harm.displaced)} sub="sopravvissuti oltre 2 psi" />
               <Stat k="Da evacuare" v={formatPeople(harm.evacuate)} sub="dose oltre 100 rad all'aperto" />
               <Stat k="Esposti" v={formatPeople(harm.exposed)} sub="dentro l'impronta immediata" />
-              <Stat k="Calcolo" v={`${Math.round(harm.ms)} ms`} sub="griglia di popolazione" />
             </dl>
             {harm.bands.some((b) => b.people > 0) && (
               <div>
                 <p className="mb-2 text-[11.5px] text-faint">Persone per fascia di sovrapressione; sotto, la quota di morti</p>
-                <BarRows rows={harm.bands.filter((b) => b.people > 0).map((b) => ({ label: b.label, value: b.people }))} fmt={(v) => formatPeople(v)} color="var(--blast)" />
+                <BarRows rows={harm.bands.filter((b) => b.people > 0).map((b) => ({ label: t(b.label), value: b.people }))} fmt={(v) => formatPeople(v)} color="var(--blast)" />
                 <ul className="mt-2 grid grid-cols-3 gap-1 text-[11px] text-faint">
                   {harm.bands
                     .filter((b) => b.people > 0)
                     .map((b) => (
                       <li key={b.label} className="num">
-                        {b.label}: <span className="text-fg">{b.people > 0 ? Math.round((b.deaths / b.people) * 100) : 0}%</span>
+                        {t(b.label)}: <span className="text-fg">{b.people > 0 ? Math.round((b.deaths / b.people) * 100) : 0}%</span>
                       </li>
                     ))}
                 </ul>
@@ -187,7 +204,7 @@ function Summary() {
             {harm.doseBands.some((b) => b.people > 0) && (
               <div>
                 <p className="mb-2 text-[11.5px] text-faint">Sopravvissuti per dose da fallout all'aperto</p>
-                <BarRows rows={harm.doseBands.map((b) => ({ label: b.label, value: b.people }))} fmt={(v) => formatPeople(v)} color="var(--fall)" />
+                <BarRows rows={harm.doseBands.map((b) => ({ label: t(b.label), value: b.people }))} fmt={(v) => formatPeople(v)} color="var(--fall)" />
               </div>
             )}
             <p className="text-[11.5px] leading-relaxed text-faint">
@@ -200,9 +217,9 @@ function Summary() {
       </Section>
 
       <Section title="Zone di effetto" kicker="Raggi dal punto zero" chapter="onda-urto">
-        <ul className="divide-y divide-line">
+        <ul className="-mx-2">
           {visibleRings.map((r) => (
-            <ZoneRow key={r.id} color={ringColor(r, theme)} label={r.label} detail={r.detail} dist={formatDist(r.radiusM, units)} area={formatArea(Math.PI * r.radiusM ** 2, units)} when={r.group === "blast" ? `· ${r.short} · arriva in ${formatTime(e.arrivalAt(r.radiusM))}` : ""} />
+            <ZoneRow share={r.radiusM / Math.max(...visibleRings.map((x) => x.radiusM))} key={r.id} color={ringColor(r, theme)} label={r.label} detail={r.detail} dist={formatDist(r.radiusM, units)} area={formatArea(Math.PI * r.radiusM ** 2, units)} when={r.group === "blast" ? `· ${r.short} · arriva in ${formatTime(e.arrivalAt(r.radiusM))}` : ""} />
           ))}
         </ul>
       </Section>
@@ -241,8 +258,8 @@ function Summary() {
           <Stat k="Picco del lampo termico" v={formatTime(e.tmaxS)} sub={`impulso utile ~${formatTime(e.tmaxS * 10)}`} />
           <Stat k="Cratere" v={e.craterRadiusM > 0 ? `⌀ ${formatDist(e.craterRadiusM * 2, units)}` : "—"} sub={e.craterRadiusM > 0 ? `profondità ~${formatDist(e.craterDepthM, units)}` : e.contained ? "scoppio contenuto" : "nessuno"} />
           <Stat k="Nube stabilizzata" v={e.det.burst === "high" && e.hobM > 30_000 ? "—" : formatDist(e.cloud.topM, units)} sub={`dopo ~${Math.round(e.cloud.riseS / 60)} min, ⌀ ${formatDist(e.cloud.radiusM * 2, units)}`} />
-          <Stat k="Magnitudo sismica" v={e.mb != null ? `mb ${e.mb.toFixed(1)}` : "—"} sub={e.mb != null ? "onde di volume" : "solo per scoppi a contatto o sepolti"} />
-          <Stat k="Fallout locale" v={e.plume.active ? `fino a ~${formatDist(e.falloutReachKm * 1000, units)}` : "assente"} tone={e.plume.active ? "fall" : undefined} sub={e.plume.active ? `verso ${formatDeg(e.atmo.downwindDeg)}, vento ${e.atmo.windMs.toFixed(1)} m/s` : "palla di fuoco staccata dal suolo"} />
+          <Stat k="Magnitudo sismica" v={e.mb != null ? `mb ${formatWind(e.mb)}` : "—"} sub={e.mb != null ? "onde di volume" : "solo per scoppi a contatto o sepolti"} />
+          <Stat k="Fallout locale" v={e.plume.active ? `fino a ~${formatDist(e.falloutReachKm * 1000, units)}` : "assente"} tone={e.plume.active ? "fall" : undefined} sub={e.plume.active ? `verso ${formatDeg(e.atmo.downwindDeg)}, vento ${formatWind(e.atmo.windMs)} m/s` : "palla di fuoco staccata dal suolo"} />
           {e.empM > 0 && <Stat k="Orizzonte EMP" v={formatDist(e.empM, units)} sub="vista diretta dal punto di scoppio" />}
           {harm && <Stat k="Area urbana innescabile" v={`${harm.urbanBurnKm2.toFixed(1)} km²`} sub={harm.sootTg > 0 ? `fuliggine ~${harm.sootTg.toFixed(3)} Tg` : "fuliggine trascurabile"} />}
         </dl>
@@ -739,7 +756,7 @@ function Cities() {
           {harm.cities.map((c) => (
             <tr key={`${c.name}${c.lat}`} className="cursor-pointer border-t border-line hover:bg-surface-2" onClick={() => set({ probe: { lat: c.lat, lon: c.lon } })}>
               <td className="py-1.5 pr-2">
-                {c.name} <span className="text-faint">{c.country}</span>
+                {t(c.name)} <span className="text-faint">{c.country}</span>
                 <span className="num block text-[10.5px] text-faint">{formatPeople(c.pop)} ab. · max {formatPressure(c.maxPsi, units)}</span>
               </td>
               <td className="num">{formatDist(c.distKm * 1000, units)}</td>
@@ -769,7 +786,7 @@ function Notes() {
         ))}
         <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. Terreno piatto: colline e palazzi schermano o canalizzano.</li>
         <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici o rilievi, nessuna riflessione da nubi o neve.</li>
-        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), con un solo vento e terreno piatto. Nessun profilo verticale del vento, nessuna orografia, nessuna dimensione delle particelle.</li>
+        <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), con un solo vento, quello efficace, e terreno piatto. Se i venti girano con la quota il pennacchio vero si apre a ventaglio; niente orografia né dimensione delle particelle.</li>
         <li>Popolazione: città GeoNames con la popolazione di oggi, distribuite come dischi o profili esponenziali; nessuna differenza fra giorno e notte, nessun pendolarismo.</li>
         <li>Mortalità: curve log-normali ispirate alle bande OTA 1979 e alla dosimetria di Hiroshima e Nagasaki. Rischi di più detonazioni combinati come indipendenti.</li>
         <li>Fuori dal modello: collasso sanitario, incendi di massa nei giorni successivi, inquinamento chimico, effetti sul clima e sulla produzione di cibo, conseguenze psicologiche e sociali.</li>

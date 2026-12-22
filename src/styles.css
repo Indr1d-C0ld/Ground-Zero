@@ -6,7 +6,8 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme {
+/* inline: utilities read the variables where they are used, so a light page can live inside the dark theme */
+@theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -33,50 +34,56 @@
 
 :root,
 [data-theme="dark"] {
-  --bg: #0f0e0c;
-  --surface: #171512;
-  --surface-2: #201d19;
-  --surface-3: #2a2621;
-  --fg: #ece6db;
-  --muted: #a69d8f;
-  --faint: #8e8577;
-  --ember: #e0924a;
-  --on-ember: #1a1612;
-  --ember-soft: rgba(224, 146, 74, 0.14);
-  --line: #2f2a24;
-  --line-strong: #463e34;
+  --bg: #0b0c0f;
+  --surface: #13151a;
+  --surface-2: #1b1e25;
+  --surface-3: #282c35;
+  --fg: #efede7;
+  --muted: #a9adb5;
+  --faint: #8d929b;
+  --ember: #f2984b;
+  --on-ember: #1c1209;
+  --ember-soft: rgba(242, 152, 75, 0.13);
+  --line: #252932;
+  --line-strong: #3d4350;
   --paper: #f1ebe0;
   --ink: #1a1612;
-  --rad: #8fd6bf;
-  --fall: #b6c48a;
-  --blast: #e0703f;
-  --heat: #f2b45a;
+  --rad: #7fdcc2;
+  --fall: #c0cf86;
+  --blast: #f0764a;
+  --heat: #f7bd5f;
   --emp: #9db4ff;
-  --map-bg: #15130f;
+  --map-bg: #101216;
+  --glass: rgba(17, 19, 24, 0.93);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 40px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f4efe6;
-  --surface: #fbf8f2;
-  --surface-2: #efe8dc;
-  --surface-3: #e5dccd;
-  --fg: #1c1814;
-  --muted: #6b6155;
-  --faint: #706659;
-  --ember: #a0531b;
+  --bg: #f3f1ec;
+  --surface: #fcfbf8;
+  --surface-2: #efece5;
+  --surface-3: #e2ded4;
+  --fg: #191a1d;
+  --muted: #5d6068;
+  --faint: #666972;
+  --ember: #a34e12;
   --on-ember: #ffffff;
-  --ember-soft: rgba(160, 83, 27, 0.12);
-  --line: #ddd3c3;
-  --line-strong: #c6b9a4;
+  --ember-soft: rgba(163, 78, 18, 0.1);
+  --line: #dfdbd1;
+  --line-strong: #c4bfb2;
   --paper: #fffdf8;
   --ink: #1a1612;
-  --rad: #26745e;
-  --fall: #5f6d2b;
-  --blast: #ad471f;
-  --heat: #8b5c18;
-  --emp: #445ec7;
-  --map-bg: #e8e2d6;
+  --rad: #1f7059;
+  --fall: #586726;
+  --blast: #ad421a;
+  --heat: #86560f;
+  --emp: #3f59c2;
+  --map-bg: #e3e4e2;
+  --glass: rgba(252, 251, 248, 0.95);
+  --glass-edge: rgba(20, 22, 28, 0.12);
+  --shadow: 0 12px 34px rgba(30, 32, 40, 0.18);
   color-scheme: light;
 }
 
@@ -296,9 +303,66 @@ input[type="range"].rng::-moz-range-thumb {
   }
 }
 
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.report-table th {
+  border-bottom: 1px solid var(--line-strong);
+  padding: 3px 8px 3px 0;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+.report-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 3.5px 8px 3.5px 0;
+  vertical-align: top;
+}
+.report-table tr {
+  break-inside: avoid;
+}
+@page {
+  size: A4;
+  margin: 13mm 12mm;
+}
 @media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+  }
   .no-print {
     display: none !important;
+  }
+  html,
+  body,
+  #root,
+  .app-shell,
+  .app-shell main,
+  .report-scroll {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .report {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .report * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .report-block h2 {
+    break-after: avoid;
+  }
+  .report-map,
+  figure {
+    break-inside: avoid;
   }
 }
 
@@ -327,5 +391,105 @@ input[type="range"].rng::-moz-range-thumb {
   select {
     font-size: 16px !important;
     min-height: 40px;
+  }
+}
+
+/* floating controls over the map or the 3D scene */
+.stage-panel,
+.dock {
+  border: 1px solid var(--glass-edge);
+  border-radius: 13px;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+}
+.dock {
+  background: var(--surface);
+}
+@media (min-width: 1024px) {
+  .dock {
+    border-radius: 18px;
+    background: var(--glass);
+    transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+}
+@media (max-width: 1023px) {
+  .dock {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+/* darker rim, so that light text and panels sit well on any map */
+.stage-shade {
+  background:
+    linear-gradient(to bottom, rgba(6, 7, 10, 0.34), transparent 130px),
+    linear-gradient(to top, rgba(6, 7, 10, 0.4), transparent 170px),
+    radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(6, 7, 10, 0.3));
+}
+[data-theme="light"] .stage-shade {
+  opacity: 0.35;
+}
+.ignite {
+  color: var(--on-ember);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ember) 86%, #fff), var(--ember));
+  box-shadow:
+    0 0 0 5px var(--ember-soft),
+    0 10px 34px color-mix(in srgb, var(--ember) 38%, transparent);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.ignite:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 7px var(--ember-soft),
+    0 14px 44px color-mix(in srgb, var(--ember) 50%, transparent);
+}
+.scalebar {
+  height: 15px;
+  border: 1.5px solid #fff;
+  border-top: 0;
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 11px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 0 5px #000;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7));
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ember) 26%, var(--line));
+  border-radius: 14px;
+  padding: 16px;
+  background:
+    radial-gradient(130% 150% at 0% 0%, color-mix(in srgb, var(--ember) 17%, transparent), transparent 62%),
+    var(--surface-2);
+}
+.stage-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: background-color 0.15s, color 0.15s;
+}
+.stage-btn:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.stage-btn.is-on {
+  background: var(--ember);
+  color: var(--on-ember);
+}
+@media (pointer: coarse) {
+  .stage-btn {
+    width: 40px;
+    height: 40px;
   }
 }

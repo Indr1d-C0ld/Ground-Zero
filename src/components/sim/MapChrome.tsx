@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Crosshair, Layers, MapPin, Maximize2, Pause, Play, Plus, Redo2, Timer, Undo2, X } from "lucide-react";
+import { Columns2, Crosshair, Layers, MapPin, Maximize2, Minus, Mountain, Map as MapIcon, Pause, Play, Plus, Redo2, Undo2, X } from "lucide-react";
 import { redo, undo, useStore } from "@/state/store";
 import { useSim } from "@/hooks/useSimulation";
+import { mapBus } from "@/components/sim/MapView";
+import { sceneBus } from "@/components/sim3d/bus";
+import { formatDist } from "@/lib/format";
 import { formatPressure, formatRad, formatTime, formatYield } from "@/lib/format";
 import { falloutColor, mapTone, ringColor } from "@/lib/palette";
 import { cx } from "@/components/ui";
@@ -10,7 +13,6 @@ export function MapToolbar() {
   const mapMode = useStore((s) => s.mapMode);
   const set = useStore((s) => s.set);
   const fit = useStore((s) => s.fit);
-  const timeS = useStore((s) => s.timeS);
   const canUndo = useStore((s) => s.canUndo);
   const canRedo = useStore((s) => s.canRedo);
   const modes = [
@@ -19,7 +21,7 @@ export function MapToolbar() {
     { id: "probe" as const, icon: Crosshair, label: "Sonda puntuale", text: "Sonda" },
   ];
   return (
-    <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl border border-line bg-surface/90 p-1 pointer-coarse:gap-0 shadow-lg">
+    <div className="stage-panel pointer-events-auto flex shrink-0 items-center gap-1 p-1 pointer-coarse:gap-0">
       {modes.map((m) => (
         <button
           key={m.id}
@@ -42,13 +44,63 @@ export function MapToolbar() {
       <button title="Inquadra gli effetti" onClick={fit} className="grid size-8 place-items-center pointer-coarse:size-10 rounded-lg text-muted hover:bg-surface-2 hover:text-fg">
         <Maximize2 className="size-3.5" />
       </button>
-      <button
-        title="Cronologia animata"
-        onClick={() => set({ timeS: timeS == null ? 0.001 : null, playing: timeS == null })}
-        className={cx("grid size-8 place-items-center pointer-coarse:size-10 rounded-lg", timeS != null ? "bg-surface-3 text-ember" : "text-muted hover:bg-surface-2 hover:text-fg")}
-      >
-        <Timer className="size-3.5" />
+    </div>
+  );
+}
+
+/** Map or 3D scene, and the two maps side by side when a scenario is pinned. */
+export function StageSwitch() {
+  const stage = useStore((s) => s.stage);
+  const pinned = useStore((s) => s.pinned);
+  const split = useStore((s) => s.split);
+  const set = useStore((s) => s.set);
+  const btn = (on: boolean) => cx("flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium pointer-coarse:min-h-10", on ? "bg-ember text-on-ember shadow" : "text-muted hover:bg-surface-2 hover:text-fg");
+  return (
+    <div className="stage-panel pointer-events-auto flex items-center gap-1 p-1">
+      <button aria-pressed={stage === "2d" && !split} onClick={() => set({ stage: "2d", split: false })} className={btn(stage === "2d" && !(split && pinned))}>
+        <MapIcon className="size-3.5" /> Mappa
       </button>
+      <button aria-pressed={stage === "3d"} onClick={() => set({ stage: "3d", split: false })} className={btn(stage === "3d")}>
+        <Mountain className="size-3.5" /> 3D
+      </button>
+      {pinned && (
+        <button title="Due mappe alla stessa scala" aria-pressed={split} onClick={() => set({ stage: "2d", split: true })} className={btn(stage === "2d" && split)}>
+          <Columns2 className="size-3.5" />
+          <span className="max-xl:hidden">Affianca</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Zoom buttons and scale bar. */
+export function StageCorner() {
+  const stage = useStore((s) => s.stage);
+  const units = useStore((s) => s.units);
+  const mpp = mapBus((s) => s.mpp);
+  const zoom = (d: number) => (stage === "3d" ? sceneBus.dolly(d > 0 ? 0.62 : 1.6) : mapBus.getState().zoom(d));
+  const unit = units.distance === "km" ? 1 : 1.609344;
+  let bar = 0;
+  if (mpp > 0) {
+    const max = (mpp * 110) / unit;
+    const p = 10 ** Math.floor(Math.log10(max));
+    bar = [5, 2, 1].map((k) => k * p).find((v) => v <= max) ?? p;
+  }
+  return (
+    <div className="ml-auto flex flex-col items-end gap-2">
+      <div className="stage-panel pointer-events-auto flex flex-col p-1 pointer-coarse:hidden">
+        <button title="Ingrandisci" onClick={() => zoom(1)} className="stage-btn">
+          <Plus className="size-4" />
+        </button>
+        <button title="Riduci" onClick={() => zoom(-1)} className="stage-btn">
+          <Minus className="size-4" />
+        </button>
+      </div>
+      {stage === "2d" && bar > 0 && (
+        <div className="scalebar num" style={{ width: (bar * unit) / mpp }}>
+          {formatDist(bar * unit, units)}
+        </div>
+      )}
     </div>
   );
 }
@@ -61,6 +113,7 @@ export function TimelineBar() {
   const playing = useStore((s) => s.playing);
   const set = useStore((s) => s.set);
   const units = useStore((s) => s.units);
+  const speed = useStore((s) => s.speed);
   const { effects, active } = useSim();
   const raf = useRef<number | null>(null);
 
@@ -71,8 +124,9 @@ export function TimelineBar() {
       const dt = (now - last) / 1000;
       last = now;
       const t = useStore.getState().timeS ?? T_MIN;
-      // logarithmic playback: one decade of time every ~2.2 seconds
-      const next = t * Math.pow(10, dt / 2.2);
+      const v = useStore.getState().speed;
+      // compressed playback is logarithmic: one decade of time every ~2.4 seconds
+      const next = v === "compressa" ? t * Math.pow(10, dt / 2.4) : t + dt * Number(v);
       if (next >= T_MAX) {
         set({ timeS: T_MAX, playing: false });
         return;
@@ -86,7 +140,15 @@ export function TimelineBar() {
     };
   }, [playing, set]);
 
-  if (timeS == null) return null;
+  if (timeS == null)
+    return (
+      <button onClick={() => set({ timeS: T_MIN, playing: true })} className="ignite pointer-events-auto mx-auto flex items-center gap-2.5 rounded-full py-2 pr-5 pl-2 text-[13.5px] font-medium">
+        <span className="grid size-8 place-items-center rounded-full bg-on-ember/15">
+          <Play className="size-4 fill-current" />
+        </span>
+        Avvia la detonazione
+      </button>
+    );
   const pos = ((Math.log10(timeS) - Math.log10(T_MIN)) / (Math.log10(T_MAX) - Math.log10(T_MIN))) * 1000;
   const tl = timeS - active.det.delayS;
   const rs = tl > 0 ? active.shockRadiusAt(tl) : 0;
@@ -108,7 +170,7 @@ export function TimelineBar() {
     { t: 86400, l: "1 g" },
   ].filter((m, i) => i === 0 || Math.abs(Math.log10(m.t / active.tmaxS)) > 1.5);
   return (
-    <div className="pointer-events-auto w-full max-w-2xl rounded-xl border border-line bg-surface/95 p-3 shadow-xl">
+    <div className="stage-panel pointer-events-auto mx-auto w-full max-w-3xl p-3">
       <div className="flex items-center gap-3">
         <button onClick={() => set({ playing: !playing, timeS: timeS >= T_MAX * 0.99 ? T_MIN : timeS })} className="grid size-9 shrink-0 place-items-center rounded-full bg-ember text-on-ember">
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -140,6 +202,19 @@ export function TimelineBar() {
             </div>
           </div>
         </div>
+        <div className="flex shrink-0 rounded-lg bg-surface-2 p-0.5 text-[11px] max-sm:hidden" role="group" aria-label="Velocità">
+          {(
+            [
+              ["compressa", "Tutto", "Due giorni in mezzo minuto: il tempo scorre in scala logaritmica"],
+              ["1", "1×", "Tempo reale"],
+              ["10", "10×", "Dieci volte il tempo reale"],
+            ] as const
+          ).map(([id, l, tip]) => (
+            <button key={id} title={tip} aria-pressed={speed === id} onClick={() => set({ speed: id })} className={cx("num min-h-7 rounded-md px-2", speed === id ? "bg-surface-3 text-fg shadow-sm" : "text-muted hover:text-fg")}>
+              {l}
+            </button>
+          ))}
+        </div>
         <button onClick={() => set({ timeS: null, playing: false })} className="grid size-7 shrink-0 place-items-center rounded-md text-faint hover:text-fg" title="Chiudi">
           <X className="size-4" />
         </button>
@@ -150,7 +225,7 @@ export function TimelineBar() {
 }
 
 export function Legend() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => window.innerWidth >= 1500);
   const { active } = useSim();
   const units = useStore((s) => s.units);
   const thr = useStore((s) => s.thr);
@@ -158,7 +233,7 @@ export function Legend() {
   const tone = mapTone(useStore((s) => s.styleId));
   const rings = active.rings.filter((r) => r.radiusM > 0);
   return (
-    <div className="pointer-events-auto max-w-60 rounded-xl border border-line bg-surface/92 text-[11.5px] shadow-lg">
+    <div className="stage-panel pointer-events-auto max-w-60 text-[11.5px]">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left">
         <Layers className="size-3.5 text-muted" />
         <span className="flex-1 font-medium">Legenda</span>

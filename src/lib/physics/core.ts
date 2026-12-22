@@ -294,9 +294,10 @@ export function cloudDims(yieldKt: number) {
   };
 }
 
+/** Height of the cloud top while it rises, fit to Glasstone fig. 2.12 (1 Mt: 43% of the final height after 1 minute, 90% after 3). */
 export function cloudTopAt(topM: number, riseS: number, tS: number): number {
   if (tS <= 0) return 0;
-  return topM * (1 - Math.exp((-3 * tS) / riseS));
+  return topM * (1 - Math.exp(-0.56 * ((12 * tS) / riseS) ** 1.25));
 }
 
 /** Body-wave magnitude of a tamped explosion in hard rock: mb ≈ 4.45 + 0.75 log10 Y. */

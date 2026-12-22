@@ -105,6 +105,14 @@ export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers 
         <clipPath id={clip}>
           <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} />
         </clipPath>
+        <defs>
+          {series.map((s, i) => (
+            <linearGradient key={s.id} id={`${clip}-${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={s.color} stopOpacity="0.34" />
+              <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+            </linearGradient>
+          ))}
+        </defs>
         {yt.map((v) => (
           <g key={`y${v}`}>
             <line x1={m.l} x2={W - m.r} y1={sy(v)} y2={sy(v)} stroke="var(--line)" strokeWidth="0.6" />
@@ -145,6 +153,13 @@ export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers 
               </g>
             ) : null,
           )}
+          {series.map((s, i) => {
+            if (s.dash || i > 1) return null;
+            const pts = s.points.filter((p) => (!xLog || p[0] > 0) && (!yLog || p[1] > 0));
+            if (pts.length < 2) return null;
+            const line = pts.map((p, j) => `${j ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
+            return <path key={`a${s.id}`} d={`${line}L${sx(pts[pts.length - 1][0]).toFixed(1)},${H - m.b}L${sx(pts[0][0]).toFixed(1)},${H - m.b}Z`} fill={`url(#${clip}-${i})`} />;
+          })}
           {series.map((s) => (
             <path
               key={s.id}
@@ -154,7 +169,9 @@ export function Chart({ series, xLog, yLog, xLabel, yLabel, xFmt, yFmt, markers 
                 .join("")}
               fill="none"
               stroke={s.color}
-              strokeWidth="1.8"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
               strokeDasharray={s.dash}
             />
           ))}
@@ -194,7 +211,7 @@ export function BarRows({ rows, fmt, color = "var(--ember)" }: { rows: { label: 
         <li key={r.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 text-[11.5px]">
           <span className="truncate text-muted">{r.label}</span>
           <span className="h-2 overflow-hidden rounded-full bg-surface-3">
-            <span className="block h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: color }} />
+            <span className="block h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: `linear-gradient(90deg, color-mix(in srgb, ${color} 45%, transparent), ${color})` }} />
           </span>
           <span className="num text-right">{fmt(r.value)}</span>
         </li>
