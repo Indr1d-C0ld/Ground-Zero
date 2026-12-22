@@ -203,6 +203,7 @@ function DetonationEditor() {
             value={placeQ}
             onFocus={() => void loadPlaces().then(() => setCatalogue(true))}
             onChange={(e) => setPlaceQ(e.target.value)}
+            aria-label="Cerca una città"
             placeholder={det.place || "Cerca una città (34 000 nel catalogo)"}
             className="min-h-8 w-full bg-transparent pointer-coarse:min-h-11 text-[12.5px] outline-none placeholder:text-faint"
           />
@@ -241,6 +242,7 @@ function DetonationEditor() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            aria-label="Cerca un ordigno"
             placeholder="Ordigno dall'archivio: B61, Tsar, W88, Francia…"
             className="min-h-8 w-full bg-transparent pointer-coarse:min-h-11 text-[12.5px] outline-none placeholder:text-faint"
           />
@@ -368,7 +370,7 @@ function DetonationEditor() {
       )}
       <div className="flex items-center justify-between gap-3 text-[12.5px]">
         <span className="text-muted">Ritardo rispetto al primo scoppio</span>
-        <NumberField className="w-28" value={det.delayS} min={0} step={1} suffix="s" onChange={(v) => up({ delayS: Math.max(0, v) })} />
+        <NumberField label="Ritardo rispetto al primo scoppio" className="w-28" value={det.delayS} min={0} step={1} suffix="s" onChange={(v) => up({ delayS: Math.max(0, v) })} />
       </div>
     </Section>
   );
@@ -391,6 +393,7 @@ const ScenarioIO = memo(function ScenarioIO() {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-label="Nome dello scenario"
           placeholder="Nome dello scenario"
           className="min-h-8 w-full rounded-md border border-line bg-surface-2 px-2 text-[12.5px] outline-none focus:border-ember"
         />
@@ -817,7 +820,7 @@ function ThresholdTab() {
         </div>
         <div className="flex items-center gap-2 text-[12.5px]">
           <span className="text-muted">Soglia personalizzata</span>
-          <NumberField className="w-24" value={psiNew} min={0.1} max={1000} step={0.1} suffix="psi" onChange={setPsiNew} />
+          <NumberField label="Soglia personalizzata" className="w-24" value={psiNew} min={0.1} max={1000} step={0.1} suffix="psi" onChange={setPsiNew} />
           <Button variant="outline" onClick={() => !thr.psi.includes(psiNew) && psiNew > 0 && patch({ psi: [...thr.psi, psiNew] })}>
             Aggiungi
           </Button>

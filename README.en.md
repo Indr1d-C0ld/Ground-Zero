@@ -41,7 +41,7 @@ It grew out of an earlier study made with Grok, then called “Atlante”, kept 
 - **Environment**: current weather at the point or manual values. Fallout uses **layered winds**: the cloud is cut by height and each layer falls along its own mean wind, from current winds between the ground and 24 km, so the plume fans out where the winds turn. Glasstone's single “effective wind” (§9.84), the surface wind and a manual one are also available. Historic cases never use today's weather.
 - **People**: split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
 - **Results**: deaths with an uncertainty range, injured, homeless, people to evacuate; a point probe with the sequence of what arrives and the chance of survival; radial profiles; timeline; cities; limits of the model.
-- **Map**: seven base maps, labelled rings, fallout by dose or rate, casualty map, animated timeline, light and dark themes, a layout made for phones too.
+- **Map**: seven base maps, labelled rings, fallout by dose or rate, casualty map, animated timeline, light and dark themes, a layout made for phones too. Fields, panels and markers are named for screen readers; the main sections have been through the automatic axe check (WCAG 2.1 AA).
 
 ![The same hypothetical burst with layered winds and with the mean wind](docs/screenshots/18-layered-winds.jpg)
 

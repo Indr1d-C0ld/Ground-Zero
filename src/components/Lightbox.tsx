@@ -79,7 +79,7 @@ export function Figure({ items, onOpen }: { items: GalleryItem[]; onOpen: (i: nu
           </button>
           <figcaption className="mt-1.5 text-[12px] leading-snug opacity-80">
             <span className="font-medium">{g.title}.</span> {g.caption}
-            <span className="block text-[10.5px] opacity-60">
+            <span className="block text-[10.5px] opacity-75">
               {g.credit} · {t(g.license)}
             </span>
           </figcaption>

@@ -184,6 +184,7 @@ export function TimelineBar() {
             <input
               type="range"
               className="rng"
+              aria-label="Tempo dallo scoppio"
               min={0}
               max={1000}
               value={pos}

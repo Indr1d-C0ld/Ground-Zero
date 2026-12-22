@@ -103,7 +103,7 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 **Mappa**
 - Sette basi cartografiche, anelli etichettati, curve di fallout (rateo a H+1 o dose accumulata), orizzonte EMP, mappa di calore delle vittime, cronologia animata del fronte d'urto e della ricaduta.
 - Pulsanti di zoom e scala grafica; cronologia in tempo compresso, reale o dieci volte più veloce.
-- Unità metriche o anglosassoni, psi o kPa, Gy o rad; tema scuro e chiaro, mappa compresa; interfaccia pensata anche per il telefono, con comandi a misura di dito.
+- Unità metriche o anglosassoni, psi o kPa, Gy o rad; tema scuro e chiaro, mappa compresa; interfaccia pensata anche per il telefono, con comandi a misura di dito. Campi, pannelli e segnaposti hanno un nome per i lettori di schermo; le sezioni principali sono passate al controllo automatico axe (WCAG 2.1 AA).
 
 ![Tema chiaro, con la mappa e gli anelli adattati](docs/screenshots/11-tema-chiaro.jpg)
 

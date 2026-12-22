@@ -57,10 +57,10 @@ export function Encyclopedia() {
         <div className="border-b border-line p-3">
           <label className="flex items-center gap-2 rounded-md border border-line bg-surface-2 px-2 focus-within:border-ember">
             <Search className="size-3.5 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca nei capitoli e nel glossario" className="min-h-8 w-full bg-transparent text-[12.5px] outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca nei capitoli e nel glossario" placeholder="Cerca nei capitoli e nel glossario" className="min-h-8 w-full bg-transparent text-[12.5px] outline-none placeholder:text-faint" />
           </label>
         </div>
-        <nav className="min-h-0 flex-1 overflow-y-auto p-3">
+        <nav aria-label="Capitoli" className="min-h-0 flex-1 overflow-y-auto p-3">
           {hits ? (
             <div className="space-y-4">
               <div>

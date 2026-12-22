@@ -65,7 +65,7 @@ export function App() {
               <p className="hidden truncate text-[11px] text-muted md:block">Osservatorio sugli effetti delle armi nucleari · stime educative, non previsioni</p>
             </div>
           </div>
-          <nav className="ml-auto flex min-w-0 gap-0.5 overflow-x-auto">
+          <nav aria-label="Sezioni" className="ml-auto flex min-w-0 gap-0.5 overflow-x-auto">
             <NavBtn icon={MapIcon} label="Simulatore" on={view === "sim" && !lesson} onClick={() => (lesson && view === "sim" ? useStore.getState().closeLesson() : set({ view: "sim" }))} />
             <NavBtn icon={GraduationCap} label="Lezioni" on={view === "sim" && !!lesson} onClick={() => (lesson ? set({ view: "sim" }) : useStore.getState().startLesson(null))} />
             {VIEWS.map((v) => (

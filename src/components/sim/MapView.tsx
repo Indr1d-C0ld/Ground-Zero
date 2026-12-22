@@ -346,6 +346,7 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           const isActive = e.det.id === s.activeId;
           const m = L.marker([e.det.lat, e.det.lon], {
             draggable: main,
+            title: main ? `Scoppio ${i + 1}: trascina per spostarlo` : `Scoppio ${i + 1}`,
             interactive: main,
             zIndexOffset: isActive ? 1000 : 500,
             icon: L.divIcon({

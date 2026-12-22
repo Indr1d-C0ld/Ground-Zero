@@ -55,13 +55,13 @@ export function Archive() {
       <div className={cx("flex min-h-0 w-full flex-col gap-3 overflow-y-auto border-line p-4 lg:border-r", reading && "max-lg:hidden")}>
         <div>
           <p className="kicker">Biblioteca</p>
-          <h2 className="font-serif text-3xl">Archivio degli ordigni</h2>
+          <h1 className="font-serif text-3xl">Archivio degli ordigni</h1>
           <p className="text-[12.5px] text-muted">{weapons.length} schede da fonti aperte. Dove il dato manca, la fascia è una stima e lo dichiara.</p>
         </div>
         <Segmented value={page} onChange={setPage} options={[{ id: "schede", label: "Schede" }, { id: "fonti", label: "Fonti" }]} />
         {page === "schede" ? (
           <>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca nome, paese, storia" className="min-h-9 rounded-md border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-ember" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca nome, paese, storia" placeholder="Cerca nome, paese, storia" className="min-h-9 rounded-md border border-line bg-surface-2 px-3 text-[13px] outline-none focus:border-ember" />
             <div className="grid grid-cols-2 gap-2">
               <Sel label="Paese" value={origin} onChange={(v) => setOrigin(v as Origin | "")} options={[["", "Tutti"], ...ORIGINS]} />
               <Sel label="Tipo" value={kind} onChange={(v) => setKind(v as Kind | "")} options={[["", "Tutti"], ...KINDS.map((k) => [k, t(k)] as [string, string])]} />

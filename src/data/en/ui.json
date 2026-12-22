@@ -921,5 +921,13 @@
  "km in un'ora. Tratti sottili: il gambo, con un decimo della radioattività.": "km in one hour. Thin lines: the stem, with a tenth of the radioactivity.",
  "distanza nella direzione di massima portata": "distance in the direction of greatest reach",
  "Fallout: curve idealizzate di Glasstone (tab. 9.93) e terreno piatto. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.": "Fallout: Glasstone's idealised curves (table 9.93) and flat ground. With “Layered” every height of the cloud follows its own mean wind, but the winds stay those of now, the same along the whole path; in the other cases there is a single wind. No relief, no particle sizes.",
- "efficace; il fallout usa il vento di ogni strato": "effective; the fallout uses the wind of each layer"
+ "efficace; il fallout usa il vento di ogni strato": "effective; the fallout uses the wind of each layer",
+ "Scoppio {0}: trascina per spostarlo": "Burst {0}: drag to move it",
+ "Scoppio {0}": "Burst {0}",
+ "Cerca una città": "Search for a city",
+ "Cerca un ordigno": "Search for a weapon",
+ "Tempo dallo scoppio": "Time since the burst",
+ "Risultati": "Results",
+ "Pannelli del simulatore": "Simulator panels",
+ "Sezioni": "Sections"
 }

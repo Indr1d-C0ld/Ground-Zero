@@ -120,6 +120,7 @@ export class Scene3dEngine {
   private lut = new DataTexture(new Float32Array(LUT_N * 4), LUT_N, 1, RGBAFormat, FloatType);
   private fall: DataTexture | null = null;
   private fallWhen: DataTexture | null = null;
+  private fallTimer = 0;
   private daylight: Daylight = "giorno";
   private quality: Quality = "alta";
   private scaleNow = 1;
@@ -225,7 +226,9 @@ export class Scene3dEngine {
       else this.view(this.directed ? "regia" : "panorama", true);
     }
     this.fillLut();
-    this.fillFallout();
+    window.clearTimeout(this.fallTimer);
+    if (moved) this.clearFallout(); // the old picture belongs to another place
+    this.fallTimer = window.setTimeout(() => this.fillFallout(), moved ? 0 : 140);
     this.shared.uCrater.value = e.craterRadiusM;
     this.shared.uIgnite.value = e.burn.ignite;
     const down = (e.atmo.downwindDeg * Math.PI) / 180;
@@ -299,20 +302,31 @@ export class Scene3dEngine {
     this.lut.needsUpdate = true;
   }
 
-  /** Dose field over the scene, coloured by level like the 2D contours. */
-  private fillFallout() {
-    const e = this.effects;
+  private clearFallout() {
     this.fall?.dispose();
-    this.fall = null;
-    const n = 256;
+    this.fallWhen?.dispose();
+    this.fall = this.fallWhen = null;
+    this.shared.uFall.value = this.shared.uFallWhen.value = null;
+    (this.shared.uFallBox.value as Vector4).set(0, 0, 0, 0); // every point falls outside
+  }
+
+  /**
+   * Dose field over the scene, coloured by level like the 2D contours. Tens of thousands of readings: it waits for
+   * the sliders to stop, lays down a coarse picture at once and then refines it a few rows at a time.
+   */
+  private fillFallout(n = 64) {
+    const e = this.effects;
+    if (!e?.plume.active) return this.clearFallout();
     const half = this.R * 1.4;
     const data = new Uint8Array(n * n * 4);
     const when = new Uint8Array(n * n).fill(255);
-    if (e.plume.active) {
-      const stops: [number, number, number, number][] = [[5, 92, 112, 44], [25, 126, 148, 52], [100, 168, 178, 70], [400, 214, 206, 112], [1000, 244, 236, 176], [10_000, 255, 250, 230]];
-      const mLat = 111_320;
-      const mLon = 111_320 * Math.cos((e.det.lat * Math.PI) / 180);
-      for (let j = 0; j < n; j++)
+    const stops: [number, number, number, number][] = [[5, 92, 112, 44], [25, 126, 148, 52], [100, 168, 178, 70], [400, 214, 206, 112], [1000, 244, 236, 176], [10_000, 255, 250, 230]];
+    const mLat = 111_320;
+    const mLon = 111_320 * Math.cos((e.det.lat * Math.PI) / 180);
+    let j = 0;
+    const rows = () => {
+      const until = performance.now() + 16;
+      for (; j < n && performance.now() < until; j++)
         for (let i = 0; i < n; i++) {
           const x = -half + ((i + 0.5) / n) * 2 * half;
           const z = -half + ((j + 0.5) / n) * 2 * half;
@@ -328,17 +342,27 @@ export class Scene3dEngine {
           for (let c = 0; c < 3; c++) data[q + c] = (a[c] + (b[c] - a[c]) * t) * 0.62;
           data[q + 3] = Math.min(1, Math.log10(dose / 3) / 3 + 0.12) * 165;
         }
-    }
+      if (j < n) this.fallTimer = window.setTimeout(rows, 0);
+      else {
+        this.showFallout(data, when, n, half);
+        if (n < 256) this.fallTimer = window.setTimeout(() => this.fillFallout(256), 0);
+      }
+    };
+    rows();
+  }
+
+  private showFallout(data: Uint8Array<ArrayBuffer>, when: Uint8Array<ArrayBuffer>, n: number, half: number) {
+    this.clearFallout();
     this.fall = new DataTexture(data, n, n, RGBAFormat, UnsignedByteType);
     this.fall.minFilter = this.fall.magFilter = LinearFilter;
     this.fall.needsUpdate = true;
     this.shared.uFall.value = this.fall;
-    this.fallWhen?.dispose();
     this.fallWhen = new DataTexture(when, n, n, RedFormat, UnsignedByteType);
     this.fallWhen.minFilter = this.fallWhen.magFilter = LinearFilter;
     this.fallWhen.needsUpdate = true;
     this.shared.uFallWhen.value = this.fallWhen;
     (this.shared.uFallBox.value as Vector4).set(-half, -half, 1 / (2 * half), 1 / (2 * half));
+    this.touch();
   }
 
   /* ---------------------------------------------------------------- terrain */
@@ -775,6 +799,7 @@ export class Scene3dEngine {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.fallTimer);
     this.clearWorld();
     this.controls.dispose();
     for (const t of [this.rtScene, this.rtCloud, ...this.rtBloom]) t.dispose();

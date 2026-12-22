@@ -92,6 +92,7 @@ export function Simulator() {
         </div>
 
         <aside
+          aria-label="Parametri"
           style={wide ? { width: PANEL_L } : undefined}
           className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:left-3 lg:z-[460]", wide && !panelL && "lg:-translate-x-[calc(100%+2rem)]", pane === "controls" ? "absolute inset-0 z-[500]" : "max-lg:hidden")}
           inert={wide && !panelL}
@@ -107,6 +108,7 @@ export function Simulator() {
           />
         </aside>
         <aside
+          aria-label="Risultati"
           style={wide ? { width: PANEL_R } : undefined}
           className={cx("dock overflow-hidden lg:absolute lg:inset-y-3 lg:right-3 lg:z-[460]", wide && !panelR && "lg:translate-x-[calc(100%+2rem)]", pane === "results" ? "absolute inset-0 z-[500]" : "max-lg:hidden")}
           inert={wide && !panelR}
@@ -122,7 +124,7 @@ export function Simulator() {
           />
         </aside>
       </div>
-      <nav className="no-print grid shrink-0 grid-cols-3 border-t border-line bg-bg lg:hidden">
+      <nav aria-label="Pannelli del simulatore" className="no-print grid shrink-0 grid-cols-3 border-t border-line bg-bg lg:hidden">
         {(
           [
             ["map", "Mappa", MapIcon],

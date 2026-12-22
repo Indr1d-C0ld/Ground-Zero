@@ -210,11 +210,12 @@ export function Button({
   );
 }
 
-export function NumberField({ value, onChange, suffix, min, max, step = 1, className }: { value: number; onChange: (v: number) => void; suffix?: string; min?: number; max?: number; step?: number; className?: string }) {
+export function NumberField({ label, value, onChange, suffix, min, max, step = 1, className }: { label: string; value: number; onChange: (v: number) => void; suffix?: string; min?: number; max?: number; step?: number; className?: string }) {
   return (
     <span className={cx("inline-flex items-center rounded-md border border-line bg-surface-2 focus-within:border-ember", className)}>
       <input
         type="number"
+        aria-label={label}
         value={Number.isFinite(value) ? value : 0}
         min={min}
         max={max}
