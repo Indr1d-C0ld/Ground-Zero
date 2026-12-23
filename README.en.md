@@ -61,9 +61,16 @@ The **3D** button rebuilds the real place, with relief, satellite imagery and bu
 - flash, fireball, blast wave racing over the ground, fires, stem and mushroom cloud, fallout downwind, each with the size and timing given by the model (the rise of the cloud follows Glasstone fig. 2.12);
 - a volumetric cloud computed in real time on the graphics card, with an exposure that closes at the flash as a film camera would;
 - an automatic director or a free camera, with views from the ground, from above, near ground zero, wide, and from the probe;
+- with **real terrain** the hills count here too: before the burst the ground is coloured by what they change, then fires do not start where the fireball cannot be seen, and buildings fall or stand according to the pressure on their slope;
 - day, sunset and night, three quality levels, rings and fallout laid on the terrain, image export.
 
-It needs a browser with WebGL 2. It is a scale representation of the computed quantities, not a fluid dynamics simulation: buildings do not collapse and relief does not shield the wave.
+It needs a browser with WebGL 2. It is a scale representation of the computed quantities, not a fluid dynamics simulation: buildings drop above the pressure threshold of their type, with no structural calculation.
+
+![Nagasaki three hours later, seen from behind Mount Konpira: on the left, on flat ground, fires cover the hidden slope; on the right, with real terrain, they do not start](docs/screenshots/28-incendi-in-piano-e-con-rilievo.jpg)
+
+*Today's Nagasaki with the bomb of 1945, three hours later, seen from behind Mount Konpira. On the left the flat-ground calculation, on the right with real terrain.*
+
+![The same view before the burst: in blue the areas that will not see the fireball](docs/screenshots/30-real-terrain-3d.jpg)
 
 ## Lessons, comparison, report
 
@@ -164,7 +171,7 @@ Night remains the default, so documented cases and old links give the same numbe
 
 ### Hills and valleys
 
-Since version 3.5.0 "Real terrain" can be chosen in the Environment tab. Heights come from AWS Terrain Tiles, with a detail of about 20 m for kiloton yields and of 100 m or more for megaton ones. The ground is flat by default, so documented cases and old links give the same numbers as before.
+Since version 3.5.0 "Real terrain" can be chosen in the Environment tab. Heights come from AWS Terrain Tiles, with a detail of about 20 m for kiloton yields and of 100 m or more for megaton ones. On some coasts the source holds non-existent spikes thousands of metres high: since 3.6.0 they are recognised and removed (4,109 m at Rio, 2,412 m at Hong Kong, 4,954 m near Nagasaki), leaving true summits untouched. The ground is flat by default, so documented cases and old links give the same numbers as before.
 
 The slope formula was compared with Table 2-5 of the EM-1 manual, which gives the pressure on flat ground needed for 10 psi on the slope:
 
@@ -183,11 +190,11 @@ The test is Nagasaki, with no parameter adjusted:
 | Area where heat can start fires | — | from 22.9 to 18.8 km² |
 | Deaths | 38,000 (Glasstone Table 12.09) | from ≈ 39,000 on flat ground to ≈ 42,000 |
 
-Terrain tells **where** one is sheltered; it does not improve the count of casualties: slopes facing the burst receive more pressure (the area above 5 psi goes from 8.6 to 11.4 km²) and make up for the protected ones. With terrain on, people are only where one can live, neither on the sea nor on slopes above 22°: in coastal cities this, more than the shadow, can shift the total by as much as a quarter.
+Terrain tells **where** one is sheltered; it does not improve the count of casualties: slopes facing the burst receive more pressure (the area above 5 psi goes from 8.6 to 11.4 km²) and make up for the protected ones. The 3D scene shows it well: of the roughly 75,000 buildings of today drawn at Nagasaki, 2,600 more fall on exposed slopes and about 200 fewer on sheltered ones, while fires vanish from the hidden side of Konpira. With terrain on, people are only where one can live, neither on the sea nor on slopes above 22°: in coastal cities this, more than the shadow, can shift the total by as much as a quarter.
 
 Sources: Defense Nuclear Agency, *Capabilities of Nuclear Weapons*, EM-1, ch. 2, and *Collateral Damage*, ADA071371; L. M. Swift and D. C. Sachs, ITR-1409 (test Smoky, 1957); Manhattan Engineer District, [*The Atomic Bombings of Hiroshima and Nagasaki*](https://avalon.law.yale.edu/20th_century/mp16.asp), 1946; Radiation Effects Research Foundation, DS02 executive summary.
 
-**Limits.** The ground is flat by default; with real terrain, reflections between hillsides, channelling along valleys and any effect on fallout are missing, the 3D scene shows the hills but with damage worked out on flat ground, and in the Smoky test pressure behind an 85 m ridge dropped less than the method says; buildings never shield. Layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population. The working day follows a European average applied to the whole world: for many American centres it is cautious (Manhattan goes from 1.58 to 3.08 million people present, according to the census), while some Spanish cities lose a few people by day; below a million inhabitants the effect shrinks until it vanishes at 100,000, by our assumption; rush hours, weekends and holidays are missing. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+**Limits.** The ground is flat by default; with real terrain, reflections between hillsides, channelling along valleys and any effect on fallout are missing (the 3D scene uses the same calculation), and in the Smoky test pressure behind an 85 m ridge dropped less than the method says; buildings never shield. Layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population. The working day follows a European average applied to the whole world: for many American centres it is cautious (Manhattan goes from 1.58 to 3.08 million people present, according to the census), while some Spanish cities lose a few people by day; below a million inhabitants the effect shrinks until it vanishes at 100,000, by our assumption; rush hours, weekends and holidays are missing. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
 
 ## Languages, installation, offline use
 

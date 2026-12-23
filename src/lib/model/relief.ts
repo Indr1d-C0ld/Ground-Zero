@@ -83,6 +83,8 @@ export type Shield = {
   /** Single values, for pictures made of many points. */
   seenAt: (lat: number, lon: number) => number;
   slopeAt: (lat: number, lon: number) => number;
+  /** The whole table, for the 3D scene: rows by bearing from north, columns by distance from zero to radiusM. */
+  table: () => { steps: number; bearings: number; radiusM: number; seen: Float32Array; slope: Float32Array; scatter: (step: number) => number };
 };
 
 export type ShieldInput = { hobM: number; fireballM: number; visKm: number };
@@ -231,19 +233,21 @@ export function makeShield(b: ShieldInput, terrain: Terrain): Shield {
     return (t[a0] * (1 - v) + t[a0 + 1] * v) * (1 - u) + (t[a1] * (1 - v) + t[a1 + 1] * v) * u;
   };
 
+  // Light scattered by the air, from Koschmieder's law, against the model's total transmission.
+  const scatter = (r: number) => 0.5 * (1 - Math.exp((-3 * Math.hypot(r, b.hobM)) / 1000 / Math.max(b.visKm, 2)));
+
   return {
     radiusM,
     groundM: p.groundM,
     terrain,
+    table: () => ({ steps: NR + 1, bearings: NA, radiusM, seen: seenT, slope: slopeT, scatter: (step) => scatter(step * dr) }),
     seenAt: (lat, lon) => (find(lat, lon) ? look(seenT) : 1),
     slopeAt: (lat, lon) => (find(lat, lon) ? look(slopeT) : 0),
     at(lat, lon) {
       const doses = prompt();
       if (!find(lat, lon)) return OPEN;
       const seen = look(seenT);
-      // Light scattered by the air, from Koschmieder's law, against the model's total transmission.
-      const scattered = 1 - Math.exp((-3 * Math.hypot(cell.r, b.hobM)) / 1000 / Math.max(b.visKm, 2));
-      return { seen, heat: seen + (1 - seen) * 0.5 * scattered, prompt: look(doses), slope: look(slopeT) };
+      return { seen, heat: seen + (1 - seen) * scatter(cell.r), prompt: look(doses), slope: look(slopeT) };
     },
   };
 }

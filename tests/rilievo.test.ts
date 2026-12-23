@@ -10,7 +10,8 @@ import { estimateHarm } from "@/lib/model/harm";
 import { isLand } from "@/lib/model/land";
 import { habitable, ridgeDose, slopePsi } from "@/lib/model/relief";
 import { destination } from "@/lib/physics/core";
-import { heightAt, isWater, terrainFrame, terrainFrom, type Terrain } from "@/lib/terrain";
+import { groundTable, packGain, unpackGain } from "@/lib/scene/ground";
+import { decodeHeights, heightAt, isWater, terrainFrame, terrainFrom, type Terrain } from "@/lib/terrain";
 import { decodeScenario, encodeScenario, normaliseScenario, presetScenario } from "@/state/store";
 
 const cities = nest(JSON.parse(readFileSync("src/data/cities.txt", "utf8")));
@@ -164,4 +165,58 @@ test("i link di prima restano sul terreno piatto, quelli nuovi ricordano il rili
   assert.equal(normaliseScenario({ ...s, env: old as typeof s.env })!.env.terrain, "piatto");
   assert.equal(normaliseScenario({ ...s, env: { ...s.env, terrain: "luna" as "reale" } })!.env.terrain, "piatto");
   assert.equal(decodeScenario(encodeScenario({ ...s, env: { ...s.env, terrain: "reale" } }))!.env.terrain, "reale");
+});
+
+describe("Rilievo nella scena 3D", () => {
+  test("la tabella per la scheda grafica ripete lo schermo delle colline", () => {
+    const e = onTerrain(flatOf("nagasaki").e, nagasakiGround());
+    const g = groundTable(e)!;
+    assert.equal(packGain(1), 153);
+    // mean distance between the table and the model, reading the model `turn` degrees away
+    const gap = (turn: number) => {
+      let heat = 0;
+      let blast = 0;
+      let n = 0;
+      for (let a = 0; a < g.bearings; a += 7)
+        for (let i = 20; i < g.steps - 1; i += 9, n++) {
+          const r = (i * g.radiusM) / (g.steps - 1);
+          const s = e.shield!.at(...destination(e.det.lat, e.det.lon, ((a * 360) / g.bearings + turn) % 360, r));
+          const k = (a * g.steps + i) * 4;
+          const flat = e.lut.psi(r);
+          heat += Math.abs(g.data[k + 1] / 255 - s.heat);
+          blast += Math.abs(unpackGain(g.data[k]) / (slopePsi(flat, s.slope) / flat) - 1);
+        }
+      return { heat: heat / n, blast: blast / n };
+    };
+    const right = gap(0);
+    assert.ok(right.heat < 0.01 && right.blast < 0.03, `differenze medie ${right.heat} e ${right.blast}`);
+    assert.ok(gap(90).heat > 0.1, "girata di un quarto non deve combaciare");
+  });
+  test("senza rilievo la scena resta quella in piano", () => {
+    assert.equal(groundTable(flatOf("nagasaki").e), null);
+  });
+});
+
+describe("Quote sbagliate nella fonte", () => {
+  const W = 64;
+  const tile = (h: (x: number, y: number) => number) => {
+    const px = new Uint8Array(W * W * 4);
+    for (let i = 0; i < W * W; i++) {
+      const v = Math.round((h(i % W, Math.floor(i / W)) + 32768) * 256);
+      px.set([v >> 16, (v >> 8) & 255, v & 255, 255], i * 4);
+    }
+    return px;
+  };
+  test("la punta di 9000 m sulla costa a nord di Nagasaki sparisce", () => {
+    const bad = [[129, -38, 1, 1], [-133, 41, 1, 1], [-840, 228, 7907, 9010], [-891, 226, 5689, 6281], [-31, 6, 1, 0], [472, -118, 1, 0]];
+    const out = decodeHeights(tile((x, y) => bad[y - 30]?.[x - 30] ?? 1), W, W, 32, -8);
+    assert.ok(Math.max(...out) < 60, `resta ${Math.max(...out)}`);
+  });
+  test("scogliere, creste e vette vere restano", () => {
+    const real = (x: number, y: number) => (x < 20 ? 2 : 420) + Math.max(0, 300 - Math.abs(x - 45) * 28) + Math.max(0, 200 - Math.hypot(x - 32, y - 32) * 40);
+    const out = decodeHeights(tile(real), W, W, 32, -8);
+    let worst = 0;
+    for (let i = 0; i < W * W; i++) worst = Math.max(worst, Math.abs(out[i] - real(i % W, Math.floor(i / W))));
+    assert.ok(worst < 0.01, `cambia di ${worst}`);
+  });
 });

@@ -66,18 +66,54 @@ export function terrainFrame(lat: number, lon: number, radiusM: number): Terrain
   // farther from the equator the same distance takes more tiles: keep the poleward edge inside
   const edge = Math.min(85, Math.abs(lat) + radiusM / 111_320);
   const k = Math.min(3, Math.cos((lat * Math.PI) / 180) / Math.cos((edge * Math.PI) / 180));
-  const sea = BASINS.find(([s, n, w, e]) => lat > s && lat < n && lon > w && lon < e)?.[4] ?? 0;
-  return { sea, z, x0: lonToX(lon, z) - half * k, y0: latToY(lat, z) - half * k, n: 2 * half * k, lat, lon, radiusM };
+  return { sea: seaLevel(lat, lon), z, x0: lonToX(lon, z) - half * k, y0: latToY(lat, z) - half * k, n: 2 * half * k, lat, lon, radiusM };
+}
+
+/** Level of the open water where a city lies below the sea, or zero. */
+export const seaLevel = (lat: number, lon: number) => BASINS.find(([s, n, w, e]) => lat > s && lat < n && lon > w && lon < e)?.[4] ?? 0;
+
+/**
+ * Heights from the pixels of the tiles (RGBA), never below `floor`: the tiles also hold the bottom of the sea.
+ * On some coasts the source has holes filled with nonsense, peaks of thousands of metres one or two pixels wide:
+ * a point too far from the median of its surroundings takes that median. A median keeps cliffs and ridges.
+ */
+export function decodeHeights(px: ArrayLike<number>, w: number, h: number, pixelM: number, floor: number): Float32Array {
+  const out = new Float32Array(w * h);
+  for (let k = 0, i = 0; k < out.length; k++, i += 4) out[k] = px[i + 3] === 0 ? 0 : Math.max(floor, px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768);
+  const gross = Math.max(150, pixelM * 4);
+  const fine = Math.max(40, pixelM);
+  const src = out.slice();
+  const median = (x: number, y: number) => {
+    const v: number[] = [];
+    for (let b = Math.max(0, y - 2); b <= Math.min(h - 1, y + 2); b++) for (let a = Math.max(0, x - 2); a <= Math.min(w - 1, x + 2); a++) v.push(src[b * w + a]);
+    return v.sort((a, b) => a - b)[v.length >> 1];
+  };
+  const faults: number[] = [];
+  for (let y = 0, k = 0; y < h; y++)
+    for (let x = 0; x < w; x++, k++) {
+      // cheap test first: a fault stands out from the point beside it or above it
+      const jump = Math.max(x ? Math.abs(src[k] - src[k - 1]) : 0, y ? Math.abs(src[k] - src[k - w]) : 0, x < w - 1 ? Math.abs(src[k] - src[k + 1]) : 0, y < h - 1 ? Math.abs(src[k] - src[k + w]) : 0);
+      if (jump > gross && Math.abs(src[k] - median(x, y)) > gross) faults.push(k);
+    }
+  // around a fault the filling has left ripples: there the test is stricter
+  const done = new Set<number>();
+  for (const k of faults)
+    for (let y = Math.max(0, Math.floor(k / w) - 6); y <= Math.min(h - 1, Math.floor(k / w) + 6); y++)
+      for (let x = Math.max(0, (k % w) - 6); x <= Math.min(w - 1, (k % w) + 6); x++) {
+        const q = y * w + x;
+        if (done.has(q)) continue;
+        done.add(q);
+        const m = median(x, y);
+        if (Math.abs(src[q] - m) > fine) out[q] = m;
+      }
+  return out;
 }
 
 /** Heights at tile coordinates from decoded terrarium pixels (RGBA) of a w×h mosaic whose corner is tx0, ty0. */
 export function terrainFrom(px: ArrayLike<number>, w: number, h: number, tx0: number, ty0: number, f: TerrainFrame, size: number): Terrain {
-  const at = (x: number, y: number) => {
-    const i = (Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4;
-    return px[i + 3] === 0 ? 0 : px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768;
-  };
-  // The tiles also hold the bottom of the sea. Polders stay: the deepest is at −7 m.
-  const floor = f.sea || -8;
+  // Polders stay: the deepest is at −7 m.
+  const raw = decodeHeights(px, w, h, tileSizeM(f.lat, f.z) / 256, f.sea || -8);
+  const at = (x: number, y: number) => raw[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
   const data = new Float32Array(size * size);
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
@@ -87,8 +123,7 @@ export function terrainFrom(px: ArrayLike<number>, w: number, h: number, tx0: nu
       const y = Math.floor(fy);
       const u = fx - x;
       const v = fy - y;
-      const h = (at(x, y) * (1 - u) + at(x + 1, y) * u) * (1 - v) + (at(x, y + 1) * (1 - u) + at(x + 1, y + 1) * u) * v;
-      data[j * size + i] = Math.max(floor, h);
+      data[j * size + i] = (at(x, y) * (1 - u) + at(x + 1, y) * u) * (1 - v) + (at(x, y + 1) * (1 - u) + at(x + 1, y + 1) * u) * v;
     }
   return { data, size, ...f };
 }

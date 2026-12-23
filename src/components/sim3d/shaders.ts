@@ -5,6 +5,16 @@ const LUT = /* glsl */ `
 uniform sampler2D uLut;
 uniform float uLutR;
 vec3 effectsAt(float d) { return texture2D(uLut, vec2(sqrt(clamp(d / uLutR, 0., 1.)), .5)).rgb; }
+// hills: factor on the pressure, factor on the heat, share of the fireball in view; all 1 on flat ground
+uniform sampler2D uHills;
+uniform vec3 uHillsBox;   // radius (0 = flat), columns, rows
+vec3 hillsAt(vec2 xz) {
+  float r = length(xz) / max(uHillsBox.x, 1.);
+  if (uHillsBox.x < 1. || r >= 1.) return vec3(1.);
+  float turn = fract(atan(xz.x, -xz.y) / 6.2831853 + 1.);
+  vec3 t = texture2D(uHills, vec2((r * (uHillsBox.y - 1.) + .5) / uHillsBox.y, turn + .5 / uHillsBox.z)).rgb;
+  return vec3(exp2(t.r * 5. - 3.), t.g, t.b);
+}
 `;
 
 const LIGHT = /* glsl */ `
@@ -70,6 +80,9 @@ uniform sampler2D uFallWhen; // hour of arrival, logarithmic
 uniform float uHours, uFallO;
 uniform float uCrater;
 uniform float uFade;      // radius where the ground melts into the haze
+uniform float uLift;      // 0 = fireball where it burst, 1 = so high that no hill hides it
+uniform vec4 uHint;       // before the burst: what the hills change; 1 = heat, 2 = blast; radius
+uniform vec3 uHintLess, uHintMore;
 ${LUT}${LIGHT}${NOISE2}
 void main() {
   if (vP.x > uHole.x && vP.x < uHole.z && vP.z > uHole.y && vP.z < uHole.w) discard;
@@ -82,7 +95,8 @@ void main() {
   col = max(mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1.25), 0.) * .92;
   float d = length(vP.xz);
   vec3 fx = effectsAt(d);
-  float dusty = 0.;
+  vec3 hills = hillsAt(vP.xz);
+  fx.gb *= hills.xy;
   if (uTime > 0.) {
     float hit = smoothstep(0., .6 + fx.r * .08, uTime - fx.r);
     float n = fbm2(vP.xz / (90. + d * .06));
@@ -99,7 +113,12 @@ void main() {
     }
   }
   vec3 N = normalize(vN);
-  vec3 lit = col * (uAmbient + uSunColor * max(dot(N, uSun), 0.) * cloudShade(vP)) + col * burstLight(vP, N);
+  vec3 lit = col * (uAmbient + uSunColor * max(dot(N, uSun), 0.) * cloudShade(vP)) + col * burstLight(vP, N) * mix(hills.y, 1., uLift);
+  if (uHint.x > .5 && uTime < 0. && d < uHint.y) {
+    float v = uHint.x < 1.5 ? hills.z - 1. : log2(hills.x) / 1.3219;
+    vec3 tint = (v < 0. ? uHintLess : uHintMore) * (.3 + .7 * dot(lit, vec3(.33)));
+    lit = mix(lit, tint, smoothstep(.1, .16, abs(v)) * (.22 + .45 * min(abs(v), 1.)));
+  }
   if (uTime > 0.) {
     // fires inside the ignition zone, once the flash is over
     float f = fbm2(vP.xz / 26. + 7.);
@@ -142,13 +161,17 @@ export const BUILDING_VERT = /* glsl */ `
 attribute vec4 info;   // centre x, centre z, height, seed*2 + roof
 attribute float base;  // ground level under the building
 uniform float uTime, uFireR, uFireY;
-varying vec3 vP; varying vec3 vN; varying float vChar, vDown, vH, vRoof, vSeed;
+uniform float uLift;
+varying vec3 vP; varying vec3 vN; varying float vChar, vDown, vH, vRoof, vSeed, vLit;
 ${LUT}
 void main() {
   float roof = mod(info.w, 2.);
   float seed = (info.w - roof) / 2000.;
   float d = length(info.xy);
   vec3 fx = effectsAt(d);
+  vec3 hills = hillsAt(info.xy);
+  fx.gb *= hills.xy;
+  vLit = mix(hills.y, 1., uLift);
   float h = info.z;
   // light houses give way near 5 psi, tall framed buildings between 10 and 20 (Glasstone ch. 5)
   float limit = mix(4.2, 13., clamp((h - 7.) / 45., 0., 1.)) * mix(.75, 1.3, seed);
@@ -171,7 +194,7 @@ void main() {
 
 export const BUILDING_FRAG = /* glsl */ `
 precision highp float;
-varying vec3 vP; varying vec3 vN; varying float vChar, vDown, vH, vRoof, vSeed;
+varying vec3 vP; varying vec3 vN; varying float vChar, vDown, vH, vRoof, vSeed, vLit;
 uniform float uTime, uNight, uFade;
 ${LIGHT}${NOISE2}
 void main() {
@@ -189,7 +212,7 @@ void main() {
   col = mix(col, dustc, vDown * .85);
   col = mix(col, vec3(.05, .045, .04), vChar * (.55 + .35 * vDown));
   vec3 N = normalize(vN);
-  vec3 lit = col * (uAmbient * (.62 + .38 * N.y) + uSunColor * max(dot(N, uSun), 0.) * cloudShade(vP)) + col * burstLight(vP, N);
+  vec3 lit = col * (uAmbient * (.62 + .38 * N.y) + uSunColor * max(dot(N, uSun), 0.) * cloudShade(vP)) + col * burstLight(vP, N) * vLit;
   float lamp = step(.62, h21(cell + vSeed * 91.));
   lit += win * lamp * uNight * vec3(1., .74, .42) * .55;
   lit = haze(lit, vP);

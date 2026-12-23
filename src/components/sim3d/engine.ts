@@ -8,6 +8,8 @@ import {
   Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, BackSide, DoubleSide, CustomBlending, OneFactor, AddEquation, type IUniform,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { groundTable } from "@/lib/scene/ground";
+import { seaLevel } from "@/lib/terrain";
 import { sceneRadiusM, sceneState, type SceneState } from "@/lib/scene/state";
 import type { Effects } from "@/lib/model/effects";
 import { falloutAt } from "@/lib/physics/fallout";
@@ -118,6 +120,7 @@ export class Scene3dEngine {
   private rtCloud!: WebGLRenderTarget;
   private rtBloom: WebGLRenderTarget[] = [];
   private lut = new DataTexture(new Float32Array(LUT_N * 4), LUT_N, 1, RGBAFormat, FloatType);
+  private hills: DataTexture | null = null;
   private fall: DataTexture | null = null;
   private fallWhen: DataTexture | null = null;
   private fallTimer = 0;
@@ -157,7 +160,7 @@ export class Scene3dEngine {
       uBurstColor: { value: new Color(0, 0, 0) }, uBurstRef: { value: 1 }, uHaze: { value: new Color() }, uHazeD: { value: 1e5 }, uCam: { value: v() }, uShade: { value: new Vector4() },
       uTime: { value: -1 }, uShockR: { value: 0 }, uShockO: { value: 0 }, uFireR: { value: 0 }, uFireY: { value: 0 }, uIgnite: { value: 5 }, uSkirtR: { value: 0 },
       uRings: { value: 0 }, uRing: { value: Array.from({ length: 10 }, () => new Vector4()) }, uRingO: { value: 0.85 }, uFall: { value: null }, uFallBox: { value: new Vector4() },
-      uFallWhen: { value: null }, uHours: { value: 0 }, uFallO: { value: 0 }, uCrater: { value: 0 }, uFade: { value: 1e5 }, uNight: { value: 0 }, uZenith: { value: new Color() }, uFlash: { value: 0 },
+      uFallWhen: { value: null }, uHours: { value: 0 }, uFallO: { value: 0 }, uCrater: { value: 0 }, uFade: { value: 1e5 }, uNight: { value: 0 }, uHills: { value: null }, uHillsBox: { value: v() }, uLift: { value: 0 }, uHint: { value: new Vector4() }, uHintLess: { value: new Color() }, uHintMore: { value: new Color() }, uZenith: { value: new Color() }, uFlash: { value: 0 },
     };
     this.skyMat = new ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.pick(["uSun", "uSunColor", "uZenith", "uHaze", "uNight"]), side: BackSide, depthWrite: false });
     const sky = new Mesh(new SphereGeometry(1, 48, 24), this.skyMat);
@@ -226,6 +229,7 @@ export class Scene3dEngine {
       else this.view(this.directed ? "regia" : "panorama", true);
     }
     this.fillLut();
+    this.fillHills();
     window.clearTimeout(this.fallTimer);
     if (moved) this.clearFallout(); // the old picture belongs to another place
     this.fallTimer = window.setTimeout(() => this.fillFallout(), moved ? 0 : 140);
@@ -257,6 +261,16 @@ export class Scene3dEngine {
 
   setFallout(on: boolean) {
     this.shared.uFallO.value = on ? 0.85 : 0;
+    this.touch();
+  }
+
+  /** Colours the ground by what the hills change, until the burst; after it the damage itself is there to see. */
+  setHint(h: { view: "calore" | "onda"; radiusM: number; less: string; more: string } | null) {
+    (this.shared.uHint.value as Vector4).set(!h ? 0 : h.view === "calore" ? 1 : 2, h?.radiusM ?? 0, 0, 0);
+    if (h) {
+      (this.shared.uHintLess.value as Color).set(h.less);
+      (this.shared.uHintMore.value as Color).set(h.more);
+    }
     this.touch();
   }
 
@@ -300,6 +314,25 @@ export class Scene3dEngine {
     }
     this.shared.uLutR.value = max;
     this.lut.needsUpdate = true;
+  }
+
+  /** Factors of the terrain on heat and blast, or none on flat ground. */
+  private fillHills() {
+    const g = groundTable(this.effects);
+    const box = this.shared.uHillsBox.value as Vector3;
+    if (!g) {
+      box.set(0, 0, 0);
+      return;
+    }
+    if (!this.hills || this.hills.image.width !== g.steps || this.hills.image.height !== g.bearings) {
+      this.hills?.dispose();
+      this.hills = new DataTexture(g.data, g.steps, g.bearings, RGBAFormat, UnsignedByteType);
+      this.hills.minFilter = this.hills.magFilter = LinearFilter;
+      this.hills.wrapT = RepeatWrapping;
+      this.shared.uHills.value = this.hills;
+    } else this.hills.image.data = g.data;
+    this.hills.needsUpdate = true;
+    box.set(g.radiusM, g.steps, g.bearings);
   }
 
   private clearFallout() {
@@ -417,7 +450,7 @@ export class Scene3dEngine {
     });
 
     const heights = patches.map((p) =>
-      heightField(p, 193, signal).then((f) => {
+      heightField(p, 193, signal, seaLevel(lat, lon)).then((f) => {
         step();
         return f;
       }),
@@ -628,6 +661,7 @@ export class Scene3dEngine {
     const ballY = Math.max(s.fireballY, s.capY - s.capH * 0.05);
     (u.uBurstPos.value as Vector3).set(0, Math.max(ballY, s.fireballR * 0.5, 40), 0);
     u.uBurstRef.value = Math.max(e.fireballM * 5, 300);
+    u.uLift.value = Math.min(1, Math.max(0, (ballY - e.hobM) / Math.max(e.hobM * 3, e.fireballM * 6, 1500)));
     const lum = s.power * 15 + s.heat * s.heat * 1.6;
     (u.uBurstColor.value as Color).setRGB(1 * lum, 0.86 * lum * (0.6 + 0.4 * s.heat), 0.66 * lum * (0.35 + 0.65 * s.heat));
     (c.uCap.value as Vector4).set(s.capY, Math.max(s.capR, 1), Math.max(s.capH, 1), s.capOpacity * this.veil);
@@ -806,6 +840,7 @@ export class Scene3dEngine {
     (this.cloudMat.uniforms.uNoise.value as Data3DTexture).dispose();
     for (const m of [this.skyMat, this.cloudMat, this.finalMat, this.blurMat, this.upMat]) m.dispose();
     this.lut.dispose();
+    this.hills?.dispose();
     this.fall?.dispose();
     this.fallWhen?.dispose();
     this.renderer.dispose();

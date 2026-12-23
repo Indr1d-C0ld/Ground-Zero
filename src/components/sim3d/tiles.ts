@@ -1,6 +1,6 @@
 /** Web Mercator helpers and tile loading for the 3D terrain. */
 import { LinearFilter, SRGBColorSpace, CanvasTexture, LinearMipmapLinearFilter, type Texture } from "three";
-import { DEM, latToY, lonToX, pool, tileImage as image, tileSizeM } from "@/lib/terrain";
+import { DEM, decodeHeights, latToY, lonToX, pool, tileImage as image, tileSizeM } from "@/lib/terrain";
 
 export { latToY, lonToX, tileSizeM };
 
@@ -70,7 +70,7 @@ export function imageryTexture(p: Patch, signal: AbortSignal, anisotropy: number
 export type HeightField = { data: Float32Array; size: number; patch: Patch };
 
 /** Elevation over a patch, resampled on size×size points (row 0 = north edge). */
-export async function heightField(p: Patch, size: number, signal: AbortSignal): Promise<HeightField> {
+export async function heightField(p: Patch, size: number, signal: AbortSignal, sea = 0): Promise<HeightField> {
   const dz = Math.min(3, p.z);
   const z = Math.min(14, p.z - dz);
   const k = 2 ** (z - p.z); // patch tiles → elevation tiles
@@ -97,12 +97,8 @@ export async function heightField(p: Patch, size: number, signal: AbortSignal): 
     bmp.close();
   });
   if (signal.aborted) return { data, size, patch: p };
-  const px = ctx.getImageData(0, 0, w, h).data;
-  const at = (x: number, y: number) => {
-    const i = (Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4;
-    if (px[i + 3] === 0) return 0;
-    return Math.max(-8, px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768); // no sea floor
-  };
+  const raw = decodeHeights(ctx.getImageData(0, 0, w, h).data, w, h, p.side / span / 256, sea || -8);
+  const at = (x: number, y: number) => raw[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
       const fx = (ax + (span * i) / (size - 1) - tx0) * 256 - 0.5;

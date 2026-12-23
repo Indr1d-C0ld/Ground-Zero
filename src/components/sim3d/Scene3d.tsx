@@ -5,6 +5,7 @@ import { useSim } from "@/hooks/useSimulation";
 import { useStore } from "@/state/store";
 import { formatDist, formatInt } from "@/lib/format";
 import { ringColor } from "@/lib/palette";
+import { RELIEF_COLORS, reliefReach } from "@/lib/reliefRaster";
 import { canShow3d } from "@/lib/scene/state";
 import { haversineM } from "@/lib/physics/core";
 import { Scene3dEngine, type Daylight, type Quality, type View3d } from "@/components/sim3d/engine";
@@ -98,6 +99,8 @@ export function Scene3d({ left, right }: { left: number; right: number }) {
   useEffect(() => engine.current?.setRings(rings.map((r) => ({ radiusM: r.radiusM, color: ringColor(r, "dark") }))), [rings, shown]);
   useEffect(() => engine.current?.setInsets(left, right), [left, right, shown]);
   useEffect(() => engine.current?.setFallout(layers.fallout), [layers.fallout, shown]);
+  const reliefView = useStore((s) => s.reliefView);
+  useEffect(() => engine.current?.setHint(e.shield && layers.relief ? { view: reliefView, radiusM: reliefReach(e, reliefView), ...RELIEF_COLORS.dark } : null), [e, layers.relief, reliefView, shown]);
   useEffect(() => engine.current?.setDaylight(daylight), [daylight, shown]);
   useEffect(() => engine.current?.setQuality(quality), [quality, shown]);
   useEffect(() => engine.current?.view("regia"), [fitToken]);

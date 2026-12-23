@@ -126,9 +126,16 @@ Il pulsante **3D** ricostruisce il luogo vero, con rilievo, immagini satellitari
 - lampo, palla di fuoco, onda d'urto che corre sul terreno, incendi, gambo e fungo, ricaduta sottovento, ciascuno con le dimensioni e i tempi del modello (la salita della nube segue la fig. 2.12 di Glasstone);
 - nube volumetrica calcolata in tempo reale sulla scheda grafica, con l'esposizione che si chiude al lampo come farebbe una cinepresa;
 - regia automatica oppure camera libera, con viste da terra, dall'alto, dal punto zero, panoramica e dal punto della sonda;
+- con il **rilievo reale** le colline contano anche qui: prima dello scoppio il terreno è colorato secondo ciò che cambia, poi gli incendi non partono dove la palla di fuoco non si vede, e gli edifici cedono o reggono secondo la pressione sul loro pendio;
 - giorno, tramonto e notte, tre livelli di qualità, anelli e fallout stesi sul terreno, salvataggio dell'immagine.
 
-Serve un browser con WebGL 2. È una rappresentazione in scala delle grandezze calcolate, non una simulazione fluidodinamica: gli edifici non crollano e il rilievo non scherma l'onda.
+Serve un browser con WebGL 2. È una rappresentazione in scala delle grandezze calcolate, non una simulazione fluidodinamica: gli edifici si abbassano oltre la soglia di pressione del loro tipo, senza un calcolo della struttura.
+
+![Nagasaki tre ore dopo, vista da dietro il monte Konpira: a sinistra sul terreno piatto gli incendi coprono il versante nascosto, a destra con il rilievo reale non partono](docs/screenshots/28-incendi-in-piano-e-con-rilievo.jpg)
+
+*La Nagasaki di oggi con la bomba del 1945, tre ore dopo, vista da dietro il monte Konpira. A sinistra il calcolo in piano, a destra con il rilievo.*
+
+![La stessa vista prima dello scoppio: in azzurro le zone che non vedranno la palla di fuoco](docs/screenshots/29-rilievo-3d.jpg)
 
 ## Lezioni, confronto, rapporto
 
@@ -258,7 +265,7 @@ Di partenza resta la notte, quindi casi documentati e vecchi link danno gli stes
 
 ## Colline e valli
 
-Dalla versione 3.5.0 si può scegliere «Rilievo reale» nella scheda Ambiente. Le quote vengono da AWS Terrain Tiles, con un dettaglio di circa 20 m per le potenze del chiloton e di 100 m o più per quelle del megaton. Di partenza il terreno resta piatto, quindi casi documentati e vecchi link danno gli stessi numeri di prima.
+Dalla versione 3.5.0 si può scegliere «Rilievo reale» nella scheda Ambiente. Le quote vengono da AWS Terrain Tiles, con un dettaglio di circa 20 m per le potenze del chiloton e di 100 m o più per quelle del megaton. Su alcune coste la fonte contiene punte inesistenti, alte migliaia di metri: dalla 3.6.0 vengono riconosciute e tolte (4.109 m a Rio, 2.412 m a Hong Kong, 4.954 m vicino a Nagasaki), senza toccare le vette vere. Di partenza il terreno resta piatto, quindi casi documentati e vecchi link danno gli stessi numeri di prima.
 
 La formula dei pendii è stata confrontata con la tabella 2-5 del manuale EM-1, che dà la pressione in piano necessaria per avere 10 psi sul pendio:
 
@@ -277,11 +284,11 @@ La prova è Nagasaki, senza alcun parametro regolato:
 | Superficie in cui il calore può innescare incendi | — | da 22,9 a 18,8 km² |
 | Morti | 38 000 (Glasstone tab. 12.09) | da ≈ 39 000 in piano a ≈ 42 000 |
 
-Il rilievo dice **dove** si è riparati, non migliora il conteggio delle vittime: i versanti rivolti allo scoppio ricevono più pressione (la superficie oltre i 5 psi passa da 8,6 a 11,4 km²) e compensano quelli protetti. Con il rilievo attivo gli abitanti stanno solo dove si può vivere, né in mare né su pendii oltre i 22°: nelle città di costa questo, più dell'ombra, può spostare il totale anche di un quarto.
+Il rilievo dice **dove** si è riparati, non migliora il conteggio delle vittime: i versanti rivolti allo scoppio ricevono più pressione (la superficie oltre i 5 psi passa da 8,6 a 11,4 km²) e compensano quelli protetti. Nella scena 3D si vede bene: dei circa 75 000 edifici di oggi disegnati a Nagasaki ne cadono 2 600 in più sui versanti esposti e circa 200 in meno su quelli riparati, mentre gli incendi spariscono dal fianco nascosto del Konpira. Con il rilievo attivo gli abitanti stanno solo dove si può vivere, né in mare né su pendii oltre i 22°: nelle città di costa questo, più dell'ombra, può spostare il totale anche di un quarto.
 
 ## Limiti
 
-- Terreno: di partenza è piatto. Con il rilievo reale mancano le riflessioni fra versanti, l'incanalamento dell'onda nelle valli e ogni effetto sul fallout; la scena 3D mostra le colline ma con i danni calcolati in piano. Nel test Smoky del 1957 la pressione dietro una cresta di 85 m calò meno di quanto dica il metodo. Edifici e strade non schermano mai.
+- Terreno: di partenza è piatto. Con il rilievo reale mancano le riflessioni fra versanti, l'incanalamento dell'onda nelle valli e ogni effetto sul fallout; la scena 3D usa gli stessi conti. Nel test Smoky del 1957 la pressione dietro una cresta di 85 m calò meno di quanto dica il metodo. Edifici e strade non schermano mai.
 - Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Contro sei test reali le lunghezze sbagliano in genere di un fattore 2 e le aree di poco di più; con così pochi casi la verifica resta di massima. I casi storici usano un solo vento.
 - Popolazione di oggi. Il giorno feriale segue una media europea applicata a tutto il mondo: per molti centri americani è prudente (Manhattan passa da 1,58 a 3,08 milioni di presenti, secondo il censimento), mentre alcune città spagnole di giorno si svuotano un poco. Sotto il milione di abitanti l'effetto si riduce fino a sparire a 100 000, per ipotesi nostra. Mancano ore di punta, fine settimana e vacanze. Le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
@@ -323,6 +330,7 @@ src/
 │   ├── physics/wind.ts      venti in quota, vento efficace, strati della nube
 │   ├── model/confronto.ts   il fallout contro sei test reali
 │   ├── scene/state.ts       che cosa si vede a ogni istante, per la scena 3D
+│   ├── scene/ground.ts      effetto delle colline, per la scheda grafica
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda
 │   ├── model/relief.ts      ombra delle colline, onda sui pendii

@@ -835,7 +835,7 @@ function Notes() {
         <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici, nessuna riflessione da nubi o neve.</li>
         <li>
           {effects.some((e) => e.shield)
-            ? "Rilievo reale: il calore arriva solo dove si vede la palla di fuoco, la radiazione pronta cala dietro le creste, l'onda segue la pendenza locale. Le quote hanno un dettaglio di circa 20 metri per le potenze del chiloton e di 100 o più per quelle del megaton. Mancano le riflessioni fra versanti, l'incanalamento nelle valli e gli effetti sul fallout; nella scena 3D i danni restano quelli in piano."
+            ? "Rilievo reale: il calore arriva solo dove si vede la palla di fuoco, la radiazione pronta cala dietro le creste, l'onda segue la pendenza locale. Le quote hanno un dettaglio di circa 20 metri per le potenze del chiloton e di 100 o più per quelle del megaton. Mancano le riflessioni fra versanti, l'incanalamento nelle valli e gli effetti sul fallout. La scena 3D usa gli stessi conti: incendi ed edifici seguono le colline."
             : "Terreno piatto: colline e valli non contano. Con «Rilievo reale», nella scheda Ambiente, schermano il calore e modificano l'onda."}
         </li>
         <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), ridotte a 0,7 per le asperità di un terreno pianeggiante (§9.95). Contro sei test reali le lunghezze sbagliano in genere di un fattore 2, le aree di poco di più. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.</li>

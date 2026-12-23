@@ -233,7 +233,8 @@ export function Legend() {
   const thr = useStore((s) => s.thr);
   const layers = useStore((s) => s.layers);
   const reliefView = useStore((s) => s.reliefView);
-  const in3d = useStore((s) => s.stage === "3d");
+  // in the 3D scene the colours leave room for the damage once the burst begins
+  const seen = useStore((s) => s.stage !== "3d" || s.timeS === null);
   const tone = mapTone(useStore((s) => s.styleId));
   const rings = active.rings.filter((r) => r.radiusM > 0);
   return (
@@ -267,7 +268,7 @@ export function Legend() {
               </div>
             </div>
           )}
-          {layers.relief && active.shield && !in3d && (
+          {layers.relief && active.shield && seen && (
             <div className="pt-1">
               <p className="mb-1 text-faint">{reliefView === "calore" ? "Effetto del rilievo sul calore" : "Effetto del rilievo sull'onda"}</p>
               <p className="flex items-center gap-2 text-muted">
