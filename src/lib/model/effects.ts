@@ -24,6 +24,8 @@ import {
   type BurnThresholds,
 } from "@/lib/physics/core";
 import { GROUND, hotBearing, falloutAt, makePlume, plumeContour, reachKm, type Plume, type PointFallout } from "@/lib/physics/fallout";
+import { makeShield, slopePsi, type Shield } from "@/lib/model/relief";
+import type { Terrain } from "@/lib/terrain";
 import type { Detonation, Environment, ResolvedAtmo, Ring, Thresholds, WeatherSnap } from "@/lib/model/types";
 
 export type FalloutContour = { level: number; mode: "rate" | "dose"; polygon: [number, number][] };
@@ -71,6 +73,8 @@ export type Effects = {
   arrivalAt: (groundM: number) => number;
   shockRadiusAt: (tS: number) => number;
   falloutAtPoint: (lat: number, lon: number, t1: number, t2: number) => PointFallout;
+  /** Hills and valleys around the burst; absent on flat ground (see relief.ts). */
+  shield?: Shield;
 };
 
 export const PSI_INFO: Record<string, { label: string; detail: string; color: string }> = {
@@ -440,6 +444,14 @@ function buildLut(maxR: number, psiAt: (g: number) => number, qAt: (g: number) =
   return { maxR, psi: look(P), q: look(Q), gy: look(G) };
 }
 
+/** The same effects with the real terrain around the burst. */
+export function onTerrain(e: Effects, terrain: Terrain | null | undefined): Effects {
+  if (!terrain || e.contained) return e;
+  const shield = makeShield({ hobM: e.hobM, fireballM: e.fireballM, visKm: e.atmo.visKm }, terrain);
+  // defineProperties keeps the lookup tables lazy, a spread would build them
+  return Object.defineProperties({ shield } as Effects, Object.getOwnPropertyDescriptors(e));
+}
+
 export function ringRadius(e: Effects, id: string) {
   return e.rings.find((r) => r.id === id)?.radiusM ?? 0;
 }
@@ -448,8 +460,12 @@ export function ringRadius(e: Effects, id: string) {
 export function probePoint(e: Effects, lat: number, lon: number, t1: number, t2: number) {
   const g = haversineM(e.det.lat, e.det.lon, lat, lon);
   const p = e.psiAt(g);
-  const finite = Number.isFinite(p) ? p : 1e5;
+  const flatPsi = Number.isFinite(p) ? p : 1e5;
+  const shade = e.shield?.at(lat, lon) ?? null;
+  const finite = shade ? slopePsi(flatPsi, shade.slope) : flatPsi;
   return {
+    /** Terrain at this point and values it would have on flat ground; null when the terrain is not in use. */
+    shade: shade && { ...shade, flatPsi, flatFluence: e.fluenceAt(g), flatGy: e.promptAt(g) },
     groundM: g,
     slantM: Math.hypot(g, e.hobM),
     psi: finite,
@@ -457,9 +473,9 @@ export function probePoint(e: Effects, lat: number, lon: number, t1: number, t2:
     windMs: peakWindMs(finite),
     arrivalS: e.arrivalAt(g),
     positiveS: positivePhaseS(e.yieldKt, g),
-    fluence: e.fluenceAt(g),
+    fluence: e.fluenceAt(g) * (shade?.heat ?? 1),
     thermalArrivalS: e.tmaxS,
-    promptGy: e.promptAt(g),
+    promptGy: e.promptAt(g) * (shade?.prompt ?? 1),
     insideFireball: Math.hypot(g, e.hobM) < e.fireballM && e.rings[0].radiusM > 0,
     fallout: e.falloutAtPoint(lat, lon, t1, t2),
   };

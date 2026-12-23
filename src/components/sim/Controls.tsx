@@ -13,6 +13,7 @@ import { formatDeg, formatDist, formatYield, formatWind } from "@/lib/format";
 import type { BurstKind, Detonation } from "@/lib/model/types";
 import { activeDet, currentScenario, useStore } from "@/state/store";
 import { useSim } from "@/hooks/useSimulation";
+import { ReliefSection } from "@/components/sim/ReliefPanel";
 import { DayChart } from "@/components/sim/DayChart";
 import { weatherKey } from "@/lib/weatherKey";
 import { MAP_STYLES } from "@/components/sim/MapView";
@@ -433,6 +434,7 @@ function EnvironmentTab() {
   const w = weather && weather !== "error" ? weather : null;
   return (
     <>
+      <ReliefSection />
       <Section title="Meteo nel punto" kicker={w?.fixed ? "Venti misurati in un test" : "Open-Meteo, condizioni attuali"} chapter="termico">
         {weather === "error" && <Callout tone="warn">Meteo non raggiungibile: si usano valori di riferimento.</Callout>}
         {!weather && <p className="text-[12px] text-faint">Lettura in corso…</p>}
@@ -827,6 +829,7 @@ function ThresholdTab() {
               ["crater", "Cratere / surge", "#8a8175"],
               ["emp", "Orizzonte EMP", "var(--emp)"],
               ["heat", "Mappa delle vittime", "#c0283a"],
+              ["relief", "Ombra dei rilievi", "var(--emp)"],
               ["labels", "Etichette sugli anelli", "var(--muted)"],
             ] as const
           ).map(([k, l, c]) => (

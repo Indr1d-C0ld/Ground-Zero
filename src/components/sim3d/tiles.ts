@@ -1,36 +1,10 @@
 /** Web Mercator helpers and tile loading for the 3D terrain. */
 import { LinearFilter, SRGBColorSpace, CanvasTexture, LinearMipmapLinearFilter, type Texture } from "three";
+import { DEM, latToY, lonToX, pool, tileImage as image, tileSizeM } from "@/lib/terrain";
 
-export const lonToX = (lon: number, z: number) => ((lon + 180) / 360) * 2 ** z;
-export const latToY = (lat: number, z: number) => {
-  const s = Math.sin((lat * Math.PI) / 180);
-  return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 2 ** z;
-};
-/** Metres per tile at a latitude. */
-export const tileSizeM = (lat: number, z: number) => (40_075_016.7 * Math.cos((lat * Math.PI) / 180)) / 2 ** z;
+export { latToY, lonToX, tileSizeM };
 
 const IMAGERY = (z: number, x: number, y: number) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-const DEM = (z: number, x: number, y: number) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-
-async function image(url: string, signal: AbortSignal): Promise<ImageBitmap | null> {
-  try {
-    const r = await fetch(url, { signal });
-    if (!r.ok) return null;
-    return await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
-  } catch {
-    return null; // offline or no tile here: the scene keeps its plain ground
-  }
-}
-
-/** Runs jobs a few at a time, nearest first. */
-async function pool<T>(items: T[], n: number, job: (t: T) => Promise<void>) {
-  const q = items.slice();
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      for (let it = q.shift(); it !== undefined; it = q.shift()) await job(it);
-    }),
-  );
-}
 
 export type Patch = {
   z: number;

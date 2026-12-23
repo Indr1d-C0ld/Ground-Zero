@@ -10,6 +10,7 @@
  * OTA (1979) bands for blast (>12 psi ≈ 98% dead; 5–12 psi ≈ 50% dead, 40% injured;
  * 2–5 psi ≈ 5% dead, 45% injured; 1–2 psi ≈ 25% injured), Glasstone ch. 12 for burns and
  * UNSCEAR / Hiroshima LSS for radiation (LD50 ≈ 4.5 Gy with care, ≈ 3 Gy without).
+ * On real terrain (relief.ts) every hazard is corrected point by point, and nobody lives on water or steep slopes.
  * Different detonations are treated as independent hazards: survival probabilities multiply.
  */
 import type { City } from "@/data/cities";
@@ -18,6 +19,7 @@ import { haversineM, probit, wrapLon } from "@/lib/physics/core";
 import { falloutAt, fanCells, halfWidthFor, plumeToLatLon } from "@/lib/physics/fallout";
 import { dayFactor, dayHubs, dayProfile, samples, type DayProfile, type Place } from "@/lib/model/daytime";
 import type { Effects } from "@/lib/model/effects";
+import { habitable, slopePsi } from "@/lib/model/relief";
 import type { Population, ShelterClass } from "@/lib/model/types";
 
 const CLASSES: ShelterClass[] = ["outdoor", "ordinary", "substantial"];
@@ -61,9 +63,15 @@ export function immediateRates(effects: Effects[], lat: number, lon: number, urb
   for (const e of effects) {
     const g = fastDist(e.det.lat, e.det.lon, lat, lon);
     if (g > e.lut.maxR) continue;
-    const psi = e.lut.psi(g);
-    const q = e.lut.q(g);
-    const gy = e.lut.gy(g);
+    let psi = e.lut.psi(g);
+    let q = e.lut.q(g);
+    let gy = e.lut.gy(g);
+    if (e.shield) {
+      const s = e.shield.at(lat, lon);
+      psi = slopePsi(psi, s.slope);
+      q *= s.heat;
+      gy *= s.prompt;
+    }
     hz.push({ g, psi, q, gy, e });
     maxPsi = Math.max(maxPsi, psi);
     maxQ = Math.max(maxQ, q);
@@ -164,6 +172,15 @@ export type Harm = {
   grid: HarmGrid | null;
   /** Day and night density around a centre near the bursts; only for a daytime population. */
   day: DayProfile | null;
+  /** Only on real terrain. */
+  relief: {
+    /** People close enough to be burned on flat ground, and how many of them the terrain hides from the fireball. */
+    inReach: number;
+    hidden: number;
+    /** Same scenario on flat ground; filled in by the worker. */
+    flatDeaths?: number;
+    flatInjuries?: number;
+  } | null;
   ms: number;
 };
 
@@ -171,7 +188,7 @@ function cityDensity(pop: number) {
   return pop > 5_000_000 ? 8000 : pop > 1_000_000 ? 5500 : pop > 200_000 ? 3500 : 2200;
 }
 
-type CityShape = { idx: number; lat: number; lon: number; pop: number; radiusM: number; dens: (r: number) => number };
+type CityShape = { idx: number; lat: number; lon: number; pop: number; radiusM: number; dens: (r: number) => number; /** Outer edges of rings whose population is known one by one, m. */ rings?: number[] };
 
 export function cityShape(c: City, idx: number, model: Population["model"], scale: number): CityShape {
   const P = c[4] * scale;
@@ -203,7 +220,40 @@ function historicShape(id: string, idx: number, scale: number): CityShape {
   return {
     idx, lat: h.lat, lon: h.lon, pop: h.zones.reduce((a, z) => a + z.people, 0) * scale, radiusM: inner * 1000,
     dens: (r) => rings.find((x) => r <= x.to)?.rho ?? 0,
+    rings: rings.map((x) => x.to),
   };
+}
+
+/**
+ * The same city on the ground that can be lived on: where part of it is water or steep slopes it reaches
+ * farther out instead of growing denser. Known rings stay where they are.
+ */
+function spread(sh: CityShape, livable: (la: number, lo: number) => number): CityShape {
+  if (sh.rings) return sh;
+  const far = 2.5;
+  const n = 60;
+  const step = (sh.radiusM * far) / n;
+  const cos = Math.max(0.2, Math.cos((sh.lat * Math.PI) / 180));
+  const share = Array.from({ length: n }, (_, i) => {
+    const r = (i + 0.5) * step;
+    let w = 0;
+    for (let a = 0; a < 24; a++) w += livable(sh.lat + (r * Math.cos((a * Math.PI) / 12)) / 111_320, sh.lon + (r * Math.sin((a * Math.PI) / 12)) / (111_320 * cos));
+    return w / 24;
+  });
+  if (share.every((w) => w > 0.98)) return sh;
+  const people = (k: number, use: (i: number) => number) => share.reduce((s, _, i) => s + 2 * Math.PI * (i + 0.5) * (step / 1000) ** 2 * sh.dens(((i + 0.5) * step) / k) * use(i), 0);
+  const want = people(1, () => 1);
+  const held = (k: number) => people(k, (i) => share[i]);
+  let lo = 1;
+  let hi = far;
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2;
+    if (held(mid) < want) lo = mid;
+    else hi = mid;
+  }
+  // Hardly any good ground around: the city does live on slopes, so let it be a little denser too.
+  const denser = Math.min(3, Math.max(1, want / Math.max(held(hi), 1e-9)));
+  return { ...sh, radiusM: sh.radiusM * hi, dens: (r) => denser * sh.dens(r / hi) };
 }
 
 /** Bounding box; longitudes are continuous with `ref`, so it also works across the 180° meridian. */
@@ -235,7 +285,7 @@ export function estimateHarm(
   const t0 = performance.now();
   const empty: Harm = {
     deaths: 0, injuries: 0, exposed: 0, displaced: 0, falloutDeaths: 0, falloutSick: 0, evacuate: 0,
-    band: [0, 0], urbanBurnKm2: 0, sootTg: 0, firestormLikely: false, bands: [], doseBands: [], cities: [], grid: null, day: null, ms: 0,
+    band: [0, 0], urbanBurnKm2: 0, sootTg: 0, firestormLikely: false, bands: [], doseBands: [], cities: [], grid: null, day: null, relief: null, ms: 0,
   };
   if (effects.length === 0) return empty;
 
@@ -302,8 +352,19 @@ export function estimateHarm(
   /** People present in a cell for each resident. */
   const inCell = (k: number, la: number, lo: number) => (present ? (present[k] ||= dayFactor(hubs, la, lo)) : 1);
 
+  const shields = effects.flatMap((e) => e.shield ?? []);
+  /** Share of a cell people can live on; 1 where the terrain is unknown. */
+  const livable = (la: number, lo: number) => {
+    for (const s of shields) {
+      const w = habitable(s.terrain, la, wrapLon(lo, s.terrain.lon), Math.max(60, cellKm * 500));
+      if (w !== null) return w;
+    }
+    return 1;
+  };
+
   const inGrid = (lat: number, lon: number) => lat >= bb.s && lat < bb.n && lon >= bb.w && lon < bb.e;
-  for (const sh of shapes) {
+  for (const flat of shapes) {
+    const sh = shields.length ? spread(flat, livable) : flat;
     const rLat = sh.radiusM / 111_320;
     const rLon = rLat / Math.max(0.2, Math.cos((sh.lat * Math.PI) / 180));
     if (sh.lat + rLat < bb.s || sh.lat - rLat > bb.n || sh.lon + rLon < bb.w || sh.lon - rLon > bb.e) continue;
@@ -322,6 +383,10 @@ export function estimateHarm(
     const x1 = Math.min(nx - 1, Math.floor((sh.lon + rLon - bb.w) / dLon));
     const y0 = Math.max(0, Math.floor((sh.lat - rLat - bb.s) / dLat));
     const y1 = Math.min(ny - 1, Math.floor((sh.lat + rLat - bb.s) / dLat));
+    /** Cell, people, share of livable ground, ring: only for rings whose population is known one by one. */
+    const cells: [number, number, number, number][] = [];
+    const all = new Float64Array(sh.rings?.length ?? 0);
+    const fit = new Float64Array(all.length);
     for (let iy = y0; iy <= y1; iy++) {
       const la = bb.s + (iy + 0.5) * dLat;
       for (let ix = x0; ix <= x1; ix++) {
@@ -332,11 +397,25 @@ export function estimateHarm(
         const d = sh.dens(r);
         if (d <= 0) continue;
         const k = iy * nx + ix;
+        const w = shields.length ? livable(la, lo) : 1;
         const people = d * cellArea * inCell(k, la, lo);
-        popGrid[k] += people;
-        if (d > 1500) urban[k] = 1;
-        pushOwner(owners, k, sh.idx, people);
+        if (d > 1500 && w > 0.1) urban[k] = 1;
+        if (sh.rings && shields.length) {
+          const ring = sh.rings.findIndex((to) => r <= to);
+          all[ring] += people;
+          fit[ring] += people * w;
+          cells.push([k, people, w, ring]);
+        } else if (w > 0) {
+          popGrid[k] += people * w;
+          pushOwner(owners, k, sh.idx, people * w);
+        }
       }
+    }
+    for (const [k, people, w, ring] of cells) {
+      const f = fit[ring] >= 0.2 * all[ring] ? (w * all[ring]) / fit[ring] : 1;
+      if (f <= 0) continue;
+      popGrid[k] += people * f;
+      pushOwner(owners, k, sh.idx, people * f);
     }
   }
 
@@ -351,6 +430,8 @@ export function estimateHarm(
   let exposed = 0;
   let displaced = 0;
   let burnM2 = 0;
+  let inReach = 0;
+  let hidden = 0;
 
   for (let iy = 0; iy < ny; iy++) {
     const la = bb.s + (iy + 0.5) * dLat;
@@ -360,6 +441,13 @@ export function estimateHarm(
       const people = popGrid[k] + (urban[k] || ruralCell <= 0 || !isLand(la, lo) ? 0 : ruralCell);
       const r = immediateRates(effects, la, lo, urban[k] === 1, pop);
       if (urban[k] && r.q > 0 && effects.some((e) => r.q >= e.burn.ignite)) burnM2 += cellArea * 1e6;
+      if (shields.length && people > 0) {
+        const near = effects.filter((e) => e.lut.q(fastDist(e.det.lat, e.det.lon, la, lo)) >= e.burn.burn1);
+        if (near.length) {
+          inReach += people;
+          if (near.every((e) => e.shield && e.shield.at(la, lo).seen < 0.5)) hidden += people;
+        }
+      }
       if (people <= 0 || (r.death <= 0 && r.injury <= 0 && r.psi < 1)) continue;
       const d = people * r.death;
       const inj = people * r.injury;
@@ -522,6 +610,7 @@ export function estimateHarm(
     cities: affected.slice(0, 40),
     grid: { south: bb.s, west: bb.w, north: bb.n, east: bb.e, nx, ny, deathDensity },
     day: hubs.length ? ([...effects.map((e) => e.det), hubs[0]].map((p) => dayProfile(hubs, places, p.lat, p.lon)).find(Boolean) ?? null) : null,
+    relief: shields.length ? { inReach, hidden } : null,
     ms: performance.now() - t0,
   };
 }

@@ -18,6 +18,10 @@ export type LessonStep = {
   stage?: "2d" | "3d" | "split";
   /** Shows the winds aloft of the case next to the text. */
   winds?: boolean;
+  /** What the terrain layer shows. */
+  relief?: "calore" | "onda";
+  /** Point to read with the probe. */
+  probe?: { lat: number; lon: number };
   /** Seconds after the burst; "play" starts the animation. */
   time?: number | "play";
   quiz?: { q: string; options: string[]; right: number; why: string };
@@ -37,6 +41,7 @@ const bikini = (id: string, place: string): Case => {
 };
 const koon = bikini("koon", "Castle Koon, Bikini");
 const zuni = bikini("zuni", "Redwing Zuni, Bikini");
+const hills: Case = { preset: "nagasaki", env: { terrain: "reale" } };
 const MEAN = { windMode: "quota" } as const;
 
 export const LESSONS: Lesson[] = [
@@ -206,6 +211,86 @@ export const LESSONS: Lesson[] = [
         tab: "tempo",
         stage: "2d",
         time: 10_800,
+      },
+    ],
+  },
+  {
+    id: "colline",
+    title: "Le colline di Nagasaki",
+    subtitle: "Che cosa ferma un rilievo, e che cosa no",
+    minutes: 6,
+    chapter: "modello",
+    steps: [
+      {
+        title: "Più potente, meno distruzione",
+        text: [
+          "La bomba di Nagasaki era più potente di quella di Hiroshima: circa 21 kt contro 15. Eppure l'area devastata fu più piccola. I tecnici americani che esaminarono la città nel 1945 lo attribuirono alle colline.",
+          "Qui il terreno è quello dei manuali, piatto: ogni effetto è un cerchio attorno al punto zero, nella valle di Urakami.",
+        ],
+        a: { preset: "nagasaki" },
+        tab: "sintesi",
+        stage: "2d",
+      },
+      {
+        title: "Dove il lampo non arrivò",
+        text: [
+          "La mappa A ha il terreno vero, la B quello piatto. In colore le zone da cui una cresta nasconde la palla di fuoco, in parte o del tutto: dove il colore è pieno il calore quasi non arriva.",
+          "L'ombra più grande è a est e a sud-est, dietro il monte Konpira: comincia sulla cresta e scende nella valle successiva per circa un chilometro. È la stessa ombra che chi ricostruisce le dosi dei sopravvissuti ha dovuto calcolare.",
+        ],
+        a: hills,
+        b: { preset: "nagasaki", label: "Terreno piatto" },
+        relief: "calore",
+        tab: "confronto",
+        stage: "split",
+      },
+      {
+        title: "E l'onda d'urto?",
+        text: ["Chi sta dietro la collina non vede la palla di fuoco. L'onda arriva qualche secondo dopo."],
+        a: hills,
+        relief: "calore",
+        tab: "sintesi",
+        stage: "2d",
+        quiz: {
+          q: "Dietro la collina l'onda d'urto…",
+          options: ["Non arriva, come il lampo", "Arriva, aggirando la cresta", "Arriva più forte che in pianura"],
+          right: 1,
+          why: "Un'onda d'urto si piega attorno agli ostacoli. Non conta se lo scoppio si vede, conta la pendenza: sul versante opposto la pressione cala, su quello rivolto allo scoppio aumenta, ai piedi della collina torna quasi quella di prima.",
+        },
+      },
+      {
+        title: "Dietro il monte Konpira",
+        text: [
+          "La sonda è a 2,4 km dallo scoppio, verso sud-est, sul versante opposto. In piano arriverebbero 2,6 psi, abbastanza per danneggiare gravemente le case. Qui il modello ne dà meno di 1.",
+          "Nel 1945 gli edifici in questa posizione avevano danni leggeri agli intonaci e circa metà dei vetri rotti: proprio ciò che fa una pressione così bassa.",
+        ],
+        a: hills,
+        relief: "onda",
+        probe: { lat: 32.7662, lon: 129.8879 },
+        tab: "sonda",
+        stage: "2d",
+      },
+      {
+        title: "Stessa distanza, nessuna collina",
+        text: [
+          "Ora la sonda è sempre a 2,4 km, ma verso sud-sud-est, lungo la valle aperta. La pressione è quella del terreno piatto.",
+          "Qui i rilevatori trovarono porte, finestre e telai distrutti, intonaci crollati e crepe nei muri. Due luoghi alla stessa distanza, due destini: un cerchio sulla mappa non può dirlo.",
+        ],
+        a: hills,
+        relief: "onda",
+        probe: { lat: 32.7531, lon: 129.8723 },
+        tab: "sonda",
+        stage: "2d",
+      },
+      {
+        title: "Quanto fidarsi",
+        text: [
+          "Il totale delle vittime cambia poco: qualche punto in più, non in meno. Le colline proteggono chi sta dietro, ma i versanti rivolti allo scoppio ricevono di più, e gli abitanti stanno nelle valli.",
+          "Il rilievo dice bene dove si è più riparati, molto meno quante persone si salvano. Prova la tua città: scheda Ambiente, «Rilievo reale».",
+        ],
+        a: hills,
+        relief: "onda",
+        tab: "sintesi",
+        stage: "2d",
       },
     ],
   },

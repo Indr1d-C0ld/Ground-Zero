@@ -1455,7 +1455,7 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       },
       {
         t: "p",
-        text: "Le soglie di ustione crescono con la potenza perché l'impulso dura di più. Visibilità e nubi riducono i raggi: vengono dal meteo del momento o da valori scelti a mano; i casi storici usano sempre valori fissi. Il modello non conosce le ombre degli edifici né il terreno.",
+        text: "Le soglie di ustione crescono con la potenza perché l'impulso dura di più. Visibilità e nubi riducono i raggi: vengono dal meteo del momento o da valori scelti a mano; i casi storici usano sempre valori fissi. Il modello non conosce le ombre degli edifici; quelle delle colline solo con il rilievo reale.",
       },
       { t: "h", text: "Radiazione pronta" },
       {
@@ -1494,6 +1494,37 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       {
         t: "p",
         text: "Un errore stava nelle misure stesse. La mappa di Koon del 1979 dà le distanze in miglia, ma la costa di Bikini che vi è disegnata combacia con quella vera solo leggendole in chilometri. Il confronto dell'epoca aveva convertito le miglia, allungando le curve misurate di 1,6 volte; qui sono corrette. Le mappe di Bravo e Zuni, controllate allo stesso modo, hanno la scala giusta.",
+      },
+      { t: "h", text: "Colline e valli" },
+      {
+        t: "p",
+        text: "Di partenza il terreno è piatto. Con «Rilievo reale» il modello legge le quote vere attorno allo scoppio e tratta i tre effetti in modo diverso, perché si propagano in modo diverso. Il calore viaggia in linea retta: un punto riceve solo la parte della palla di fuoco che riesce a vedere sopra le creste, più un poco di luce diffusa dall'aria. Anche la radiazione pronta ha bisogno della vista diretta, ma l'aria ne devia una parte oltre la cresta: dietro una collina la dose si riduce, al massimo di cinque volte, secondo gli angoli sotto cui la cresta si vede dallo scoppio e dal bersaglio.",
+      },
+      {
+        t: "p",
+        text: "L'onda d'urto aggira gli ostacoli. Glasstone e Dolan avvertono che dietro una collina non si è al riparo solo perché lo scoppio non si vede (§3.36). Conta la pendenza del suolo su cui l'onda corre: sui versanti rivolti allo scoppio la pressione aumenta, su quelli opposti cala, ai piedi della collina torna quasi normale. È il metodo della «pendenza locale» del manuale militare EM-1, che trascura le pendenze sotto i 10 gradi. Una sola formula ne riproduce la tabella d'esempio:",
+      },
+      { t: "formula", tex: "acosh M' = acosh M + θ / 2", caption: "M è la velocità dell'onda in piano rispetto al suono, M' quella sul pendio, θ la pendenza in radianti: positiva se il versante guarda lo scoppio, negativa se è opposto. Dalla velocità si ricava la pressione." },
+      {
+        t: "table",
+        caption: "Pressione in piano che, sul pendio indicato, diventa 10 psi secondo il manuale EM-1 (tab. 2-5), e quanto dà la formula. I pendii meno ripidi sono versanti presi di sbieco.",
+        head: ["Pendio", "In piano", "Manuale", "Formula"],
+        rows: [
+          ["verso lo scoppio, 30°", "3,5 psi", "10 psi", "9,8 psi"],
+          ["verso lo scoppio, 26°", "4,1 psi", "10 psi", "9,8 psi"],
+          ["verso lo scoppio, 15°", "6,0 psi", "10 psi", "9,6 psi"],
+          ["opposto, 15°", "15 psi", "10 psi", "10,0 psi"],
+          ["opposto, 26°", "18,5 psi", "10 psi", "9,3 psi"],
+          ["opposto, 30°", "20 psi", "10 psi", "9,1 psi"],
+        ],
+      },
+      {
+        t: "p",
+        text: "La prova è Nagasaki. Il rapporto del Manhattan Engineer District (1946) descrive danni molto diversi alla stessa distanza, 8.000 piedi: leggeri a sud-est, dietro un colle ripido, pesanti a sud-sud-est, lungo la valle. Il modello, senza alcuna regolazione, dà meno di 1 psi nel primo caso e 2,6 nel secondo. L'ombra del monte Konpira risulta lunga da 1 a 1,5 km secondo la direzione; chi ha ricostruito le dosi dei sopravvissuti (sistema DS02) indica 900 metri per quel monte e da 800 a 1.300 per le cime vicine.",
+      },
+      {
+        t: "p",
+        text: "Sul totale delle vittime il rilievo pesa poco: a Nagasaki il calcolo passa da circa 39.000 a circa 42.000 morti, contro i 38.000 della tabella di Glasstone (le stime successive sono più alte). I versanti rivolti allo scoppio, dove la pressione cresce, compensano quelli riparati. Con il rilievo acceso, inoltre, nessuno abita in mare o su pendii oltre i 22 gradi: le città costiere si allungano lungo la terraferma, e lì il totale può cambiare anche di un quarto. Il rilievo serve a capire dove si è riparati, non a contare meglio. Restano fuori le riflessioni fra versanti, l'incanalamento dell'onda nelle valli e gli effetti sul fallout; la scena 3D mostra le colline, ma con i danni calcolati in piano. Durante il test Smoky del 1957, dietro una cresta di 85 metri, la pressione calò meno di quanto dica il metodo, mentre il vento dell'onda si ridusse a un quarto o meno.",
       },
       { t: "h", text: "Persone" },
       {
@@ -1540,7 +1571,6 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       {
         t: "list",
         items: [
-          "Il terreno: colline e valli schermano onda e calore (Nagasaki ne è l'esempio).",
           "Gli edifici reali: altezza, materiali, distanza fra i palazzi.",
           "Gli incendi che si propagano nei giorni successivi, i danni alle infrastrutture e il collasso dei servizi.",
           "Qualunque informazione sul funzionamento interno delle armi: le sagome della biblioteca sono profili esterni di categoria.",
@@ -1552,7 +1582,12 @@ export const CHAPTERS: Chapter[] = EN.chapters ?? [
       "H. L. Brode, Airblast From Nuclear Bursts — Analytic Approximations, PSR Report 1419-3, 1986.",
       "Glasstone e Dolan 1977, cap. 3, 6, 7, 8, 9 e 12.",
       "Office of Technology Assessment, The Effects of Nuclear War, 1979.",
-      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (pubblico dominio).",
+      "Defense Nuclear Agency, Capabilities of Nuclear Weapons, EM-1, cap. 2, §2-37 – 2-41 (onda sui pendii).",
+      "Defense Nuclear Agency, Collateral Damage, ADA071371, fig. 3.8 e 3.9 (radiazione dietro le creste).",
+      "Manhattan Engineer District, The Atomic Bombings of Hiroshima and Nagasaki, 1946, cap. 16.",
+      "L. M. Swift e D. C. Sachs, Air-Blast Phenomena as Affected by Terrain, Operation Plumbbob, ITR-1409, 1957.",
+      "Reassessment of the Atomic Bomb Radiation Dosimetry, DS02, Radiation Effects Research Foundation, sintesi.",
+      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (pubblico dominio); quote da AWS Terrain Tiles.",
       "F. Batista e Silva e altri, Uncovering temporal changes in Europe's population density patterns using a data fusion approach, Nature Communications 11, 4631, 2020.",
       "B. McKenzie e altri, Commuter-Adjusted Population Estimates: ACS 2006–10, U.S. Census Bureau.",
       "A. Wellerstein, NUKEMAP, Stevens Institute of Technology: documentazione dei modelli, come termine di confronto.",

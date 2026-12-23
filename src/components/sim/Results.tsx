@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type ReactNode } from "react";
-import { t } from "@/i18n";
+import { LOCALE, t } from "@/i18n";
 import { Building2, ChartSpline, Clock, CloudFog, Crosshair, Gauge, Info, Loader2, Pin, Scale } from "lucide-react";
 import { PRESETS } from "@/data/presets";
 import { ORIGIN_LABEL, TEST_DEVICE, weaponById } from "@/data/weapons";
@@ -173,6 +173,7 @@ function Summary() {
               <p className="num text-[40px] leading-none font-medium tracking-tight text-ember">{formatPeople(harm.deaths + harm.falloutDeaths)}</p>
               <p className="mt-1.5 text-[12.5px]">morti stimati, immediati e da fallout acuto</p>
               {harm.day && <p className="text-[11.5px] text-muted">Con la popolazione di un giorno feriale</p>}
+              {harm.relief?.flatDeaths !== undefined && <p className="text-[11.5px] text-muted">Con il rilievo reale; sul terreno piatto {formatPeople(harm.relief.flatDeaths)}</p>}
               <BandScale low={harm.band[0]} mid={harm.deaths + harm.falloutDeaths} high={harm.band[1]} />
               <p className="mt-1 text-[11.5px] text-muted">
                 Fascia plausibile {formatPeople(harm.band[0])} – {formatPeople(harm.band[1])}: è un ordine di grandezza, non un conteggio.
@@ -186,6 +187,7 @@ function Summary() {
               <Stat k="Senza casa" v={formatPeople(harm.displaced)} sub="sopravvissuti oltre 2 psi" />
               <Stat k="Da evacuare" v={formatPeople(harm.evacuate)} sub="dose oltre 100 rad all'aperto" />
               <Stat k="Esposti" v={formatPeople(harm.exposed)} sub="dentro l'impronta immediata" />
+              {harm.relief && <Stat k="Nascosti dalle colline" v={formatPeople(harm.relief.hidden)} sub={`su ${formatPeople(harm.relief.inReach)} a distanza di ustione`} />}
             </dl>
             {harm.bands.some((b) => b.people > 0) && (
               <div>
@@ -218,6 +220,7 @@ function Summary() {
       </Section>
 
       <Section title="Zone di effetto" kicker="Raggi dal punto zero" chapter="onda-urto">
+        {e.shield && <p className="text-[11.5px] leading-snug text-muted">I cerchi valgono sul terreno piatto. Dove le colline cambiano qualcosa lo mostrano il colore sulla mappa e la sonda.</p>}
         <ul className="-mx-2">
           {visibleRings.map((r) => (
             <ZoneRow share={r.radiusM / Math.max(...visibleRings.map((x) => x.radiusM))} key={r.id} color={ringColor(r, theme)} label={r.label} detail={r.detail} dist={formatDist(r.radiusM, units)} area={formatArea(Math.PI * r.radiusM ** 2, units)} when={r.group === "blast" ? `· ${r.short} · arriva in ${formatTime(e.arrivalAt(r.radiusM))}` : ""} />
@@ -310,7 +313,7 @@ function Probe() {
       <div className="flex items-start justify-between px-4 pt-4 pb-2">
         <div>
           <p className="kicker">Sonda</p>
-          <h3 className="font-serif text-xl">A {formatDist(near.p.groundM, units)} dal punto zero</h3>
+          <h3 className="font-serif text-xl">{`A ${formatDist(near.p.groundM, units)} dal punto zero`}</h3>
           <p className="num text-[11px] text-faint">
             {probe.lat.toFixed(4)}°, {probe.lon.toFixed(4)}° · trascina il rombo per spostarla
           </p>
@@ -372,9 +375,52 @@ function Probe() {
               )}
             </ol>
           )}
+          {p.shade && !p.insideFireball && <GroundHere e={e} p={p} />}
           {e.plume.active && p.fallout.rateH1 > 0.1 && <FalloutWindows rateH1={p.fallout.rateH1} ta={p.fallout.arrivalH} />}
         </Section>
       ))}
+    </div>
+  );
+}
+
+/** What the terrain does at the probe, against flat ground. */
+function GroundHere({ e, p }: { e: Effects; p: ReturnType<typeof probePoint> }) {
+  const units = useStore((s) => s.units);
+  const g = p.shade!;
+  const rows = [
+    ["Calore", formatFluence(g.flatFluence), formatFluence(p.fluence), p.fluence / g.flatFluence],
+    ["Radiazione pronta", formatDose(g.flatGy, units), formatDose(p.promptGy, units), p.promptGy / g.flatGy],
+    ["Onda d'urto", formatPressure(g.flatPsi, units), formatPressure(p.psi, units), p.psi / g.flatPsi],
+  ] as const;
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-surface-2/50 p-3">
+      <p className="text-[12.5px] font-medium">
+        {g.seen > 0.99 ? "Palla di fuoco in piena vista" : g.seen < 0.01 ? "Dietro la collina: palla di fuoco nascosta" : `Palla di fuoco visibile al ${Math.round(g.seen * 100)}%`}
+      </p>
+      <p className="text-[11.5px] text-muted">
+        {Math.abs(g.slope) < 5 ? "Terreno quasi in piano lungo il percorso dell'onda." : g.slope > 0 ? `Pendio rivolto allo scoppio, circa ${Math.round(g.slope)}°.` : `Pendio opposto allo scoppio, circa ${Math.round(-g.slope)}°.`}
+      </p>
+      <table className="num mt-2 w-full text-[11.5px]">
+        <thead className="text-left text-faint">
+          <tr>
+            <td className="py-1" />
+            <th className="font-normal">In piano</th>
+            <th className="font-normal">Qui</th>
+            <td />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.filter(([, , , k]) => Number.isFinite(k)).map(([l, a, b, k]) => (
+            <tr key={l} className="border-t border-line">
+              <td className="py-1 pr-2 font-sans text-muted">{l}</td>
+              <td>{a}</td>
+              <td>{b}</td>
+              <td className={cx("text-right", k < 0.95 ? "text-emp" : k > 1.05 ? "text-blast" : "text-faint")}>× {k.toLocaleString(LOCALE, { maximumFractionDigits: k < 0.1 ? 2 : 1 })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {e.touchesGround && <p className="mt-1.5 text-[11px] text-faint">Il fallout non tiene conto del rilievo.</p>}
     </div>
   );
 }
@@ -785,8 +831,13 @@ function Notes() {
         {notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
-        <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. Terreno piatto: colline e palazzi schermano o canalizzano.</li>
-        <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici o rilievi, nessuna riflessione da nubi o neve.</li>
+        <li>Onda d'urto: approssimazione di Brode (1986), ±10% sulle curve di Glasstone a livello del mare. I palazzi, che schermano o canalizzano, non ci sono.</li>
+        <li>Calore: geometria sferica con trasmissione atmosferica semplificata. Nessuna ombra di edifici, nessuna riflessione da nubi o neve.</li>
+        <li>
+          {effects.some((e) => e.shield)
+            ? "Rilievo reale: il calore arriva solo dove si vede la palla di fuoco, la radiazione pronta cala dietro le creste, l'onda segue la pendenza locale. Le quote hanno un dettaglio di circa 20 metri per le potenze del chiloton e di 100 o più per quelle del megaton. Mancano le riflessioni fra versanti, l'incanalamento nelle valli e gli effetti sul fallout; nella scena 3D i danni restano quelli in piano."
+            : "Terreno piatto: colline e valli non contano. Con «Rilievo reale», nella scheda Ambiente, schermano il calore e modificano l'onda."}
+        </li>
         <li>Fallout: curve idealizzate di Glasstone (tab. 9.93), ridotte a 0,7 per le asperità di un terreno pianeggiante (§9.95). Contro sei test reali le lunghezze sbagliano in genere di un fattore 2, le aree di poco di più. Con «A strati» ogni quota della nube segue il suo vento medio, ma i venti restano quelli di adesso, uguali lungo tutto il percorso; negli altri casi il vento è uno solo. Niente orografia né dimensione delle particelle.</li>
         <li>Popolazione: città GeoNames con la popolazione di oggi, distribuite come dischi o profili esponenziali; di giorno i centri si riempiono secondo le medie di 34 grandi città europee, senza orari, fine settimana né dati della singola città.</li>
         <li>Mortalità: curve log-normali ispirate alle bande OTA 1979 e alla dosimetria di Hiroshima e Nagasaki. Rischi di più detonazioni combinati come indipendenti.</li>

@@ -34,6 +34,7 @@ Simulatore su mappa · Enciclopedia · Archivio storico · Dati
 - [Il modello fisico](#il-modello-fisico)
 - [Il modello delle conseguenze](#il-modello-delle-conseguenze)
 - [Verifiche sui casi storici](#verifiche-sui-casi-storici)
+- [Colline e valli](#colline-e-valli)
 - [Limiti](#limiti)
 - [Lingue, installazione, uso senza rete](#lingue-installazione-uso-senza-rete)
 - [Avvio](#avvio)
@@ -60,7 +61,7 @@ Ogni sezione ha il suo indirizzo, quindi si possono citare direttamente un caso,
 | Grafico degli arsenali | `#/storia/arsenali` |
 | Immagini per tema | `#/immagini/nube` |
 
-L'applicazione gira interamente nel browser. Le chiamate in rete verso l'esterno servono solo a mappe e tempo: tessere e immagini satellitari (Esri), rilievo (AWS Terrain Tiles) ed edifici (OpenFreeMap) per la scena 3D, meteo e venti del punto (Open-Meteo). Catalogo delle città, ordigni, testi e fotografie viaggiano con la pagina.
+L'applicazione gira interamente nel browser. Le chiamate in rete verso l'esterno servono solo a mappe e tempo: tessere e immagini satellitari (Esri), rilievo (AWS Terrain Tiles, per la mappa e la scena 3D) ed edifici (OpenFreeMap) per la scena 3D, meteo e venti del punto (Open-Meteo). Catalogo delle città, ordigni, testi e fotografie viaggiano con la pagina.
 
 Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, allora chiamato «Atlante», conservato intatto in [`pre_asssets/grok-workspace/`](pre_asssets/grok-workspace/).
 
@@ -83,6 +84,10 @@ Il progetto nasce come evoluzione di uno studio precedente realizzato con Grok, 
 
 **Ambiente**
 - Meteo attuale nel punto (Open-Meteo) o valori manuali: vento con rosa dei venti, visibilità, umidità, nuvolosità, pressione, pioggia; tipo di terreno per i crateri. I casi storici non usano mai il meteo di oggi.
+
+- **Terreno piatto o rilievo reale**: con le quote vere attorno allo scoppio le colline nascondono il lampo, riducono la radiazione pronta e modificano l'onda d'urto. La mappa mostra le zone in ombra oppure i pendii dove la pressione cresce o cala; una sezione verticale, da girare a piacere, fa vedere scoppio, creste e ombre; la sonda confronta il punto con lo stesso punto in piano.
+
+![Nagasaki con il rilievo reale: in azzurro le zone che non vedono la palla di fuoco, a sinistra la sezione del terreno, a destra la sonda dietro il monte Konpira](docs/screenshots/26-rilievo-nagasaki.jpg)
 
 - **Fallout con i venti a strati**: la nube è divisa per quota e ogni strato cade lungo il proprio vento medio, dai venti attuali fra il suolo e 24 km. Se i venti girano con la quota il pennacchio si apre a ventaglio, più largo e più corto. Due grafici mostrano il profilo dei venti e, dall'alto, dove deriva ogni quota. In alternativa: un solo vento medio, quello «efficace» di Glasstone (§9.84), il vento a 10 metri o quello scelto a mano.
 
@@ -129,7 +134,7 @@ Serve un browser con WebGL 2. È una rappresentazione in scala delle grandezze c
 
 ![Una lezione guidata con due scenari affiancati](docs/screenshots/14-lezioni-confronto.jpg)
 
-- **Lezioni guidate**: sette percorsi di pochi minuti (aria o suolo, il vento, i venti in quota, i ripari, la regola del 7 e 10, la radice cubica, la quota e l'EMP). Ogni passo prepara il simulatore e dice che cosa guardare, con domande e spiegazioni; all'uscita si ritrova il proprio scenario. La lezione sui venti in quota usa i venti misurati a Bikini durante i test Koon e Zuni: i numeri sono quindi sempre gli stessi, e si confrontano con la ricaduta rilevata sul posto.
+- **Lezioni guidate**: otto percorsi di pochi minuti (aria o suolo, il vento, i venti in quota, le colline di Nagasaki, i ripari, la regola del 7 e 10, la radice cubica, la quota e l'EMP). Ogni passo prepara il simulatore e dice che cosa guardare, con domande e spiegazioni; all'uscita si ritrova il proprio scenario. La lezione sui venti in quota usa i venti misurati a Bikini durante i test Koon e Zuni: i numeri sono quindi sempre gli stessi, e si confrontano con la ricaduta rilevata sul posto.
 
   ![La lezione sui venti in quota: Redwing Zuni con i venti a strati e con il vento medio](docs/screenshots/21-lezione-venti-in-quota.jpg)
 
@@ -164,6 +169,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 | Palla di fuoco | R ≈ 55 m · Y^0,4 (in aria), ≈ 70 m · Y^0,4 (al suolo); picco termico t ≈ 0,0417 · Y^0,44 s | Glasstone §2.05, eq. 7.85 |
 | Calore | Q = f · Y · τ / 4πR², frazione termica 18–35% secondo la geometria, trasmissione con visibilità, umidità, nubi; soglie di ustione crescenti con la durata dell'impulso | Glasstone cap. 7, fig. 12.64 |
 | Radiazione pronta | Dose gamma più neutroni con attenuazione esponenziale in aria, ≈ 5 Gy a 0,72 km per 1 kt e ≈ 2,9 km per 1 Mt (distanza obliqua) | Glasstone fig. 8.33 |
+| Rilievo (se attivo) | Calore: quota della palla di fuoco visibile sopra le creste, più una parte diffusa dall'aria. Radiazione pronta: riduzione fino a 5 volte secondo gli angoli della cresta. Onda: acosh M' = acosh M + θ/2 sulla pendenza locale, nulla sotto i 5° e piena oltre i 12° | DNA EM-1 §2-37 – 2-41; ADA071371 fig. 3.9; Glasstone §3.35–3.38 |
 | Fallout | Curve idealizzate per otto ratei a H+1: lunghezza a · W^0,45, larghezza b · W^n, larghezza al punto zero; vento con il fattore F; ratei proporzionali alla frazione di fissione e ridotti a 0,7 per le asperità di un terreno pianeggiante; arrivo dopo (x − raggio della nube) / v; decadimento t^-1,2; dose in una finestra D = 5 · R₁ · (t_a^-0,2 − t_b^-0,2) | Glasstone tab. 9.93, §9.94–9.98 (§9.95 per il terreno) |
 | Crateri e scoppi sepolti | Raggio e profondità letti dalle curve per suolo asciutto e umido, scala W^0,3; barriera corallina adattata a Ivy Mike e Castle Bravo; contenimento oltre 120 m · Y^⅓; base surge subacquea | Glasstone fig. 6.72a–b |
 | Scoppi bassi | Fallout locale solo sotto 55 m · W^0,4 (180 piedi) | Glasstone eq. 2.128.1 |
@@ -203,7 +209,7 @@ Tutte le formule sono approssimazioni di curve pubblicate. Unità: metri, second
 I casi storici hanno popolazione, vento e atmosfera fissi, quindi danno gli stessi numeri ogni giorno. I due studi OTA usano la popolazione di oggi. Per zona, la mortalità calcolata a Hiroshima e Nagasaki resta entro 13 punti da quella osservata, senza parametri tarati su quei dati.
 
 ```bash
-npm test    # confronta il modello con le tabelle di Glasstone, i casi storici e le ricadute misurate
+npm test    # confronta il modello con le tabelle di Glasstone, i casi storici, i pendii e le ricadute misurate
 ```
 
 I test girano anche su GitHub a ogni modifica e prima di ogni pubblicazione.
@@ -250,9 +256,32 @@ Più l'ordigno è piccolo, più conta l'ora. Nel caso OTA di Detroit, con lo sco
 
 Di partenza resta la notte, quindi casi documentati e vecchi link danno gli stessi numeri di prima. Le popolazioni storiche di Hiroshima e Nagasaki sono note solo per residenza e non cambiano.
 
+## Colline e valli
+
+Dalla versione 3.5.0 si può scegliere «Rilievo reale» nella scheda Ambiente. Le quote vengono da AWS Terrain Tiles, con un dettaglio di circa 20 m per le potenze del chiloton e di 100 m o più per quelle del megaton. Di partenza il terreno resta piatto, quindi casi documentati e vecchi link danno gli stessi numeri di prima.
+
+La formula dei pendii è stata confrontata con la tabella 2-5 del manuale EM-1, che dà la pressione in piano necessaria per avere 10 psi sul pendio:
+
+| Pendio | In piano | Manuale | Ground Zero |
+|---|---|---|---|
+| verso lo scoppio, 30° / 26° / 15° | 3,5 / 4,1 / 6,0 psi | 10 psi | 9,8 / 9,8 / 9,6 psi |
+| opposto, 15° / 26° / 30° | 15 / 18,5 / 20 psi | 10 psi | 10,0 / 9,3 / 9,1 psi |
+
+La prova è Nagasaki, senza alcun parametro regolato:
+
+| Nagasaki 1945 | Riferimento | Ground Zero |
+|---|---|---|
+| A 8 000 piedi verso sud-est, dietro la collina | danni leggeri agli intonaci, metà dei vetri rotti (MED 1946) | 0,5 psi invece di 2,6; palla di fuoco nascosta |
+| A 8 000 piedi verso sud-sud-est, lungo la valle | porte, finestre e telai distrutti, crepe nei muri (MED 1946) | 2,6 psi, come in piano |
+| Ombra del monte Konpira | 900 m; 800–1 300 m per le cime vicine (DS02) | 1 000–1 500 m |
+| Superficie in cui il calore può innescare incendi | — | da 22,9 a 18,8 km² |
+| Morti | 38 000 (Glasstone tab. 12.09) | da ≈ 39 000 in piano a ≈ 42 000 |
+
+Il rilievo dice **dove** si è riparati, non migliora il conteggio delle vittime: i versanti rivolti allo scoppio ricevono più pressione (la superficie oltre i 5 psi passa da 8,6 a 11,4 km²) e compensano quelli protetti. Con il rilievo attivo gli abitanti stanno solo dove si può vivere, né in mare né su pendii oltre i 22°: nelle città di costa questo, più dell'ombra, può spostare il totale anche di un quarto.
+
 ## Limiti
 
-- Terreno piatto: colline, edifici e strade non schermano né canalizzano onda e calore.
+- Terreno: di partenza è piatto. Con il rilievo reale mancano le riflessioni fra versanti, l'incanalamento dell'onda nelle valli e ogni effetto sul fallout; la scena 3D mostra le colline ma con i danni calcolati in piano. Nel test Smoky del 1957 la pressione dietro una cresta di 85 m calò meno di quanto dica il metodo. Edifici e strade non schermano mai.
 - Fallout: i venti a strati restano quelli del momento, uguali lungo tutto il percorso e per tutta la caduta. L'attività è distribuita in modo uniforme con la quota. Niente orografia né granulometria. Contro sei test reali le lunghezze sbagliano in genere di un fattore 2 e le aree di poco di più; con così pochi casi la verifica resta di massima. I casi storici usano un solo vento.
 - Popolazione di oggi. Il giorno feriale segue una media europea applicata a tutto il mondo: per molti centri americani è prudente (Manhattan passa da 1,58 a 3,08 milioni di presenti, secondo il censimento), mentre alcune città spagnole di giorno si svuotano un poco. Sotto il milione di abitanti l'effetto si riduce fino a sparire a 100 000, per ipotesi nostra. Mancano ore di punta, fine settimana e vacanze. Le coste sono approssimate a circa 11 km.
 - Fuori dal modello: collasso sanitario reale, incendi dei giorni successivi, inquinamento chimico, effetti su clima e produzione di cibo, conseguenze sociali e psicologiche. L'enciclopedia ne discute, il simulatore non li quantifica.
@@ -296,6 +325,8 @@ src/
 │   ├── scene/state.ts       che cosa si vede a ogni istante, per la scena 3D
 │   ├── physics/fallout.ts   pennacchio, decadimento, dosi, curve di livello
 │   ├── model/effects.ts     effetti di una detonazione, anelli, sonda
+│   ├── model/relief.ts      ombra delle colline, onda sui pendii
+│   ├── terrain.ts           quote del terreno
 │   ├── model/harm.ts        griglia di popolazione e mortalità
 │   ├── model/daytime.ts     dove sono le persone in un giorno feriale
 │   ├── model/land.ts        terre emerse
@@ -319,6 +350,8 @@ tools/pagina-inglese.mjs     pagina /en/, con l'anteprima dei link in inglese
 
 - S. Glasstone, P. J. Dolan, *The Effects of Nuclear Weapons*, 3ª ed., US DoD / ERDA, 1977.
 - H. L. Brode, *Airblast From Nuclear Bursts — Analytic Approximations*, Pacific-Sierra Research, 1986.
+- Defense Nuclear Agency, *Capabilities of Nuclear Weapons*, EM-1, cap. 2 (onda sui pendii); *Collateral Damage*, ADA071371 (radiazione dietro le creste); L. M. Swift, D. C. Sachs, *Air-Blast Phenomena as Affected by Terrain*, Operation Plumbbob, ITR-1409, 1957.
+- Manhattan Engineer District, [*The Atomic Bombings of Hiroshima and Nagasaki*](https://avalon.law.yale.edu/20th_century/mp16.asp), 1946; Radiation Effects Research Foundation, sintesi del sistema di dosimetria DS02.
 - Office of Technology Assessment, *The Effects of Nuclear War*, 1979.
 - F. Batista e Silva et al., *Uncovering temporal changes in Europe's population density patterns using a data fusion approach*, Nature Communications 11, 4631, 2020; B. McKenzie et al., *Commuter-Adjusted Population Estimates: ACS 2006–10*, U.S. Census Bureau.
 - Radiation Effects Research Foundation, Life Span Study (Preston et al. 2007; Grant et al. 2017).

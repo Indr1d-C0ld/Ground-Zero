@@ -29,7 +29,7 @@ It is made for study: to understand **why** an air burst and a surface burst hav
 
 Each section has its own address: `#/simulatore/bravo`, `#/simulatore/bravo/3d`, `#/lezioni/vento`, `#/rapporto`, `#/enciclopedia/fallout`, `#/archivio/tsar`, `#/storia/arsenali`, `#/immagini/nube`.
 
-The application runs entirely in the browser. External requests are only for maps and weather: tiles and satellite imagery (Esri), relief (AWS Terrain Tiles) and buildings (OpenFreeMap) for the 3D scene, weather and winds (Open-Meteo). The city catalogue, weapons, texts and photographs travel with the page.
+The application runs entirely in the browser. External requests are only for maps and weather: tiles and satellite imagery (Esri), relief (AWS Terrain Tiles) for the map and the 3D scene, buildings (OpenFreeMap) for the 3D scene, weather and winds (Open-Meteo). The city catalogue, weapons, texts and photographs travel with the page.
 
 It grew out of an earlier study made with Grok, then called “Atlante”, kept untouched in [`pre_asssets/grok-workspace/`](pre_asssets/grok-workspace/).
 
@@ -39,6 +39,10 @@ It grew out of an earlier study made with Grok, then called “Atlante”, kept 
 
 - **Scenarios**: one or more detonations, with a weapon from the archive or any yield from 1 t to 100 Mt, fission fraction and delay; six types of burst; eleven documented cases, from Hiroshima to Starfish Prime; 34,000 cities; undo and redo; scenarios saved in the browser or shared with a link.
 - **Environment**: current weather at the point or manual values. Fallout uses **layered winds**: the cloud is cut by height and each layer falls along its own mean wind, from current winds between the ground and 24 km, so the plume fans out where the winds turn. Glasstone's single “effective wind” (§9.84), the surface wind and a manual one are also available. Historic cases never use today's weather.
+- **Flat ground or real terrain**: with the true heights around the burst, hills hide the flash, reduce prompt radiation and alter the blast. The map shows the areas in shadow, or the slopes where pressure rises or falls; a vertical section, to be turned at will, shows burst, ridges and shadows; the probe compares a point with the same point on flat ground.
+
+![Nagasaki with real terrain: slopes facing the burst in red, sheltered ones in blue; on the left the section of the ground, on the right the probe behind Mount Konpira](docs/screenshots/27-real-terrain-nagasaki.jpg)
+
 - **People**: night or working day (centres fill up, commuting belts empty out), with the two maps side by side; split between outdoors, ordinary buildings and shelters; urban density models; medical care available or overwhelmed; firestorm.
 
 ![The OTA study on Detroit with the population of a working day and with that of the night](docs/screenshots/25-night-and-day.jpg)
@@ -65,7 +69,7 @@ It needs a browser with WebGL 2. It is a scale representation of the computed qu
 
 ![A guided lesson with two scenarios side by side](docs/screenshots/14-lezioni-confronto.jpg)
 
-- **Guided lessons**: seven short paths (air or ground, the wind, winds aloft, shelter, the 7–10 rule, the cube root, height and EMP). Each step sets up the simulator and says what to look at, with questions and explanations; on leaving, your own scenario comes back. The lesson on winds aloft uses the winds measured at Bikini during the Koon and Zuni tests: its numbers are therefore always the same, and can be compared with the fallout surveyed on the spot.
+- **Guided lessons**: eight short paths (air or ground, the wind, winds aloft, the hills of Nagasaki, shelter, the 7–10 rule, the cube root, height and EMP). Each step sets up the simulator and says what to look at, with questions and explanations; on leaving, your own scenario comes back. The lesson on winds aloft uses the winds measured at Bikini during the Koon and Zuni tests: its numbers are therefore always the same, and can be compared with the fallout surveyed on the spot.
 
   ![The lesson on winds aloft: Redwing Zuni with layered winds and with the mean wind](docs/screenshots/22-lesson-winds-aloft.jpg)
 
@@ -94,6 +98,7 @@ All formulas are approximations of published curves.
 | Fireball | R ≈ 55 m · Y^0.4 (air), ≈ 70 m · Y^0.4 (surface) | Glasstone §2.05 |
 | Heat | Q = f · Y · τ / 4πR², with visibility, humidity and clouds; burn thresholds that grow with pulse length | Glasstone ch. 7 |
 | Prompt radiation | Gamma plus neutrons with exponential attenuation in air | Glasstone fig. 8.33 |
+| Terrain (if on) | Heat: share of the fireball visible above the ridges, plus some light scattered by the air. Prompt radiation: reduced by up to 5 times, from the angles of the ridge. Blast: acosh M' = acosh M + θ/2 on the local slope, none below 5° and full above 12° | DNA EM-1 §2-37 – 2-41; ADA071371 fig. 3.9; Glasstone §3.35–3.38 |
 | Fallout | Idealised curves for eight H+1 rates, reduced to 0.7 for the roughness of level ground (§9.95); decay t^−1.2; dose over a time window | Glasstone table 9.93, §9.94–9.98 |
 | Effective wind | Mean of the average wind below the cloud base and below its top | Glasstone §9.84 |
 | Layered winds | Sum of the same curves, one per layer, each along the mean wind between that layer and the ground; 90% of the activity in the head, 10% in the stem; the 15° of turning already in the table is taken out. With no turning the table comes back | Glasstone §9.61, §9.93, §9.99 |
@@ -157,7 +162,32 @@ The smaller the weapon, the more the hour matters. In the OTA case of Detroit, w
 
 Night remains the default, so documented cases and old links give the same numbers as before. The historical populations of Hiroshima and Nagasaki are known by residence only and do not change.
 
-**Limits.** Flat terrain; layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population. The working day follows a European average applied to the whole world: for many American centres it is cautious (Manhattan goes from 1.58 to 3.08 million people present, according to the census), while some Spanish cities lose a few people by day; below a million inhabitants the effect shrinks until it vanishes at 100,000, by our assumption; rush hours, weekends and holidays are missing. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
+### Hills and valleys
+
+Since version 3.5.0 "Real terrain" can be chosen in the Environment tab. Heights come from AWS Terrain Tiles, with a detail of about 20 m for kiloton yields and of 100 m or more for megaton ones. The ground is flat by default, so documented cases and old links give the same numbers as before.
+
+The slope formula was compared with Table 2-5 of the EM-1 manual, which gives the pressure on flat ground needed for 10 psi on the slope:
+
+| Slope | Flat ground | Manual | Ground Zero |
+|---|---|---|---|
+| facing the burst, 30° / 26° / 15° | 3.5 / 4.1 / 6.0 psi | 10 psi | 9.8 / 9.8 / 9.6 psi |
+| facing away, 15° / 26° / 30° | 15 / 18.5 / 20 psi | 10 psi | 10.0 / 9.3 / 9.1 psi |
+
+The test is Nagasaki, with no parameter adjusted:
+
+| Nagasaki 1945 | Reference | Ground Zero |
+|---|---|---|
+| 8,000 feet to the south-east, behind the hill | light plaster damage, half the windows broken (MED 1946) | 0.5 psi instead of 2.6; fireball hidden |
+| 8,000 feet to the south-south-east, along the valley | doors, windows and frames destroyed, cracked walls (MED 1946) | 2.6 psi, as on flat ground |
+| Shadow of Mount Konpira | 900 m; 800–1,300 m for the nearby peaks (DS02) | 1,000–1,500 m |
+| Area where heat can start fires | — | from 22.9 to 18.8 km² |
+| Deaths | 38,000 (Glasstone Table 12.09) | from ≈ 39,000 on flat ground to ≈ 42,000 |
+
+Terrain tells **where** one is sheltered; it does not improve the count of casualties: slopes facing the burst receive more pressure (the area above 5 psi goes from 8.6 to 11.4 km²) and make up for the protected ones. With terrain on, people are only where one can live, neither on the sea nor on slopes above 22°: in coastal cities this, more than the shadow, can shift the total by as much as a quarter.
+
+Sources: Defense Nuclear Agency, *Capabilities of Nuclear Weapons*, EM-1, ch. 2, and *Collateral Damage*, ADA071371; L. M. Swift and D. C. Sachs, ITR-1409 (test Smoky, 1957); Manhattan Engineer District, [*The Atomic Bombings of Hiroshima and Nagasaki*](https://avalon.law.yale.edu/20th_century/mp16.asp), 1946; Radiation Effects Research Foundation, DS02 executive summary.
+
+**Limits.** The ground is flat by default; with real terrain, reflections between hillsides, channelling along valleys and any effect on fallout are missing, the 3D scene shows the hills but with damage worked out on flat ground, and in the Smoky test pressure behind an 85 m ridge dropped less than the method says; buildings never shield. Layered winds stay those of the moment, the same along the whole path, and against six real tests lengths are typically off by a factor of 2, areas by slightly more; today's population. The working day follows a European average applied to the whole world: for many American centres it is cautious (Manhattan goes from 1.58 to 3.08 million people present, according to the census), while some Spanish cities lose a few people by day; below a million inhabitants the effect shrinks until it vanishes at 100,000, by our assumption; rush hours, weekends and holidays are missing. Outside the model: the real collapse of health care, fires in the following days, effects on climate and food, social and psychological consequences.
 
 ## Languages, installation, offline use
 
@@ -176,7 +206,7 @@ git clone https://github.com/Indr1d-C0ld/Ground-Zero.git
 cd Ground-Zero
 npm install
 npm run dev        # http://127.0.0.1:5187
-npm test           # the model against Glasstone's tables, the historic cases and measured fallout
+npm test           # the model against Glasstone's tables, the historic cases, slopes and measured fallout
 npm run build      # static site in dist/
 ```
 

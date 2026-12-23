@@ -50,6 +50,8 @@ export type Environment = {
   cloud: number;
   rain: boolean;
   pressureHpa: number;
+  /** Flat ground, or the real hills and valleys around each burst (see relief.ts). */
+  terrain: "piatto" | "reale";
 };
 
 export type ShelterClass = "outdoor" | "ordinary" | "substantial";
@@ -87,6 +89,7 @@ export type LayerKey =
   | "crater"
   | "emp"
   | "heat"
+  | "relief"
   | "labels";
 
 export type Units = { distance: "km" | "mi"; pressure: "psi" | "kPa"; dose: "Gy" | "rad" };

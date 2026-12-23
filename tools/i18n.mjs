@@ -10,7 +10,7 @@ const DICT = "src/data/en/ui.json";
 const IGNORE = "tools/i18n-ignore.json";
 // long texts with an English file of their own, and files without any text for the reader
 const SKIP = /src\/(i18n\.ts|data\/(en\/|encyclopedia|weapons|dossiers|photos|landmask|cities)|components\/sim3d\/(shaders|buildings))/;
-const NOT_TEXT = /^(className|d|viewBox|fill|stroke\w*|color|id|type|key|href|src|rel|target|role|transform|style|textAnchor|size|variant|accept|filter|mask|offset|stopColor|in2?|result|values|mode|xChannelSelector|yChannelSelector|loading|decoding|sizes|name|points|data-\w+|lang|preserveAspectRatio)$/;
+const NOT_TEXT = /^(className|d|viewBox|fill|stroke\w*|color|id|type|key|href|src|rel|target|role|transform|style|textAnchor|shapeRendering|size|variant|accept|filter|mask|offset|stopColor|in2?|result|values|mode|xChannelSelector|yChannelSelector|loading|decoding|sizes|name|points|data-\w+|lang|preserveAspectRatio)$/;
 
 /** Text of a JSX node as React sees it. */
 const jsx = (s) => {

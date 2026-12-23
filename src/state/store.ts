@@ -49,6 +49,8 @@ type State = Omit<Scenario, "weather"> & {
   lesson: { id: string | null; step: number } | null;
   /** Two maps side by side (needs a pinned scenario). */
   split: boolean;
+  /** What the terrain layer shows: where the heat does not arrive, or where the blast is weaker and stronger. */
+  reliefView: "calore" | "onda";
   /** Side panels of the simulator, on wide screens. */
   panelL: boolean;
   panelR: boolean;
@@ -97,6 +99,7 @@ export const DEFAULT_ENV: Environment = {
   cloud: 0.3,
   rain: false,
   pressureHpa: 1013,
+  terrain: "piatto",
 };
 
 export const DEFAULT_POP: Population = {
@@ -129,6 +132,7 @@ const DEFAULT_LAYERS: Record<LayerKey, boolean> = {
   crater: true,
   emp: true,
   heat: false,
+  relief: true,
   labels: true,
 };
 
@@ -228,7 +232,7 @@ export function normaliseScenario(raw: unknown): Scenario | null {
   return {
     dets,
     activeId: dets.some((d) => d.id === s.activeId) ? s.activeId! : dets[0].id,
-    env: { ...DEFAULT_ENV, ...s.env },
+    env: { ...DEFAULT_ENV, ...s.env, terrain: s.env?.terrain === "reale" ? "reale" : "piatto" },
     pop: { ...DEFAULT_POP, ...s.pop, mix: { ...DEFAULT_POP.mix, ...s.pop?.mix }, when: s.pop?.when === "giorno" ? "giorno" : "notte" },
     weather: s.weather,
     thr: { ...DEFAULT_THR, ...s.thr, thermal: { ...DEFAULT_THR.thermal, ...s.thr?.thermal } },
@@ -320,6 +324,7 @@ export const useStore = create<State>((set, get) => ({
   pinned: null,
   split: false,
   lesson: null,
+  reliefView: "calore",
   panelL: true,
   panelR: true,
   speed: "compressa",
@@ -402,7 +407,8 @@ export const useStore = create<State>((set, get) => ({
       resultsTab: st.tab ?? "sintesi",
       timeS: st.time === "play" ? 1e-4 : (st.time ?? null),
       playing: st.time === "play",
-      probe: null,
+      probe: st.probe ?? null,
+      reliefView: st.relief ?? "calore",
       mapMode: "pan",
       fitToken: s.fitToken + 1,
     });

@@ -665,7 +665,7 @@ export const CHAPTERS_2: Chapter[] = [
       },
       {
         t: "p",
-        text: "The burn thresholds rise with yield because the pulse lasts longer. Visibility and clouds reduce the radii: they come from the current weather or from values chosen by hand; the historical cases always use fixed values. The model knows neither the shadows of buildings nor the terrain.",
+        text: "The burn thresholds rise with yield because the pulse lasts longer. Visibility and clouds reduce the radii: they come from the current weather or from values chosen by hand; the historical cases always use fixed values. The model does not know the shadows of buildings; those of hills only with real terrain.",
       },
       { t: "h", text: "Prompt radiation" },
       {
@@ -704,6 +704,37 @@ export const CHAPTERS_2: Chapter[] = [
       {
         t: "p",
         text: "One error lay in the measurements themselves. The 1979 map of Koon gives distances in miles, but the coast of Bikini drawn on it matches the real one only if they are read as kilometres. The comparison of the time had converted the miles, stretching the measured contours by 1.6 times; here they are corrected. The maps of Bravo and Zuni, checked in the same way, have the right scale.",
+      },
+      { t: "h", text: "Hills and valleys" },
+      {
+        t: "p",
+        text: "To begin with the ground is flat. With \"Real terrain\" the model reads the true heights around the burst and handles the three effects differently, because they travel differently. Heat goes in a straight line: a point receives only the part of the fireball it can see above the ridges, plus a little light scattered by the air. Prompt radiation also needs a line of sight, but the air deflects part of it over the ridge: behind a hill the dose falls, by a factor of five at most, depending on the angles under which burst and target see the ridge.",
+      },
+      {
+        t: "p",
+        text: "The blast wave goes round obstacles. Glasstone and Dolan warn that being out of sight of the burst behind a hill does not mean being sheltered from it (§3.36). What counts is the slope of the ground the wave runs on: pressure rises on slopes facing the burst, drops on those facing away and is almost back to normal at the foot of the hill. This is the \"local slope\" method of the military manual EM-1, which neglects slopes below 10 degrees. A single formula reproduces its worked table:",
+      },
+      { t: "formula", tex: "acosh M' = acosh M + θ / 2", caption: "M is the speed of the wave on flat ground relative to sound, M' the one on the slope, θ the slope in radians: positive if it faces the burst, negative if it faces away. Pressure follows from speed." },
+      {
+        t: "table",
+        caption: "Pressure on flat ground that becomes 10 psi on the slope shown according to the EM-1 manual (Table 2-5), and what the formula gives. The gentler slopes are hillsides taken at an angle.",
+        head: ["Slope", "Flat ground", "Manual", "Formula"],
+        rows: [
+          ["facing the burst, 30°", "3.5 psi", "10 psi", "9.8 psi"],
+          ["facing the burst, 26°", "4.1 psi", "10 psi", "9.8 psi"],
+          ["facing the burst, 15°", "6.0 psi", "10 psi", "9.6 psi"],
+          ["facing away, 15°", "15 psi", "10 psi", "10.0 psi"],
+          ["facing away, 26°", "18.5 psi", "10 psi", "9.3 psi"],
+          ["facing away, 30°", "20 psi", "10 psi", "9.1 psi"],
+        ],
+      },
+      {
+        t: "p",
+        text: "The test is Nagasaki. The report of the Manhattan Engineer District (1946) describes very different damage at the same distance, 8,000 feet: light to the south-east, behind a steep hill, heavy to the south-south-east, along the valley. The model, with nothing adjusted, gives less than 1 psi in the first case and 2.6 in the second. The shadow of Mount Konpira comes out 1 to 1.5 km long depending on the direction; those who reconstructed the doses of the survivors (the DS02 system) give 900 metres for that mountain and 800 to 1,300 for the nearby peaks.",
+      },
+      {
+        t: "p",
+        text: "On the total number of casualties the terrain weighs little: at Nagasaki the calculation goes from about 39,000 to about 42,000 deaths, against the 38,000 of Glasstone's table (later estimates are higher). Slopes facing the burst, where pressure rises, make up for sheltered ones. With real terrain, moreover, nobody lives on the sea or on slopes above 22 degrees: coastal cities stretch along the land, and there the total can change by as much as a quarter. Terrain helps to see where one is sheltered, not to count better. Reflections between hillsides, the channelling of the wave along valleys and the effects on fallout are left out; the 3D scene shows the hills, but with damage worked out on flat ground. In the Smoky test of 1957, behind an 85-metre ridge, pressure dropped less than the method says, while the wind of the blast fell to a quarter or less.",
       },
       { t: "h", text: "People" },
       {
@@ -750,7 +781,6 @@ export const CHAPTERS_2: Chapter[] = [
       {
         t: "list",
         items: [
-          "The terrain: hills and valleys shield from blast and heat (Nagasaki is the example).",
           "Real buildings: height, materials, distance between blocks.",
           "Fires that spread in the following days, damage to infrastructure and the collapse of services.",
           "Any information on the internal workings of weapons: the silhouettes in the library are external outlines by category.",
@@ -762,7 +792,12 @@ export const CHAPTERS_2: Chapter[] = [
       "H. L. Brode, Airblast From Nuclear Bursts — Analytic Approximations, PSR Report 1419-3, 1986.",
       "Glasstone and Dolan 1977, ch. 3, 6, 7, 8, 9 and 12.",
       "Office of Technology Assessment, The Effects of Nuclear War, 1979.",
-      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (public domain).",
+      "Defense Nuclear Agency, Capabilities of Nuclear Weapons, EM-1, ch. 2, §2-37 – 2-41 (blast on slopes).",
+      "Defense Nuclear Agency, Collateral Damage, ADA071371, figs. 3.8 and 3.9 (radiation behind ridges).",
+      "Manhattan Engineer District, The Atomic Bombings of Hiroshima and Nagasaki, 1946, ch. 16.",
+      "L. M. Swift and D. C. Sachs, Air-Blast Phenomena as Affected by Terrain, Operation Plumbbob, ITR-1409, 1957.",
+      "Reassessment of the Atomic Bomb Radiation Dosimetry, DS02, Radiation Effects Research Foundation, executive summary.",
+      "GeoNames, cities15000 (CC-BY 4.0); Open-Meteo; Natural Earth (public domain); heights from AWS Terrain Tiles.",
       "F. Batista e Silva et al., Uncovering temporal changes in Europe's population density patterns using a data fusion approach, Nature Communications 11, 4631, 2020.",
       "B. McKenzie et al., Commuter-Adjusted Population Estimates: ACS 2006–10, U.S. Census Bureau.",
       "A. Wellerstein, NUKEMAP, Stevens Institute of Technology: documentation of the models, as a term of comparison.",

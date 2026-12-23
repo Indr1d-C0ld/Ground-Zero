@@ -13,6 +13,7 @@ import { isLand } from "@/lib/model/land";
 import { nearestPlace } from "@/data/places";
 import { usePinnedSim, useSim, type Simulation } from "@/hooks/useSimulation";
 import { falloutRaster } from "@/lib/falloutRaster";
+import { reliefRaster } from "@/lib/reliefRaster";
 import { sceneState } from "@/lib/scene/state";
 import { haversineM } from "@/lib/physics/core";
 
@@ -131,6 +132,7 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
 
   const styleId = useStore((s) => s.styleId);
   const layers = useStore((s) => s.layers);
+  const reliefView = useStore((s) => s.reliefView);
   const mapMode = useStore((s) => s.mapMode);
   const probe = useStore((s) => s.probe);
   const activeId = useStore((s) => s.activeId);
@@ -155,6 +157,8 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
       map.getPane("heat")!.style.pointerEvents = "none";
       map.createPane("fallout").style.zIndex = "385";
       map.getPane("fallout")!.style.pointerEvents = "none";
+      map.createPane("relief").style.zIndex = "383";
+      map.getPane("relief")!.style.pointerEvents = "none";
       map.createPane("timeline").style.zIndex = "420";
       map.getPane("timeline")!.style.pointerEvents = "none";
       const timeRenderer = L.svg({ pane: "timeline" });
@@ -165,6 +169,9 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
       const falloutLayer = L.layerGroup().addTo(map);
       let falloutSeen: unknown[] = [];
       let falloutTimer = 0;
+      const reliefLayer = L.layerGroup().addTo(map);
+      let reliefSeen: unknown[] = [];
+      let reliefTimer = 0;
       let heatLayer: Leaflet.ImageOverlay | null = null;
       let tiles: Leaflet.TileLayer | null = null;
       let labelTiles: Leaflet.TileLayer | null = null;
@@ -204,6 +211,9 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
         tiles.on("tileerror", coast);
         if (!navigator.onLine) coast();
         labelTiles = style.labels ? L.tileLayer(style.labels, { pane: "labels", maxZoom: 19, maxNativeZoom: style.maxNative }).addTo(map!) : null;
+        // Leaflet clears the tiles of the previous zoom once, 250 ms after loading: on a busy page that is too early
+        // and they stay under the new ones, with every name written twice. Clear them again later.
+        for (const t of [tiles, labelTiles]) t?.on("load", () => window.setTimeout(() => (t as unknown as { _pruneTiles: () => void })._pruneTiles(), 700));
       };
 
       map.on("zoomend", () => draw());
@@ -332,6 +342,7 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           }
         }
         paintFallout(ordered, tone, s);
+        paintRelief(ordered, tone, s);
         const cont = map.getContainer();
         cont.classList.toggle("tone-light", tone === "light");
         cont.classList.toggle("mode-move", s.mapMode === "move");
@@ -367,6 +378,7 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           const pm = L.marker([s.probe.lat, s.probe.lon], {
             draggable: true,
             zIndexOffset: 2000,
+            title: "Sonda: trascina per spostarla",
             icon: L.divIcon({ className: "probe-mark", iconSize: [12, 12], iconAnchor: [6, 6] }),
           }).addTo(markersLayer);
           pm.on("dragend", () => {
@@ -426,6 +438,24 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
           for (const e of list) {
             const r = falloutRaster(e, tone, s.thr.windowH);
             if (r && map) L.imageOverlay(r.url, r.bounds, { pane: "fallout", opacity: e.det.id === s.activeId ? 0.9 : 0.55 }).addTo(falloutLayer);
+          }
+        }, 140);
+      };
+
+      const paintRelief = (list: Effects[], tone: "dark" | "light", s: ReturnType<typeof useStore.getState>) => {
+        const key = [simRef.current.effects, tone, s.layers.relief, s.reliefView];
+        if (key.every((v, i) => v === reliefSeen[i])) return;
+        reliefSeen = key;
+        window.clearTimeout(reliefTimer);
+        if (!s.layers.relief || !list.some((e) => e.shield)) {
+          reliefLayer.clearLayers();
+          return;
+        }
+        reliefTimer = window.setTimeout(() => {
+          reliefLayer.clearLayers();
+          for (const e of list) {
+            const r = reliefRaster(e, s.reliefView, tone);
+            if (r && map) L.imageOverlay(r.url, r.bounds, { pane: "relief", opacity: e.det.id === s.activeId || list.length === 1 ? 0.9 : 0.6 }).addTo(reliefLayer);
           }
         }, 140);
       };
@@ -549,7 +579,7 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
 
   useEffect(() => {
     api.current?.draw();
-  }, [sim.effects, styleId, layers, mapMode, probe, activeId, units, thr]);
+  }, [sim.effects, styleId, layers, reliefView, mapMode, probe, activeId, units, thr]);
   useEffect(() => {
     api.current?.heat();
   }, [sim.harm, layers.heat]);
@@ -583,6 +613,14 @@ function MapCore({ sim, main, still = false, left, right }: { still?: boolean; s
         <a className="hover:underline" href="https://open-meteo.com" target="_blank" rel="noreferrer">
           Meteo Open-Meteo
         </a>
+        {sim.relief !== "spento" && (
+          <>
+            {" · "}
+            <a className="hover:underline" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">
+              Rilievo AWS Terrain Tiles
+            </a>
+          </>
+        )}
       </p>}
     </>
   );

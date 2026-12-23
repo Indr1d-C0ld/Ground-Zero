@@ -6,6 +6,7 @@ import { mapBus } from "@/components/sim/MapView";
 import { sceneBus } from "@/components/sim3d/bus";
 import { formatDist } from "@/lib/format";
 import { formatPressure, formatRad, formatTime, formatYield } from "@/lib/format";
+import { RELIEF_COLORS } from "@/lib/reliefRaster";
 import { falloutColor, mapTone, ringColor } from "@/lib/palette";
 import { cx } from "@/components/ui";
 
@@ -231,6 +232,8 @@ export function Legend() {
   const units = useStore((s) => s.units);
   const thr = useStore((s) => s.thr);
   const layers = useStore((s) => s.layers);
+  const reliefView = useStore((s) => s.reliefView);
+  const in3d = useStore((s) => s.stage === "3d");
   const tone = mapTone(useStore((s) => s.styleId));
   const rings = active.rings.filter((r) => r.radiusM > 0);
   return (
@@ -262,6 +265,21 @@ export function Legend() {
                   </span>
                 ))}
               </div>
+            </div>
+          )}
+          {layers.relief && active.shield && !in3d && (
+            <div className="pt-1">
+              <p className="mb-1 text-faint">{reliefView === "calore" ? "Effetto del rilievo sul calore" : "Effetto del rilievo sull'onda"}</p>
+              <p className="flex items-center gap-2 text-muted">
+                <span className="size-3 shrink-0 rounded-sm" style={{ background: RELIEF_COLORS[tone].less, opacity: 0.7 }} />
+                {reliefView === "calore" ? "In ombra: il lampo non arriva" : "Pendio opposto: più debole"}
+              </p>
+              {reliefView === "onda" && (
+                <p className="flex items-center gap-2 text-muted">
+                  <span className="size-3 shrink-0 rounded-sm" style={{ background: RELIEF_COLORS[tone].more, opacity: 0.7 }} />
+                  Pendio rivolto allo scoppio: più forte
+                </p>
+              )}
             </div>
           )}
           {layers.heat && (

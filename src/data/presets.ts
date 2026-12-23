@@ -64,7 +64,7 @@ export const PRESETS: Preset[] = [
     firestorm: false,
     mix: { outdoor: 0.3, ordinary: 0.66, substantial: 0.04 },
     note:
-      "Punto zero sulla valle di Urakami, a circa 3 km dal bersaglio previsto: entro un chilometro viveva tanta gente quanta a Hiroshima, ma subito oltre molta meno. Le colline, assenti dal modello, schermarono il centro. Popolazione civile del 1945 da Glasstone, tab. 12.09.",
+      "Punto zero sulla valle di Urakami, a circa 3 km dal bersaglio previsto: entro un chilometro viveva tanta gente quanta a Hiroshima, ma subito oltre molta meno. Le colline schermarono una parte della città: per vederlo scegli «Rilievo reale» nella scheda Ambiente. Popolazione civile del 1945 da Glasstone, tab. 12.09.",
     reference: "Morti fra i civili, prime stime: 38 000 (Glasstone, tab. 12.09). Entro dicembre 1945: 60 000 – 80 000.",
   },
   {

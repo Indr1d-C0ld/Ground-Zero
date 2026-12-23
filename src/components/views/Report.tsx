@@ -125,7 +125,7 @@ export function Report() {
             </tbody>
           </table>
           <p className="mt-2 text-[12.5px]">
-            Aria: visibilità {Math.round(e.atmo.visKm)} km, umidità {Math.round(e.atmo.rh)}%, nubi {Math.round(e.atmo.cloud * 100)}%, {Math.round(e.atmo.pressureHpa)} hPa. Vento {formatWind(e.atmo.windMs)} m/s da {formatDeg(e.atmo.windFromDeg)} ({env.windMode === "manual" ? "scelto a mano" : e.atmo.layers ? "efficace; il fallout usa il vento di ogni strato" : e.atmo.shearDeg !== undefined ? "efficace, dai venti in quota" : "a 10 metri"}). Persone{harm?.day ? " (giorno feriale)" : ""}: {Math.round(pop.mix.outdoor * 100)}% all'aperto, {Math.round(pop.mix.ordinary * 100)}% in edifici comuni, {Math.round(pop.mix.substantial * 100)}% in rifugio.
+            Aria: visibilità {Math.round(e.atmo.visKm)} km, umidità {Math.round(e.atmo.rh)}%, nubi {Math.round(e.atmo.cloud * 100)}%, {Math.round(e.atmo.pressureHpa)} hPa. Vento {formatWind(e.atmo.windMs)} m/s da {formatDeg(e.atmo.windFromDeg)} ({env.windMode === "manual" ? "scelto a mano" : e.atmo.layers ? "efficace; il fallout usa il vento di ogni strato" : e.atmo.shearDeg !== undefined ? "efficace, dai venti in quota" : "a 10 metri"}). Persone{harm?.day ? " (giorno feriale)" : ""}: {Math.round(pop.mix.outdoor * 100)}% all'aperto, {Math.round(pop.mix.ordinary * 100)}% in edifici comuni, {Math.round(pop.mix.substantial * 100)}% in rifugio. {e.shield ? "Terreno: rilievo reale, quote AWS Terrain Tiles; i raggi in tabella valgono in piano." : "Terreno piatto."}
           </p>
         </Block>
 
@@ -172,6 +172,7 @@ export function Report() {
                       ["Senza casa", harm.displaced],
                       ["Da evacuare", harm.evacuate],
                       ["Esposti agli effetti immediati", harm.exposed],
+                      ...(harm.relief ? ([["Nascosti dalle colline al lampo", harm.relief.hidden], ["Morti sul terreno piatto", harm.relief.flatDeaths ?? NaN]] as const) : []),
                     ] as const
                   ).map(([k, v]) => (
                     <tr key={k}>
@@ -212,7 +213,7 @@ export function Report() {
 
         <Block title="Come leggere questi numeri">
           <p>
-            Sono stime educative, non previsioni: il modello dà ordini di grandezza su terreno piatto, con la popolazione delle città di oggi o, nei due casi del 1945, con quella dell'epoca. Non simula il collasso dei soccorsi, gli incendi nei giorni successivi, gli effetti sul clima e sul cibo.
+            Sono stime educative, non previsioni: il modello dà ordini di grandezza, con la popolazione delle città di oggi o, nei due casi del 1945, con quella dell'epoca. Non simula il collasso dei soccorsi, gli incendi nei giorni successivi, gli effetti sul clima e sul cibo.
           </p>
           {notes.length > 0 && (
             <ul className="mt-1.5 list-disc pl-5">

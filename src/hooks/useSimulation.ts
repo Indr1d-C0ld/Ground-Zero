@@ -1,9 +1,12 @@
 import { createContext, createElement, useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { computeEffects, resolveAtmo, type Effects } from "@/lib/model/effects";
+import { computeEffects, onTerrain, resolveAtmo, type Effects } from "@/lib/model/effects";
 import type { Harm } from "@/lib/model/harm";
+import type { Terrain } from "@/lib/terrain";
+import type { HarmRequest } from "@/workers/harm.worker";
 import type { ResolvedAtmo, WeatherSnap } from "@/lib/model/types";
 import { create } from "zustand";
 import { useStore, type Scenario } from "@/state/store";
+import { useTerrain, type Relief } from "@/hooks/useTerrain";
 import { weatherKey } from "@/lib/weatherKey";
 
 export type Simulation = {
@@ -13,6 +16,8 @@ export type Simulation = {
   harm: Harm | null;
   computing: boolean;
   error: string | null;
+  /** Whether the real terrain is asked for, and whether it has been read. */
+  relief: Relief["state"];
   /** Request to frame the map. Travels with the results, so the map never frames the previous scenario. */
   fitToken: number;
 };
@@ -73,7 +78,9 @@ function useEngine({ dets, activeId, env, thr, pop, weather, fitToken }: Inputs)
       }),
     [dets, env, weather],
   );
-  const effects = useMemo(() => dets.map((d, i) => computeEffects(d, atmos[i], thr)), [dets, atmos, thr]);
+  const flat = useMemo(() => dets.map((d, i) => computeEffects(d, atmos[i], thr)), [dets, atmos, thr]);
+  const terrain = useTerrain(flat, env.terrain === "reale");
+  const effects = useMemo(() => (terrain.list.some(Boolean) ? flat.map((e, i) => onTerrain(e, terrain.list[i])) : flat), [flat, terrain]);
   const active = effects.find((e) => e.det.id === activeId) ?? effects[0];
 
   const [harm, setHarm] = useState<Harm | null>(null);
@@ -81,10 +88,13 @@ function useEngine({ dets, activeId, env, thr, pop, weather, fitToken }: Inputs)
   const [error, setError] = useState<string | null>(null);
   const worker = useRef<Worker | null>(null);
   const req = useRef(0);
+  /** Terrains the worker already has: they are large, so each travels once. */
+  const sent = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const w = new Worker(new URL("../workers/harm.worker.ts", import.meta.url), { type: "module" });
     worker.current = w;
+    sent.current = new Set();
     w.onmessage = (ev: MessageEvent<{ reqId: number; harm?: Harm; error?: string }>) => {
       if (ev.data.reqId !== req.current) return;
       setError(ev.data.error ?? null);
@@ -98,10 +108,15 @@ function useEngine({ dets, activeId, env, thr, pop, weather, fitToken }: Inputs)
     const id = ++req.current;
     setComputing(true);
     const t = window.setTimeout(() => {
-      worker.current?.postMessage({ reqId: id, dets, atmos, thr, pop });
+      const fresh: Record<string, Terrain> = {};
+      terrain.keys.forEach((k, i) => {
+        if (k && !sent.current.has(k)) fresh[k] = terrain.list[i]!;
+      });
+      sent.current = new Set(terrain.keys.filter((k) => k !== null));
+      worker.current?.postMessage({ reqId: id, dets, atmos, thr, pop, terrains: terrain.keys, fresh } satisfies HarmRequest);
     }, 120);
     return () => window.clearTimeout(t);
-  }, [dets, atmos, thr, pop]);
+  }, [dets, atmos, thr, pop, terrain]);
 
-  return useMemo(() => ({ effects, active, atmos, harm, computing, error, fitToken }), [effects, active, atmos, harm, computing, error, fitToken]);
+  return useMemo(() => ({ effects, active, atmos, harm, computing, error, relief: terrain.state, fitToken }), [effects, active, atmos, harm, computing, error, terrain.state, fitToken]);
 }
